@@ -1,10 +1,11 @@
 import { KeyboardEvent } from 'react';
 import { Pencil, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { AuraFlowState, GoalRef } from '@/lib/auraFlow';
+import { AuraFlowState, GoalRef, OUTCOME_EXAMPLES } from '@/lib/auraFlow';
+import { STAGES } from '@/lib/journey';
 import { useGoalSearch } from '@/hooks/useGoalSearch';
 import { StepProps } from './types';
-import { PrimaryButton, StepHeader } from './ui';
+import { PrimaryButton, StageInfo, StepHeader, textFieldClass } from './ui';
 
 interface GoalStepProps extends StepProps {
   /** Clears everything downstream of the goal so a new goal gets fresh themes and paths. */
@@ -40,10 +41,11 @@ export function GoalStep({ s, m, update, go, resetDown }: GoalStepProps) {
   return (
     <div className="flex min-h-full flex-col gap-5">
       <StepHeader
-        eyebrow="Step 1 of 7 · Your goal"
+        eyebrow="Stage 1 of 6 · Goal selection"
         title={<>{s.name.trim() ? `${s.name.trim()}, ` : ''}what do you want to achieve?</>}
-        sub="Search over 1,200 goals, from a summit to an exam to a career move, or go with your own words."
+        sub="Choose one main goal. Search over 1,200 goals, from an exam to a career move to a fitness milestone, or describe it in your own words."
       />
+      <StageInfo stage={STAGES[0]} compact />
 
       <div className="relative">
         <label htmlFor="bm-goal" className="sr-only">Search goals or type your own</label>
@@ -118,6 +120,25 @@ export function GoalStep({ s, m, update, go, resetDown }: GoalStepProps) {
             })}
         </div>
       </div>
+
+      {m.has && (
+        <div className="flex flex-col gap-2 rounded-[14px] border border-bm-line bg-bm-paper px-5 py-4">
+          <label htmlFor="bm-success" className="text-base font-semibold">
+            How will you know you’ve got there? <span className="font-normal text-bm-muted">Optional</span>
+          </label>
+          <input
+            id="bm-success"
+            value={s.successMeasure}
+            onChange={(e) => update({ successMeasure: e.target.value })}
+            maxLength={200}
+            placeholder="Describe something you could see or measure"
+            className={`h-[50px] ${textFieldClass}`}
+          />
+          <p className="m-0 text-sm text-bm-muted">
+            Examples of measurable outcomes: {OUTCOME_EXAMPLES.map((e) => `“${e}”`).join(', ')}.
+          </p>
+        </div>
+      )}
 
       <footer className="mt-auto flex items-center justify-between gap-4 border-t border-bm-line pt-5">
         <div className="flex min-w-0 flex-col gap-0.5">

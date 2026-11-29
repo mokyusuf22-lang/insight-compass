@@ -668,6 +668,39 @@ export type Database = {
         }
         Relationships: []
       }
+      progress_assessments: {
+        Row: {
+          answers: Json
+          baseline: Json
+          created_at: string
+          id: string
+          path_id: string | null
+          progress: number
+          report: Json
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          baseline?: Json
+          created_at?: string
+          id?: string
+          path_id?: string | null
+          progress?: number
+          report?: Json
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          baseline?: Json
+          created_at?: string
+          id?: string
+          path_id?: string | null
+          progress?: number
+          report?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
       reality_reports: {
         Row: {
           blob_tree_summary: Json | null

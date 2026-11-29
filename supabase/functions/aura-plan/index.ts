@@ -1,6 +1,8 @@
 // Aura onboarding AI: goal themes and a location-aware step-by-step plan.
 //
 // POST { mode: "themes" | "plan", goal, about, location, checkins? }
+//   about may also carry optional successMeasure, confidence, commitments, format, ageRange,
+//   accessNeeds and (plan only) correction. Gender and ethnicity are never sent by the app.
 //   themes → { summary, themes: [{ area, confidence, why }] }            (Claude Haiku 5.5)
 //   plan   → { phases: [{ title, tasks: [{ title, description, where,
 //               instructions[], successCriteria, estimatedMinutes, costNote }] }] }  (Claude Sonnet 5.5)
@@ -21,7 +23,11 @@ const strList = (v: unknown, maxItems: number, maxLen: number) =>
 interface Input {
   mode: "themes" | "plan";
   goal: { label: string; category: string };
-  about: { level: string; timeline: string; hours: string; obstacles: string[] };
+  about: {
+    level: string; timeline: string; hours: string; obstacles: string[];
+    successMeasure: string; confidence: string; commitments: string[]; format: string;
+    ageRange: string; accessNeeds: string; correction: string;
+  };
   location: { country: string; countryCode: string; city: string };
   checkins: { style: string; values: string[]; wheel: Record<string, number> };
 }
@@ -37,7 +43,8 @@ function parseInput(raw: any): Input | string {
   if (raw?.checkins?.wheel && typeof raw.checkins.wheel === "object") {
     for (const [k, v] of Object.entries(raw.checkins.wheel).slice(0, 12)) {
       const n = num(v);
-      if (n !== null) wheel[str(k, 40)] = Math.max(0, Math.min(5, n));
+      // 0 = unanswered, negative = "prefer not to say": both left out.
+      if (n !== null && n > 0) wheel[str(k, 40)] = Math.min(5, n);
     }
   }
   return {
@@ -48,6 +55,13 @@ function parseInput(raw: any): Input | string {
       timeline: str(raw?.about?.timeline, 60),
       hours: str(raw?.about?.hours, 60),
       obstacles: strList(raw?.about?.obstacles, 8, 40),
+      successMeasure: str(raw?.about?.successMeasure, 200),
+      confidence: str(raw?.about?.confidence, 10),
+      commitments: strList(raw?.about?.commitments, 10, 40),
+      format: str(raw?.about?.format, 40),
+      ageRange: str(raw?.about?.ageRange, 20),
+      accessNeeds: str(raw?.about?.accessNeeds, 400),
+      correction: str(raw?.about?.correction, 500),
     },
     location: {
       country,
@@ -126,14 +140,19 @@ function userPrompt(input: Input): string {
     about.timeline && `Timeline: ${about.timeline}`,
     about.hours && `Time available: ${about.hours} per week`,
     about.obstacles.length > 0 && `What usually gets in the way: ${about.obstacles.join(", ")}`,
+    about.successMeasure && `How they'll know they've got there: ${about.successMeasure}`,
+    about.confidence && `Confidence about reaching the goal: ${about.confidence}`,
+    about.commitments.length > 0 && `Other commitments: ${about.commitments.join(", ")}`,
+    about.format && `Preferred format: ${about.format}`,
+    about.ageRange && `Age range: ${about.ageRange}`,
+    about.accessNeeds && `Asked for the plan to take into account: ${about.accessNeeds}`,
+    checkins.style && `Working style: ${checkins.style}`,
+    checkins.values.length > 0 && `Driven by: ${checkins.values.join(", ")}`,
+    Object.keys(checkins.wheel).length > 0 &&
+      `Life balance (1-5, areas they chose not to rate are left out): ${Object.entries(checkins.wheel).map(([k, v]) => `${k} ${v}`).join(", ")}`,
   ];
-  if (input.mode === "plan") {
-    lines.push(
-      checkins.style && `Working style: ${checkins.style}`,
-      checkins.values.length > 0 && `Driven by: ${checkins.values.join(", ")}`,
-      Object.keys(checkins.wheel).length > 0 &&
-        `Life balance (1-5): ${Object.entries(checkins.wheel).map(([k, v]) => `${k} ${v}`).join(", ")}`,
-    );
+  if (input.mode === "plan" && about.correction) {
+    lines.push(`They read Aura's summary and corrected it: ${about.correction}`);
   }
   return lines.filter(Boolean).join("\n");
 }

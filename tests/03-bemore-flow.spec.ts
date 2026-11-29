@@ -1,5 +1,5 @@
 /**
- * TC-BEMORE — Dashboard, skill path and deep-dive assessment access.
+ * TC-BEMORE — Dashboard, progress assessment and deep-dive assessment access.
  *
  * The old gated Be:More flow (/onboarding → … → /commit) was replaced by /aura
  * (see 02-aura-flow.spec.ts); these tests cover what remains of it.
@@ -56,8 +56,8 @@ test.describe('BEMORE-N: Negative', () => {
     expect(page.url()).toContain('/auth');
   });
 
-  test('BEMORE-N-02 — Unauthenticated user cannot access /path', async ({ page }) => {
-    await page.goto('/path');
+  test('BEMORE-N-02 — Unauthenticated user cannot access /progress', async ({ page }) => {
+    await page.goto('/progress');
     await page.waitForURL('/auth', { timeout: 10_000 });
     expect(page.url()).toContain('/auth');
   });

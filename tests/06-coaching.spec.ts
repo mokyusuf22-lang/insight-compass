@@ -1,5 +1,6 @@
 /**
- * TC-COACH — Coach login, auto-matching and two-way messaging.
+ * TC-COACH — Coach login, Stage 6 discovery-call booking (which connects the client to the coach)
+ * and two-way messaging. Runs without VITE_DISCOVERY_CALL_URL, so booking falls back to "arrange by message".
  *
  * Uses the test coach (drew) and client (alex) from tests/.test-accounts.local.json.
  * The test coach is kept at max_clients = 0 so real users are never matched to him;
@@ -9,7 +10,7 @@
 import { execSync } from 'node:child_process';
 import { test, expect, Browser, Page } from '@playwright/test';
 import { TEST_ACCOUNTS, signIn } from './helpers/auth';
-import { answerAboutYou, completeCheckIns, pickGoal, startFreshAura, welcomeToGoal } from './helpers/aura';
+import { answerAboutYou, confirmInsights, pickGoal, startFreshAura, startPathway, welcomeToGoal } from './helpers/aura';
 
 const COACH = TEST_ACCOUNTS.drew;
 const CLIENT = TEST_ACCOUNTS.alex;
@@ -48,22 +49,31 @@ test.describe.serial('COACH: matching and messaging', () => {
     await expect(coach.locator('h1:has-text("Your clients")')).toBeVisible();
   });
 
-  test('COACH-02 — Client choosing a human coach is matched automatically', async () => {
+  test('COACH-02 — Client books a discovery call and is connected to the coach', async () => {
     await signIn(client, CLIENT.email, CLIENT.password);
     await startFreshAura(client);
     await welcomeToGoal(client, 'Alex');
     await pickGoal(client, 'Get promoted');
     await answerAboutYou(client, ['Confidence'], 'GB', 'Manchester');
-    await client.click('button:has-text("That’s right, start check-ins")', { timeout: 30_000 });
-    await completeCheckIns(client);
-    await client.click('button:has-text("See my path options")', { timeout: 30_000 });
-    await client.locator('button:has-text("Choose this path")').nth(2).click(); // Coach-guided
-    await client.click('button:has-text("Continue")');
-    await client.click('button:has-text("Today")');
-    await client.click('button:has-text("With a human coach")');
-    await client.click('button:has-text("I’m committing to this")', { timeout: 90_000 });
-    await client.waitForURL('/welcome', { timeout: 20_000 });
-    await expect(client.locator('text=Your Coach')).toBeVisible({ timeout: 10_000 });
+    await confirmInsights(client);
+    await startPathway(client);
+
+    await client.click('text=Explore coaching');
+    await client.waitForURL('/my-coach');
+    await expect(client.locator('text=Why coaching may help')).toBeVisible();
+    await expect(client.locator('text=Coaching is not a replacement for medical treatment')).toBeVisible();
+
+    await client.locator('button:has-text("Book a discovery call")').first().click();
+    await client.click('section[aria-labelledby="dc-title"] button:has-text("Continue")'); // about the call
+    await client.check('section[aria-labelledby="dc-title"] input[type="checkbox"]'); // privacy
+    await client.click('section[aria-labelledby="dc-title"] button:has-text("Continue")');
+    await client.click('section[aria-labelledby="dc-title"] button:has-text("Continue")'); // no scheduler link: arrange by message
+    await client.fill('#dc-times', 'Weekday evenings');
+    await client.fill('#dc-want', 'A plan for my promotion case');
+    await client.click('button:has-text("Send to")');
+    await expect(client.locator('text=How to join')).toBeVisible({ timeout: 15_000 });
+    await client.click('button:has-text("Go to my messages")');
+    await expect(client.locator('text=A plan for my promotion case')).toBeVisible({ timeout: 15_000 });
   });
 
   test('COACH-03 — Coach sees the new client with goal and location', async () => {

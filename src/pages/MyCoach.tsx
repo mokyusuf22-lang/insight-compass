@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Clock, Info } from 'lucide-react';
+import { ArrowLeft, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
-import { UserHeader } from '@/components/UserHeader';
+import { CoachingChoice } from '@/components/coaching/CoachingChoice';
 import { MessageThread } from '@/components/coaching/MessageThread';
 import { useCoachThread } from '@/hooks/useCoachThread';
 import { findMyCoachAssignment, getCoachDisplayName } from '@/lib/coaching';
@@ -85,36 +85,18 @@ export default function MyCoach() {
     );
   }
 
-  if (!coach || !user) {
+  if (!user) return null;
+
+  // Stage 6 before a coach is connected: continue independently or explore coaching.
+  if (!coach) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <UserHeader showHomeLink />
-        <main className="flex-1 flex flex-col items-center justify-center px-4 py-10">
-          <div className="w-full max-w-md flex flex-col gap-5">
-            <h1 className="text-2xl font-serif font-semibold text-center">Meet your coach</h1>
-            <CoachCard />
-            {queued ? (
-              <p className="flex items-start gap-2 text-sm text-muted-foreground leading-relaxed">
-                <Clock className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
-                You’re on {PRIMARY_COACH.name}’s list. They’ll message you here as soon as you’re connected.
-              </p>
-            ) : (
-              <>
-                <Button onClick={connect} disabled={connecting} className="h-12 rounded-full bg-accent text-accent-foreground hover:bg-accent/90">
-                  {connecting ? 'Connecting…' : `Message ${PRIMARY_COACH.name}`}
-                </Button>
-                <p className="text-xs text-muted-foreground text-center leading-relaxed">
-                  {PRIMARY_COACH.name} will be able to see your goal, Aura answers, plan, progress and messages.
-                </p>
-              </>
-            )}
-            <Button onClick={() => navigate('/welcome')} variant="ghost" className="rounded-full">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to dashboard
-            </Button>
-          </div>
-        </main>
-      </div>
+      <CoachingChoice
+        user={user}
+        queued={queued}
+        connecting={connecting}
+        onMessageCoach={connect}
+        onConnected={() => { setChecking(true); setReloadKey((k) => k + 1); }}
+      />
     );
   }
 

@@ -1,83 +1,31 @@
 # Be:More — Product Requirements Document
-**Version 1.1 | September 2026**
+**Version 1.2 | November 2026**
 
 ---
 
 ## 1. Product Overview
 
-**Be:More** is an AI-powered personal development platform. A user picks any goal (from a catalogue of 1,200+ or in their own words), answers a few quick questions, and gets an honest "reality report" plus a step-by-step, location-aware plan. They follow the plan on their own with Aura (the AI coach) or with a human coach. Optional deep-dive assessments sharpen the picture afterwards.
+**Be:More** is a personal development service for adults with one goal they want to reach in the next few weeks or months. A user picks any goal (from a catalogue of 1,200+ or in their own words), tells Aura about their circumstances, confirms Aura's summary of their situation and gets a phased, location-aware pathway. A progress assessment partway through compares where they are with where they started. They can then continue independently or book a free discovery call with a professional coach. Optional deep-dive assessments sharpen the picture.
 
-| Part | Purpose |
-|---|---|
-| **Aura onboarding** (`/aura`) | Goal → about you (incl. location) → Aura's themes → 3 quick check-ins → reality report → 3 path options → commit |
-| **Dashboard + skill path** (`/welcome`, `/path`) | Weekly tasks and progress; each task says where/how to do it in the user's country |
-| **Deep-dive assessments** | DISC, Wheel of Life, Blob Tree, Values, Strengths — taken after onboarding, recommended from the user's themes |
-| **Coaching** | Users who choose a human coach are auto-matched; coach and client message in real time |
-
-Everything is free. The earlier Stripe paywall, the old gated "Be:More structured flow" and the MBTI/Step 1 assessments were removed in September 2026.
-
----
-
-## 2. User Roles
-
-| Role | Description |
-|---|---|
-| `user` | Default. Sets a goal with Aura, follows a skill path, takes deep-dives, can message an assigned coach |
-| `coach` | Human coach. Sees assigned clients (goal, location, answers, report, path, assessments), messages them, edits their skill paths |
-| `admin` | Full access. Approves coach applications, matches clients to coaches, sets coach capacity, views platform stats |
-
-Roles live in `user_roles` and are read via the `get_my_roles()` RPC. A user can hold several roles. Coaches and admins land on `/coach` after sign-in.
-
----
-
-## 3. System Architecture
-
-### 3.1 Stack
+The six stages, with duration, commitment, what happens, what the user receives and format, are defined once in `src/lib/journey.ts` and shown on the home page, in Aura, on the dashboard and on the coaching page.
 
 ```
-Frontend:   React 18 + TypeScript + Vite
-Styling:    Tailwind CSS + shadcn-ui (Aura flow uses its own bm-* palette, Instrument Serif + Manrope)
-Routing:    React Router v6
-State:      React Context (auth) + TanStack Query + localStorage (Aura draft)
-Backend:    Supabase (PostgreSQL, Auth, Realtime, Edge Functions, Row Level Security)
-AI:         Claude API (Anthropic) via the aura-plan and generate-coaching edge functions
-```
-
-### 3.2 High-Level Architecture
-
-```
-Browser (React SPA)
-  ├── Supabase Auth (email/password, Google)
-  ├── Supabase Database (PostgreSQL + RLS)
-  │     ├── goals                ← 1,200+ goal catalogue, search_goals() RPC
-  │     ├── aura_sessions        ← Aura flow state (flow_data), themes, summary
-  │     ├── personal_paths       ← skill path (phases → tasks with where/costNote)
-  │     ├── reality_reports, path_recommendations, path_commitments
-  │     ├── *_assessments        ← deep-dive results
-  │     ├── coach_*              ← profiles, assignments, messages, applications, requests
-  │     └── user_roles
-  ├── Supabase Realtime          ← coach_messages
-  └── Edge Functions
-        ├── aura-plan            ← themes (Claude Haiku 4.5) and location-aware plan (Claude Sonnet 5)
-        └── generate-coaching    ← task-page Q&A
-```
-
-### 3.3 Data Flow
-
-```
-User picks a goal (search_goals) and answers About you (incl. country/town)
+Stage 1 Goal selection: search_goals, or own words; optional measurable outcome
         ↓
-aura-plan mode "themes" → 3 themes shown on the Aura step
+Stage 2 About You: situation (country, experience, timeline, hours, confidence, format,
+        commitments, obstacles) → life balance → working style → values → optional personal details
         ↓
-3 check-ins (life balance, working style, values)
+Stage 3 Your Initial Insights: rule-based summary + strengths/constraints/barriers;
+        aura-plan mode "themes" → 3 suggested priorities. User confirms, or edits answers / writes a correction
         ↓
-aura-plan mode "plan" → 3 phases × 3–4 tasks, each with where/how for the user's country
+Stage 4 Your Personal Pathway: aura-plan mode "plan" → 3 phases × 3–4 activities; user picks a pace and start date
+  → personal_paths, reality_reports, path_recommendations, path_commitments written; profile flags set
         ↓
-User picks a path and commits
-  → personal_paths, reality_reports, path_recommendations, path_commitments written
-  → profile flags set; if "with a human coach": request_coach() auto-matches or queues
+/welcome dashboard shows the pathway read-only
         ↓
-/welcome dashboard → /path; deep-dive assessments recommended from themes
+Stage 5 Progress Assessment (/progress) → progress_assessments; sets personal_paths.total_progress
+        ↓
+Stage 6 (/my-coach): continue independently, or book a discovery call → request_coach() + prep answers sent as a message
 ```
 
 AI outputs are cached in `aura_sessions.flow_data` keyed by their inputs, so reloads don't repeat AI calls. If AI is unavailable the flow falls back to generic themes and a general plan.
@@ -86,28 +34,36 @@ AI outputs are cached in `aura_sessions.flow_data` keyed by their inputs, so rel
 
 ## 4. Feature Requirements
 
-### 4.1 Aura Onboarding (`/aura`, 7 steps)
+### 4.1 Aura Onboarding (`/aura`, stages 1–4)
 
 | Step | What happens |
 |---|---|
-| Welcome | First name |
-| 1 Your goal | Debounced server search over the goal catalogue (typo-tolerant); "use my own words" for anything else |
-| 2 About you | Country (required), town (optional), level, timeline, weekly hours, obstacles |
-| 3 Aura | Summary of what the user said + 3 AI themes |
-| 4 Check-ins | Life balance (6 areas, 1–5), working style (4 styles), values (up to 3) |
-| 5 Insights | Reality report: summary, what's working, watch-outs, what drives you; "does this sound like you?" |
-| 6 Your path | Steady / Focused sprint / Coach-guided (one recommended); "First steps" preview with location guidance |
-| 7 Commit | Start date, self-directed vs human coach, optional pledge |
+| Welcome | Who Be:More helps, how it works, what you receive, time needed, the six stages; first name and consent |
+| 1 Goal selection | Debounced server search over the goal catalogue (typo-tolerant); "use my own words"; optional "how will you know you've got there?" with examples of measurable outcomes |
+| 2 About You | Five parts: your situation (country required, town optional, experience, timeline, weekly hours, confidence 1–10, preferred format, other commitments, obstacles); life balance (6 areas, 1–5, Health can be "prefer not to say"); working style; values (up to 3); optional age range, gender, ethnic group and things to adapt for |
+| 3 Your Initial Insights | Plain-English summary to confirm ("Yes, this reflects my situation") or correct ("I would like to change something": jump back to any section, or write a correction that is passed to the plan); strengths, constraints, likely barriers; 3 AI suggested priorities |
+| 4 Your Personal Pathway | Steady or focused pace (one recommended); every phase with activities, where-to-do-it guidance, milestone and reflection point; when Stage 5 and 6 happen; start date and optional "why it matters" |
 
-- Requires sign-in. Progress saves to localStorage immediately and to `aura_sessions.flow_data` (debounced); resumable across devices.
-- `current_step` runs 0–7 during the flow and is 8 once committed; a committed user visiting `/aura` goes to `/welcome`. `/aura?new=1` starts a new goal.
+- Every step shows the stage's duration, commitment, outputs and format.
+- Requires sign-in. Progress saves to localStorage immediately and to `aura_sessions.flow_data` (debounced, with a version number); resumable across devices. Drafts from the old 7-step flow are mapped onto the new steps.
+- `current_step` runs 0–4 during the flow and is 8 once the pathway starts; a user who has started visiting `/aura` goes to `/welcome`. `/aura?new=1` starts a new goal.
+- Gender and ethnic group are never sent to the AI and are only for fairness monitoring. Age range and things to adapt for are sent, if given.
 - Location rules for AI plans: use the country's real official bodies and processes, say how to find local providers, never name private businesses, give costs only as rough local-currency ranges.
 
 ### 4.2 Dashboard (`/welcome`)
 
-- Active skill path card, coach card (or "you're in the queue"), coach-application banner.
-- **Go deeper**: the five deep-dive assessments, recommended ones first, completed ones last.
-- Users without a committed path see "Set your goal with Aura".
+- Journey tracker across the six stages.
+- **Stage 4:** the pathway, read-only: phases (first open), activities with instructions, where and cost, milestone and reflection point; progress bar set by the latest progress assessment.
+- **Stage 5:** when to take the progress assessment (around the pathway's midpoint), or the last report's recommended next step.
+- **Stage 6:** "Explore coaching", or "Message your coach" once connected.
+- "How each stage works" panel, then **Go deeper**: the five deep-dive assessments, recommended ones first.
+- Users without a pathway see "Continue with Aura".
+
+### 4.2a Progress Assessment (`/progress`)
+
+- Pathway done (0–100%), how far along with the goal, confidence, life balance, current obstacles, what helped, what was hardest.
+- Report: then-and-now table against the Stage 2 answers, remaining gaps, recommended next step (continue independently, consider a coach, or set a new goal) with a link.
+- Saved to `progress_assessments`; `personal_paths.total_progress` is set to the pathway-done answer.
 
 ### 4.3 Assessments
 
@@ -121,17 +77,17 @@ AI outputs are cached in `aura_sessions.flow_data` keyed by their inputs, so rel
 
 All are free and support resume. Completion sets the matching profile flag; results pages link back to the dashboard.
 
-### 4.4 Coaching
+### 4.4 Coaching (stage 6)
 
-- **Matching:** choosing "With a human coach" calls `request_coach()`: assigns the approved coach with the fewest active clients under their `max_clients`; if none has room, the user joins the `coach_requests` queue.
+- **Before a coach is connected (`/my-coach`):** continue independently or work with a coach; why coaching may help and the support suggested from the user's obstacles and latest progress report; full coach profile (photo, qualifications and awarding bodies, experience, memberships, expertise, boundaries, formats, location, availability, safeguarding, insurance, authorised testimonials; empty fields hidden; set in `src/lib/coachProfile.ts`); what happens on the first call, cost and no obligation; coaching is not medical treatment, therapy or emergency support, with UK crisis numbers.
+- **Discovery call booking:** about the call (purpose, 30 minutes, free, video) → privacy notice to accept → choose a time on the external scheduler (`VITE_DISCOVERY_CALL_URL`, Cal.com or Calendly, name/email/goal pre-filled; it sends the calendar invite and reschedule/cancel links) → preparation questionnaire → confirmation with joining instructions, rescheduling, preparation and a contact route for reasonable adjustments. Without a scheduler URL, the user gives preferred times instead. Submitting calls `request_coach()` and posts the answers to the coach as a message.
+- **Matching:** `request_coach()` assigns the approved coach with the fewest active clients under their `max_clients`; if none has room, the user joins the `coach_requests` queue. "Message Sam" does the same without booking.
 - **Admin (`/admin/coaching`):** queue of waiting clients, coach capacity (editable), active matches with reassign/end.
-- **Coach portal (`/coach`):** client list with goal, location, path %, assessments done, live unread badges; client profile with the Aura brief, reality report, assessments and path; path builder that keeps the client's completed tasks and posts a message when the path changes.
+- **Coach portal (`/coach`):** client list with goal, location, pathway %, assessments done, live unread badges; client profile with the Aura brief, initial insights (and any correction), read-only pathway, latest progress assessment and assessments.
 - **Messaging:** one thread per assignment (`coach_messages.assignment_id`), realtime, de-duplicated, read receipts marked by the recipient; unread badge in the header ("My coach").
 - **Coach application:** `/become-a-coach` → admin approves in `/admin/coach-applications` (grants role + coach profile).
 
-### 4.5 Skill Path Execution
-
-`personal_paths.phases` (JSONB): ordered phases, each with tasks `{ id, title, description, where, costNote, instructions[], successCriteria, estimatedMinutes, status }`. Pages: `/path`, `/path/phase/:id`, `/path/task/:id` (shows a "Where to do this" block). Completing the path offers "Set a new goal".
+The skill path (`/path`, phase and task pages, "Ask Aura" per task, the coach path builder and the `generate-coaching` function) was removed in November 2026. Old `/path` links redirect to `/welcome`.
 
 ---
 
@@ -156,7 +112,7 @@ Legacy tables kept for their data but no longer used by the app: `assessments`, 
 - RLS on every table. Users read/write their own rows.
 - Coaches read their active clients' rows via `is_coach_of(user_id)` (profiles, aura_sessions, assessments, reports, commitments) and can edit their paths.
 - Admins read everything via `is_admin()`; admin actions go through security-definer RPCs (`admin_assign_coach`, `admin_end_assignment`, `admin_set_max_clients`, `admin_coaching_overview`).
-- Route guards: `RequireRole` (signed-in; optionally `coach`/`admin`) on `/welcome`, `/path*`, `/coach*`, `/admin/*`.
+- Route guards: `RequireRole` (signed-in; optionally `coach`/`admin`) on `/welcome`, `/progress`, `/coach*`, `/admin/*`.
 - AI keys live only in edge-function secrets; `aura-plan` verifies the user's JWT.
 
 ---
@@ -168,7 +124,6 @@ Legacy tables kept for their data but no longer used by the app: `assessments`, 
 - `mode: "plan"` → `{ phases: [{ title, tasks: [{ title, description, where, instructions[], successCriteria, estimatedMinutes, costNote }] }] }` — Claude Sonnet 5, medium effort.
 - Structured outputs (JSON schema) plus server-side clean-up; refusals and errors return a status the app falls back from.
 
-**`generate-coaching`** — answers questions on the task page. Known issue: it expects different input fields than `TaskPage` sends.
 
 ---
 
@@ -196,7 +151,6 @@ None. All features are free. (Stripe checkout, subscriptions and the Strengths p
 | Area | Gap |
 |---|---|
 | Notifications | In-app only (unread badges); no email/push for messages, matches or path updates |
-| `generate-coaching` | Input mismatch with `TaskPage` — the task Q&A probably doesn't work |
 | Reality report | Templated from answers; deep-dive results don't update it yet |
 | Migration history | The live database has no recorded migration history; apply new migrations with `supabase db query --linked -f <file>` (not `db push`) |
 | Analytics | No event tracking |
@@ -212,11 +166,12 @@ None. All features are free. (Stripe checkout, subscriptions and the Strengths p
 | `/auth` | Auth | Public |
 | `/aura` (`/aura/*` → `/aura`) | AuraFlow | Signed in |
 | `/welcome` | Welcome (dashboard) | Signed in |
-| `/path`, `/path/phase/:id`, `/path/task/:id` | SkillPath, PhasePage, TaskPage | Signed in |
+| `/progress` | ProgressAssessment | Signed in |
+| `/path/*` | Redirects to `/welcome` (skill path removed) | — |
 | `/results` | Results | Signed in |
 | `/account` | Account | Signed in |
 | `/assessment/{disc,strengths,wheel-of-life,blob-tree,value-map}` (+ `/results`) | Deep-dive assessments | Signed in |
 | `/my-coach` | MyCoach | Signed in |
 | `/become-a-coach` | BecomeACoach | Signed in |
-| `/coach`, `/coach/user/:userId`, `/coach/messages/:userId`, `/coach/user/:userId/path` | Coach portal | Coach or admin |
+| `/coach`, `/coach/user/:userId`, `/coach/messages/:userId` | Coach portal | Coach or admin |
 | `/admin/dashboard`, `/admin/coach-applications`, `/admin/coaching` | Admin | Admin |

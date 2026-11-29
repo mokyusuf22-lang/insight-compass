@@ -9,6 +9,7 @@ import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { AuraBrief, AuraBriefData } from '@/components/coaching/AuraBrief';
 import { coreValues } from '@/data/valueMapData';
 import { findCoachClientAssignment } from '@/lib/coaching';
+import type { ProgressReport } from '@/lib/auraFlow';
 import {
   ArrowLeft,
   MessageSquare,
@@ -21,7 +22,6 @@ import {
   Compass,
   Brain,
   Waypoints,
-  ChevronRight,
   Sparkles,
 } from 'lucide-react';
 
@@ -211,7 +211,8 @@ export default function CoachUserProfile() {
   const [auraSession, setAuraSession] = useState<AuraSession | null>(null);
   const [assessments, setAssessments] = useState<AssessmentResult[]>([]);
   const [personalPath, setPersonalPath] = useState<PersonalPath | null>(null);
-  const [report, setReport] = useState<{ summary?: string; working?: string; key_insight?: string; drives?: string } | null>(null);
+  const [report, setReport] = useState<{ summary?: string; working?: string; key_insight?: string; drives?: string; correction?: string | null } | null>(null);
+  const [progress, setProgress] = useState<{ created_at: string; progress: number; report: ProgressReport } | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -230,7 +231,7 @@ export default function CoachUserProfile() {
         return;
       }
 
-      const [profileRes, auraRes, discRes, valuesRes, wheelRes, blobRes, strengthsRes, pathRes, reportRes] = await Promise.all([
+      const [profileRes, auraRes, discRes, valuesRes, wheelRes, blobRes, strengthsRes, pathRes, reportRes, progressRes] = await Promise.all([
         supabase
           .from('profiles')
           .select('*')
@@ -263,7 +264,15 @@ export default function CoachUserProfile() {
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle(),
+        supabase
+          .from('progress_assessments')
+          .select('created_at, progress, report')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
+      setProgress(progressRes.data ? { ...progressRes.data, report: progressRes.data.report as unknown as ProgressReport } : null);
 
       try {
         setReport(reportRes.data?.generated_summary ? JSON.parse(reportRes.data.generated_summary) : null);
@@ -312,7 +321,8 @@ export default function CoachUserProfile() {
     { label: 'Value Map', done: profile?.value_map_complete },
     { label: 'Strengths', done: profile?.strengths_completed },
     { label: 'Path Committed', done: profile?.path_committed },
-    { label: 'Skill Path Active', done: !!personalPath },
+    { label: 'Pathway active', done: !!personalPath },
+    { label: 'Progress assessment', done: !!progress },
   ];
 
   const doneCount = completionItems.filter(i => i.done).length;
@@ -322,9 +332,6 @@ export default function CoachUserProfile() {
     : [];
 
   const phases: any[] = Array.isArray(personalPath?.phases) ? personalPath!.phases : [];
-  const totalTasks = phases.reduce((sum: number, ph: any) => sum + (Array.isArray(ph.tasks) ? ph.tasks.length : 0), 0);
-  const completedTasks = phases.reduce((sum: number, ph: any) =>
-    sum + (Array.isArray(ph.tasks) ? ph.tasks.filter((t: any) => t.status === 'completed').length : 0), 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -370,7 +377,7 @@ export default function CoachUserProfile() {
           <TabsList className="w-full mb-6 bg-muted/50 rounded-xl p-1 h-auto">
             <TabsTrigger value="overview" className="flex-1 rounded-lg py-2">Overview</TabsTrigger>
             <TabsTrigger value="assessments" className="flex-1 rounded-lg py-2">Assessments</TabsTrigger>
-            <TabsTrigger value="path" className="flex-1 rounded-lg py-2">Skill Path</TabsTrigger>
+            <TabsTrigger value="path" className="flex-1 rounded-lg py-2">Pathway</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-5 mt-0">
@@ -380,12 +387,13 @@ export default function CoachUserProfile() {
               <div className="bg-card border border-border/70 rounded-2xl p-6 shadow-card">
                 <h2 className="font-semibold mb-3 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-accent" />
-                  Reality report
+                  Initial insights
                 </h2>
                 <p className="text-sm text-foreground leading-relaxed mb-4">{report.summary}</p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-                  {report.working && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Working</p>{report.working}</div>}
-                  {report.key_insight && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Watch-outs</p>{report.key_insight}</div>}
+                  {report.working && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Strengths</p>{report.working}</div>}
+                  {report.key_insight && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Barriers</p>{report.key_insight}</div>}
+                  {report.correction && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Client’s correction</p>{report.correction}</div>}
                   {report.drives && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Drives</p>{report.drives}</div>}
                 </div>
               </div>
@@ -519,34 +527,27 @@ export default function CoachUserProfile() {
                     <Progress value={personalPath.total_progress} className="h-2" />
                   </div>
 
-                  <div className="flex items-center gap-4 text-sm mb-5">
-                    <div className="flex-1 text-center bg-secondary/40 rounded-xl py-3">
-                      <p className="font-bold text-xl text-foreground">{phases.length}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Phases</p>
+                  {progress && (
+                    <div className="bg-secondary/40 rounded-xl p-4 text-sm space-y-2">
+                      <p className="font-semibold">
+                        Latest progress assessment · {new Date(progress.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </p>
+                      {progress.report?.gaps?.length > 0 && (
+                        <ul className="list-disc pl-5 space-y-1">
+                          {progress.report.gaps.map((g) => <li key={g}>{g}</li>)}
+                        </ul>
+                      )}
+                      {progress.report?.next && <p className="text-muted-foreground">Suggested next step: {progress.report.next === 'coach' ? 'more coaching support' : progress.report.next === 'new_goal' ? 'set a new goal' : 'continue independently'}</p>}
                     </div>
-                    <div className="flex-1 text-center bg-secondary/40 rounded-xl py-3">
-                      <p className="font-bold text-xl text-foreground">{completedTasks}<span className="text-sm text-muted-foreground font-normal">/{totalTasks}</span></p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Tasks done</p>
-                    </div>
-                  </div>
-
-                  <Button
-                    className="w-full rounded-full bg-accent hover:bg-accent/90 text-white btn-lift gap-2"
-                    onClick={() => navigate(`/coach/user/${userId}/path`)}
-                  >
-                    <Waypoints className="w-4 h-4" />
-                    Edit Path
-                    <ChevronRight className="w-4 h-4 ml-auto" />
-                  </Button>
+                  )}
                 </div>
 
                 {phases.length > 0 && (
                   <div className="bg-card border border-border/70 rounded-2xl p-6 shadow-card">
-                    <h3 className="font-semibold mb-4">Phase Breakdown</h3>
+                    <h3 className="font-semibold mb-4">Phases</h3>
                     <div className="space-y-3">
                       {phases.map((ph: any, i: number) => {
                         const tasks: any[] = Array.isArray(ph.tasks) ? ph.tasks : [];
-                        const done = tasks.filter((t: any) => t.status === 'completed').length;
                         return (
                           <div key={ph.id || i} className="flex items-center gap-3 py-2 border-b border-border/40 last:border-0">
                             <div className="w-6 h-6 rounded-full bg-accent/10 text-accent text-xs font-bold flex items-center justify-center flex-shrink-0">
@@ -556,7 +557,7 @@ export default function CoachUserProfile() {
                               <p className="text-sm font-medium truncate">{ph.title}</p>
                               <p className="text-xs text-muted-foreground">{ph.duration || ''}</p>
                             </div>
-                            <span className="text-xs text-muted-foreground flex-shrink-0">{done}/{tasks.length} tasks</span>
+                            <span className="text-xs text-muted-foreground flex-shrink-0">{tasks.length} activities</span>
                           </div>
                         );
                       })}
@@ -567,17 +568,10 @@ export default function CoachUserProfile() {
             ) : (
               <div className="bg-card border border-border/70 rounded-2xl p-10 text-center shadow-card">
                 <Waypoints className="w-10 h-10 text-muted-foreground/40 mx-auto mb-4" />
-                <h3 className="font-semibold text-foreground mb-2">No Path Yet</h3>
-                <p className="text-sm text-muted-foreground mb-6">
-                  Create a personalized skill path for {auraSession?.name || 'this mentee'}.
+                <h3 className="font-semibold text-foreground mb-2">No pathway yet</h3>
+                <p className="text-sm text-muted-foreground">
+                  {auraSession?.name || 'This client'} hasn’t finished Aura yet. Their pathway appears here once they do.
                 </p>
-                <Button
-                  className="rounded-full bg-accent hover:bg-accent/90 text-white btn-lift gap-2"
-                  onClick={() => navigate(`/coach/user/${userId}/path`)}
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Build Skill Path
-                </Button>
               </div>
             )}
           </TabsContent>

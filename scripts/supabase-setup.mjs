@@ -22,8 +22,10 @@ process.chdir(root);
 const MIGRATIONS = [
   "supabase/migrations/20261105120000_single_coach.sql",
   "supabase/migrations/20261107120000_security_hardening.sql",
+  "supabase/migrations/20261129120000_progress_assessments.sql",
 ];
-const FUNCTIONS = ["aura-plan", "generate-coaching", "delete-account"];
+const FUNCTIONS = ["aura-plan", "delete-account"];
+const RETIRED_FUNCTIONS = ["generate-coaching"];
 const SECRETS_TO_SHOW = ["ANTHROPIC_API_KEY", "GROQ_API_KEY", "MISTRAL_API_KEY", "OPENROUTER_API_KEY", "ALLOWED_ORIGINS"];
 
 // ── arguments ───────────────────────────────────────────────────────────────
@@ -70,6 +72,7 @@ function status() {
   const rows = query(`
     select 'single_coach migration' as item, (exists(select 1 from information_schema.columns where table_schema='public' and table_name='coach_profiles' and column_name='is_primary'))::text as ok
     union all select 'security migration', (to_regclass('public.user_consents') is not null and to_regprocedure('public.consume_ai_quota(text)') is not null)::text
+    union all select 'progress migration', (to_regclass('public.progress_assessments') is not null)::text
     union all select 'admins', (select count(*) from public.user_roles where role='admin')::text
     union all select 'primary coach set', (exists(select 1 from public.coach_profiles where is_primary))::text`);
   for (const r of rows) console.log(`  ${r.item.padEnd(24)} ${r.ok}`);
@@ -127,6 +130,12 @@ step("Edge functions");
 const dep = supabase(["functions", "deploy", ...FUNCTIONS, "--use-api"]);
 console.log(dep.out.trim().split("\n").filter((l) => !l.startsWith("Uploading asset")).join("\n"));
 if (!dep.ok) process.exit(1);
+
+// The task-page "Ask Aura" function went with the skill path. Remove the old deployment if it's still there.
+for (const fn of RETIRED_FUNCTIONS) {
+  const del = supabase(["functions", "delete", fn], { quiet: true });
+  if (del.ok) console.log(`Removed retired function ${fn}`);
+}
 
 status();
 console.log("\nDone. Remaining dashboard and paperwork steps: docs/LAUNCH_TODO.md");

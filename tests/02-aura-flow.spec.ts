@@ -1,20 +1,23 @@
 /**
- * TC-AURA — Aura onboarding flow (single route: /aura)
+ * TC-AURA — Aura onboarding flow (single route: /aura), stages 1–4 of the journey.
  *
- * 0 Welcome   — first name
- * 1 Goal      — search the 1,200+ goal catalogue or write your own
- * 2 About you — country (required) + town, level, timeline, weekly hours, obstacles
- * 3 Aura      — AI themes for the goal (aura-plan edge function, mode "themes")
- * 4 Check-ins — life balance, working style, values
- * 5 Insights  — reality report (the location-aware plan is generated meanwhile)
- * 6 Paths     — three paths + "First steps" with where-to-do-it guidance
- * 7 Commit    — start date, support, pledge → personal path, coach matching, /welcome
+ * 0 Welcome                    — who it's for, the six stages, first name and consent
+ * 1 Goal selection             — search the 1,200+ goal catalogue or write your own; optional measurable outcome
+ * 2 About You (5 parts)        — situation (country, experience, timeline, hours, confidence, format,
+ *                                commitments, obstacles), life balance, working style, values, optional personal details
+ * 3 Your Initial Insights      — summary to confirm or correct, strengths/constraints/barriers,
+ *                                AI suggested priorities (aura-plan, mode "themes")
+ * 4 Your Personal Pathway      — two paces, phases with activities, milestones and reflection points
+ *                                (aura-plan, mode "plan"), start date → /welcome
+ * Stages 5 (progress assessment) and 6 (coaching) happen later, from the dashboard.
  *
  * Needs the goals + coaching migrations applied and the aura-plan function deployed.
  */
 import { test, expect } from '@playwright/test';
 import { TEST_ACCOUNTS, signIn } from './helpers/auth';
-import { answerAboutYou, completeCheckIns, pickGoal, startFreshAura, welcomeToGoal } from './helpers/aura';
+import {
+  answerAboutYou, answerSituation, confirmInsights, pickGoal, startFreshAura, startPathway, welcomeToGoal,
+} from './helpers/aura';
 
 test.describe('AURA-P: Positive', () => {
   test.beforeEach(async ({ page }) => {
@@ -22,9 +25,11 @@ test.describe('AURA-P: Positive', () => {
     await startFreshAura(page);
   });
 
-  test('AURA-P-01 — Welcome shows name input and how-it-works', async ({ page }) => {
+  test('AURA-P-01 — Welcome explains who it is for and the six stages', async ({ page }) => {
     await expect(page.locator('input#bm-name')).toBeVisible();
-    await expect(page.locator('text=How it works')).toBeVisible();
+    await expect(page.locator('text=What happens')).toBeVisible();
+    await expect(page.locator('text=Your Initial Insights')).toBeVisible();
+    await expect(page.locator('text=Progress Assessment')).toBeVisible();
   });
 
   test('AURA-P-02 — Goal search hits the catalogue, including typos', async ({ page }) => {
@@ -41,46 +46,40 @@ test.describe('AURA-P: Positive', () => {
     await page.waitForTimeout(800); // debounce + search
     await page.press('input#bm-goal', 'Enter');
     await expect(page.locator('button:has-text("Continue")')).toBeEnabled();
+    await expect(page.locator('input#bm-success')).toBeVisible();
   });
 
-  test('AURA-P-04 — Aura returns three themes for the goal', async ({ page }) => {
+  test('AURA-P-04 — Initial insights show the summary and three suggested priorities', async ({ page }) => {
     await welcomeToGoal(page, 'Alex');
     await pickGoal(page, 'Run a marathon');
     await answerAboutYou(page, ['Time']);
-    await expect(page.locator('text=Here’s what Aura heard')).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('text=/\\d+% match/')).toHaveCount(3);
+    await expect(page.locator('text=Your summary')).toBeVisible();
+    await expect(page.locator('main')).toContainText('You would like to');
+    await expect(page.locator('text=/^Priority \\d$/')).toHaveCount(3, { timeout: 30_000 });
+    await expect(page.locator('button:has-text("I would like to change something")')).toBeVisible();
   });
 
   test('AURA-P-05 — Driving goal in the UK gets UK-specific guidance, no business names', async ({ page }) => {
     await welcomeToGoal(page, 'Alex');
     await pickGoal(page, 'Pass my driving test');
     await answerAboutYou(page, [], 'GB', 'Leeds');
-    await page.click('button:has-text("That’s right, start check-ins")', { timeout: 30_000 });
-    await completeCheckIns(page);
-    await page.click('button:has-text("See my path options")', { timeout: 30_000 });
-    await expect(page.locator('text=/First steps/')).toBeVisible({ timeout: 90_000 });
+    await confirmInsights(page);
+    await expect(page.locator('text=Milestone:').first()).toBeVisible({ timeout: 90_000 });
     await expect(page.locator('main')).toContainText(/gov\.uk|DVSA/i);
   });
 
-  test('AURA-P-06 — Full flow commits a path and lands on the dashboard with deep-dives', async ({ page }) => {
+  test('AURA-P-06 — Full flow starts a pathway and lands on the dashboard', async ({ page }) => {
     await welcomeToGoal(page, 'Alex');
     await pickGoal(page, 'Get promoted');
     await answerAboutYou(page, ['Confidence']);
-    await page.click('button:has-text("That’s right, start check-ins")', { timeout: 30_000 });
-    await completeCheckIns(page);
-    await expect(page.locator('text=Your reality report')).toBeVisible();
-    await page.click('button:has-text("See my path options")', { timeout: 30_000 });
-
-    // Confidence as an obstacle → coach-guided is recommended
-    await expect(page.locator('text=Aura recommends')).toBeVisible();
-    await page.locator('button:has-text("Choose this path")').first().click();
-    await page.click('button:has-text("Continue")');
-
-    await page.click('button:has-text("Today")');
-    await page.click('button:has-text("I’m committing to this")', { timeout: 90_000 });
-    await page.waitForURL('/welcome', { timeout: 20_000 });
+    await confirmInsights(page);
+    await expect(page.locator('text=Recommended for you')).toBeVisible();
+    await startPathway(page);
 
     await expect(page.locator('text=Get promoted').first()).toBeVisible();
+    await expect(page.locator('text=Stage 4 · Your Personal Pathway')).toBeVisible();
+    await expect(page.locator('text=Take the progress assessment')).toBeVisible();
+    await expect(page.locator('text=Explore coaching')).toBeVisible();
     await expect(page.locator('text=Go deeper')).toBeVisible();
   });
 
@@ -96,6 +95,17 @@ test.describe('AURA-P: Positive', () => {
     await page.goto('/aura/assessments');
     await expect(page).toHaveURL(/\/aura$/);
   });
+
+  test('AURA-P-09 — "I would like to change something" offers edits and a correction box', async ({ page }) => {
+    await welcomeToGoal(page, 'Alex');
+    await pickGoal(page, 'Learn the guitar');
+    await answerAboutYou(page);
+    await page.click('button:has-text("I would like to change something")');
+    await expect(page.locator('textarea#bm-correction')).toBeVisible();
+    await page.click('button:has-text("Your situation")');
+    await expect(page.locator('text=Where are you starting from?')).toBeVisible();
+    await expect(page.locator('button:has-text("Back to my insights")')).toBeVisible();
+  });
 });
 
 test.describe('AURA-N: Negative', () => {
@@ -109,35 +119,40 @@ test.describe('AURA-N: Negative', () => {
     await expect(page.locator('button:has-text("Continue")')).toBeDisabled();
   });
 
-  test('AURA-N-02 — Send to Aura needs a country, level, timeline and hours', async ({ page }) => {
+  test('AURA-N-02 — Part 1 needs a country, experience, timeline, hours, confidence and format', async ({ page }) => {
     await pickGoal(page, 'Learn the guitar');
-    const send = page.locator('button:has-text("Send to Aura")');
+    const next = page.locator('footer button:has-text("Next")');
     await page.click('button:has-text("Complete beginner")');
     await page.click('button:has-text("3 months")');
     await page.click('button:has-text("3–5 hours")');
-    await expect(send).toBeDisabled(); // no country yet
+    await page.click('button[aria-label="Confidence 6 out of 10"]');
+    await page.locator('button[aria-pressed]', { hasText: 'Activities I can do from home' }).click();
+    await expect(next).toBeDisabled(); // no country yet
     await page.selectOption('select#bm-country', 'FR');
-    await expect(send).toBeEnabled();
+    await expect(next).toBeEnabled();
   });
 
-  test('AURA-N-03 — Later check-ins stay locked until life balance is rated', async ({ page }) => {
+  test('AURA-N-03 — Later parts stay locked until life balance is rated; Health can be skipped', async ({ page }) => {
     await pickGoal(page, 'Learn the guitar');
-    await answerAboutYou(page);
-    await page.click('button:has-text("That’s right, start check-ins")', { timeout: 30_000 });
-    await expect(page.locator('button:has-text("Next check-in")')).toBeDisabled();
-    await expect(page.locator('[role="tab"]:has-text("Working style")')).toBeDisabled();
+    await answerSituation(page);
+    await expect(page.locator('footer button:has-text("Next")')).toBeDisabled();
+    await expect(page.locator('[role="tab"]:has-text("How you work")')).toBeDisabled();
+    await page.click('button:has-text("Prefer not to say")');
+    for (const domain of ['Work or study', 'Money', 'Relationships', 'Fun & rest', 'Growth']) {
+      await page.click(`button[aria-label="${domain}: 2 out of 5"]`);
+    }
+    await expect(page.locator('footer button:has-text("Next")')).toBeEnabled();
   });
 
-  test('AURA-N-04 — Values check-in caps selection at three', async ({ page }) => {
+  test('AURA-N-04 — Values part caps selection at three', async ({ page }) => {
     await pickGoal(page, 'Learn the guitar');
-    await answerAboutYou(page);
-    await page.click('button:has-text("That’s right, start check-ins")', { timeout: 30_000 });
+    await answerSituation(page);
     for (const domain of ['Health', 'Work or study', 'Money', 'Relationships', 'Fun & rest', 'Growth']) {
       await page.click(`button[aria-label="${domain}: 2 out of 5"]`);
     }
-    await page.click('button:has-text("Next check-in")');
+    await page.click('footer button:has-text("Next")');
     await page.click('button:has-text("Planner")');
-    await page.click('button:has-text("Next check-in")');
+    await page.click('footer button:has-text("Next")');
     for (const v of ['Freedom', 'Health', 'Family']) await page.click(`button:text-is("${v}")`);
     await expect(page.locator('text=3 of 3 chosen')).toBeVisible();
     // A fourth value can't be picked once three are chosen.
