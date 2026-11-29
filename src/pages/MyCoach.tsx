@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,6 +23,7 @@ interface CoachInfo {
 export default function MyCoach() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
 
   const [coach, setCoach] = useState<CoachInfo | null>(null);
   const [queued, setQueued] = useState(false);
@@ -96,6 +97,7 @@ export default function MyCoach() {
         connecting={connecting}
         onMessageCoach={connect}
         onConnected={() => { setChecking(true); setReloadKey((k) => k + 1); }}
+        startBooking={params.get('book') === '1'}
       />
     );
   }

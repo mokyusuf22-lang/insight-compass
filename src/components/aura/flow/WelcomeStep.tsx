@@ -25,7 +25,7 @@ export function WelcomeStep({ s, update, go }: StepProps) {
         <Wordmark className="text-[34px]" />
         <div className="flex flex-col gap-6">
           <h1 className="m-0 font-serif text-[44px] font-normal leading-[1.02] tracking-[-0.015em] md:text-[60px]">
-            A realistic plan for the goal <em className="text-bm-orange">you</em> care about.
+            Understand your goal. Then get the right coach for <em className="text-bm-orange">you</em>.
           </h1>
           <p className="m-0 max-w-[500px] text-lg leading-relaxed text-bm-muted">{PROPOSITION.who}</p>
           <ul className="m-0 flex max-w-[500px] list-none flex-col gap-2 p-0 text-[15px] leading-normal">
@@ -61,8 +61,8 @@ export function WelcomeStep({ s, update, go }: StepProps) {
                 className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[hsl(var(--accent))]"
               />
               <span>
-                I agree that Aura can use my answers to build my pathway. That includes how I rate my health and any
-                optional personal details I choose to share. Pathways are written by AI (Claude, by Anthropic, or a backup
+                I agree that Aura can use my answers to prepare my findings, and that my coach can see them. That includes
+                how I rate my health and any optional personal details I choose to share. Findings are written by AI (Claude, by Anthropic, or a backup
                 AI provider if Claude is unavailable), so my answers are sent to them for that purpose only. My gender and
                 ethnic group are never sent. <Link to="/privacy" target="_blank" className="underline hover:text-bm-ink">How we use your data</Link>
               </span>
@@ -87,7 +87,7 @@ export function WelcomeStep({ s, update, go }: StepProps) {
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                   <span className="text-lg font-semibold">{st.title}</span>
-                  <span className="text-[13px] text-bm-orange-pale">{st.duration}{st.n >= 5 ? ' · later' : ''}</span>
+                  <span className="text-[13px] text-bm-orange-pale">{st.by === 'Aura' ? 'From Aura' : 'From you'} · {st.duration}</span>
                 </div>
                 <div className="text-[15px] leading-normal text-bm-orange-mist">{st.receive}</div>
               </div>
@@ -95,7 +95,7 @@ export function WelcomeStep({ s, update, go }: StepProps) {
           ))}
         </ol>
         <p className="m-0 text-[15px] leading-normal text-bm-orange-mist">
-          Stages 1 to 4 take about 15–20 minutes today. You can stop and come back at any point.
+          Then you’ll be ready to work with your coach, starting with a free discovery call. You can stop and come back at any point.
         </p>
       </div>
     </div>

@@ -9,7 +9,6 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import AuraFlow from "./pages/AuraFlow";
 import Welcome from "./pages/Welcome";
-import ProgressAssessment from "./pages/ProgressAssessment";
 import Results from "./pages/Results";
 import Account from "./pages/Account";
 import DISCAssessment from "./pages/DISCAssessment";
@@ -52,14 +51,14 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/cookies" element={<Cookies />} />
-            {/* Aura onboarding, stages 1–4: goal → about you → initial insights → pathway.
-                Deep-dive assessments are taken afterwards from /welcome. */}
+            {/* Aura: goal → Understanding You → findings → go deeper or go to a coach → final findings.
+                Deep-dive assessments can be taken from step 4 or later from /welcome. */}
             <Route path="/aura" element={<AuraFlow />} />
             <Route path="/aura/*" element={<Navigate to="/aura" replace />} />
-            {/* Dashboard (shows the pathway read-only) and Stage 5 */}
+            {/* Dashboard: findings, assessments and coach */}
             <Route path="/welcome" element={<RequireRole><Welcome /></RequireRole>} />
-            <Route path="/progress" element={<RequireRole><ProgressAssessment /></RequireRole>} />
-            {/* The skill path pages were removed; old links land on the dashboard. */}
+            {/* The skill path, pathway and progress assessment were removed; old links land on the dashboard. */}
+            <Route path="/progress" element={<Navigate to="/welcome" replace />} />
             <Route path="/path/*" element={<Navigate to="/welcome" replace />} />
             <Route path="/results" element={<Results />} />
             <Route path="/account" element={<Account />} />

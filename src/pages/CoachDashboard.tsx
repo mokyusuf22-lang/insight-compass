@@ -15,7 +15,8 @@ interface ClientRow {
   email: string | null;
   goal: string | null;
   location: string | null;
-  progress: number | null;
+  /** Finished Aura (final findings saved); null if they haven't started. */
+  findings: boolean | null;
   assessments_completed: number;
   unread: number;
 }
@@ -61,20 +62,18 @@ export default function CoachDashboard() {
       }
 
       const userIds = assignments.map((a) => a.user_id);
-      const [{ data: profiles }, { data: sessions }, { data: paths }, unread] = await Promise.all([
+      const [{ data: profiles }, { data: sessions }, unread] = await Promise.all([
         supabase.from('profiles')
           .select('user_id, email, disc_completed, wheel_of_life_complete, blob_tree_complete, value_map_complete, strengths_completed')
           .in('user_id', userIds),
-        supabase.from('aura_sessions').select('user_id, name, challenge_text, flow_data, created_at')
+        supabase.from('aura_sessions').select('user_id, name, challenge_text, flow_data, current_step, created_at')
           .in('user_id', userIds).order('created_at', { ascending: false }),
-        supabase.from('personal_paths').select('user_id, total_progress').in('user_id', userIds).eq('is_active', true),
         loadUnread(assignments.map((a) => a.id)),
       ]);
 
       const profileBy = new Map((profiles ?? []).map((p) => [p.user_id, p as Record<string, unknown>]));
       const sessionBy = new Map<string, NonNullable<typeof sessions>[number]>();
       (sessions ?? []).forEach((s) => { if (!sessionBy.has(s.user_id)) sessionBy.set(s.user_id, s); });
-      const pathBy = new Map((paths ?? []).map((p) => [p.user_id, p.total_progress]));
 
       setClients(assignments.map((a) => {
         const profile = profileBy.get(a.user_id);
@@ -88,7 +87,7 @@ export default function CoachDashboard() {
           email: (profile?.email as string | null) ?? null,
           goal: session?.challenge_text ?? null,
           location: loc ? [loc.city, loc.country].filter(Boolean).join(', ') || null : null,
-          progress: pathBy.get(a.user_id) ?? null,
+          findings: session ? (session.current_step ?? 0) >= 8 : null,
           assessments_completed: ASSESSMENT_FLAGS.filter((f) => profile?.[f]).length,
           unread: unread.get(a.id) ?? 0,
         };
@@ -226,7 +225,7 @@ export default function CoachDashboard() {
                           {c.location && (
                             <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" aria-hidden />{c.location}</span>
                           )}
-                          {c.progress !== null && <span>Path {c.progress}%</span>}
+                          {c.findings !== null && <span>{c.findings ? 'Findings ready' : 'Still with Aura'}</span>}
                           <span>{c.assessments_completed} of 5 assessments</span>
                         </div>
                       </div>

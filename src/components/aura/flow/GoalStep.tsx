@@ -41,7 +41,7 @@ export function GoalStep({ s, m, update, go, resetDown }: GoalStepProps) {
   return (
     <div className="flex min-h-full flex-col gap-5">
       <StepHeader
-        eyebrow="Stage 1 of 6 · Goal selection"
+        eyebrow="Step 1 of 5 · Your goal"
         title={<>{s.name.trim() ? `${s.name.trim()}, ` : ''}what do you want to achieve?</>}
         sub="Choose one main goal. Search over 1,200 goals, from an exam to a career move to a fitness milestone, or describe it in your own words."
       />

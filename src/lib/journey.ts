@@ -1,12 +1,14 @@
-// The six stages of the Be:More journey. Every place that explains a stage
-// (home page, Aura, dashboard, progress assessment, coaching) reads from here,
-// so the duration, commitment, process, outputs and format always match.
+// The five steps of the Be:More journey with Aura. Every place that explains a step
+// (Aura, dashboard, coaching) reads from here, so the duration, who does it, what
+// happens and what you receive always match. The journey ends with a coach.
 
 export interface Stage {
   n: number;
   title: string;
   /** Short label for progress rails. */
   short: string;
+  /** Who does this step: the client answers, Aura reports back. */
+  by: 'You' | 'Aura';
   duration: string;
   commitment: string;
   happens: string;
@@ -17,74 +19,66 @@ export interface Stage {
 export const STAGES: Stage[] = [
   {
     n: 1,
-    title: 'Goal selection',
+    title: 'Your goal',
     short: 'Your goal',
-    duration: '3–5 minutes',
-    commitment: 'Choose one main goal and the timeframe you want.',
+    by: 'You',
+    duration: '2–3 minutes',
+    commitment: 'Choose one main goal.',
     happens: 'You pick a goal from our list or write the outcome you want in your own words.',
-    receive: 'A confirmed goal and examples of measurable outcomes.',
+    receive: 'A confirmed goal.',
     format: 'Online',
   },
   {
     n: 2,
-    title: 'About You',
-    short: 'About you',
+    title: 'Understanding You',
+    short: 'Understanding You',
+    by: 'You',
     duration: '5–10 minutes',
     commitment: 'Answer questions about your circumstances, experience, preferences and barriers. Personal questions are optional.',
-    happens: 'Aura gathers what it needs to personalise your pathway.',
-    receive: 'A concise summary of what you told us.',
+    happens: 'Your discovery assessment: Aura gathers what it needs to understand you and your goal.',
+    receive: 'A record of what you told us, which you can change at any time.',
     format: 'Online',
   },
   {
     n: 3,
-    title: 'Your Initial Insights',
-    short: 'Initial insights',
+    title: 'Aura’s findings',
+    short: 'Findings',
+    by: 'Aura',
     duration: '2–5 minutes to review',
     commitment: 'Confirm or correct Aura’s understanding of your situation.',
-    happens: 'Aura summarises your goal, context, strengths, constraints and likely barriers.',
-    receive: 'A personalised insight summary and suggested priorities.',
+    happens: 'Aura summarises your goal, strengths, constraints and likely barriers, and makes a high-level recommendation.',
+    receive: 'A summary of findings, suggested priorities and a recommendation.',
     format: 'Online',
   },
   {
     n: 4,
-    title: 'Your Personal Pathway',
-    short: 'Your pathway',
-    duration: 'Depends on your goal, for example 12 weeks',
-    commitment: 'Complete short weekly activities and reflect on how they went.',
-    happens: 'Aura gives you a plan in three phases, with weekly activities, milestones and reflection points.',
-    receive: 'A personalised pathway with milestones and practical guidance for where you live.',
-    format: 'Mainly online, with optional in-person or hybrid activities',
-  },
-  {
-    n: 5,
-    title: 'Progress Assessment',
-    short: 'Progress check',
-    duration: '10–15 minutes',
-    commitment: 'Complete a follow-up assessment and reflect on your progress.',
-    happens: 'Aura compares where you are now with where you started.',
-    receive: 'A progress summary, the gaps that remain and recommended next steps.',
+    title: 'Go deeper, or go to a coach',
+    short: 'Go deeper',
+    by: 'You',
+    duration: '5–20 minutes, or skip',
+    commitment: 'Choose whether to go deeper first. It’s optional.',
+    happens: 'Answer a few questions Aura tailors to you, or take the assessment Aura recommends for your goal. Or go straight to a coach.',
+    receive: 'A fuller picture for you and your coach.',
     format: 'Online',
   },
   {
-    n: 6,
-    title: 'Continue or work with a coach',
-    short: 'Next steps',
-    duration: 'You decide, or agree it with your coach',
-    commitment: 'Choose the kind of support that suits you, if any.',
-    happens: 'You carry on independently or explore professional coaching. There is no obligation.',
-    receive: 'Recommended options and, if you want one, a free discovery call with a coach.',
-    format: 'Online, in person or hybrid',
+    n: 5,
+    title: 'Final findings',
+    short: 'Final findings',
+    by: 'Aura',
+    duration: '2–5 minutes to review',
+    commitment: 'Read your findings and choose how you’d like to work with a coach.',
+    happens: 'Aura brings everything together and recommends what to work on with a coach.',
+    receive: 'Your full findings and your coaching options, starting with a free discovery call.',
+    format: 'Online, then coaching online, in person or hybrid',
   },
 ];
 
-/** The stages Aura covers in one sitting. */
-export const ONBOARDING_STAGES = STAGES.slice(0, 4);
-
-/** Who Be:More is for and what it does, in one place for the home page and Aura's welcome. */
+/** Who Be:More is for and what it does, in one place for Aura's welcome. */
 export const PROPOSITION = {
-  who: 'Be:More is for adults who have a personal or professional goal and want a realistic plan to reach it, whether that’s a career move, an exam, a fitness milestone, a money goal or a new skill.',
-  how: 'You tell Aura, our AI planning assistant, about your goal, your circumstances, the time you have and what usually gets in the way. It uses that to build a pathway that fits your real life.',
-  receive: 'You get a summary of your starting point to check, a phased pathway with weekly activities and milestones, and a progress assessment partway through.',
-  commitment: 'Getting your pathway takes about 15–20 minutes. After that, plan on the weekly time you choose, usually one to five hours.',
-  coaching: 'If you’d like more support, you can book a free, no-obligation discovery call with a professional coach at any point.',
+  who: 'Be:More is for adults who have a personal or professional goal and want help reaching it, whether that’s a career move, an exam, a fitness milestone, a money goal or a new skill.',
+  how: 'You tell Aura, our AI assistant, about your goal, your circumstances and what usually gets in the way. Aura works out what matters most and what support would help, then connects you with a professional coach.',
+  receive: 'A summary of findings to check, the option to go deeper, and full findings your coach can work from.',
+  commitment: 'About 15–25 minutes, depending on whether you go deeper. You can stop and come back at any point.',
+  coaching: 'Your first conversation with a coach is a free, no-obligation discovery call.',
 };

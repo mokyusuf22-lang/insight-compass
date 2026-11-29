@@ -186,7 +186,7 @@ export default function BecomeACoach() {
                 Become a Be:More Coach
               </h1>
               <p className="text-muted-foreground text-lg leading-relaxed">
-                Guide motivated professionals through their personal development journey. Review their pathways and progress, run discovery calls, have direct conversations, and make a real impact.
+                Guide motivated professionals through their personal development journey. Review their goals and Aura’s findings, run discovery calls, have direct conversations, and make a real impact.
               </p>
             </div>
 
@@ -194,7 +194,7 @@ export default function BecomeACoach() {
             <div className="grid grid-cols-3 gap-4 mb-10">
               {[
                 { icon: Users, label: 'Guide mentees', desc: 'Support clients through their Be:More journey' },
-                { icon: Waypoints, label: 'Review pathways', desc: 'See each client’s pathway, insights and progress assessments' },
+                { icon: Waypoints, label: 'Review findings', desc: 'See each client’s goal, Aura’s findings and their assessments' },
                 { icon: MessageSquare, label: 'Direct messaging', desc: 'Chat with clients inside the platform' },
               ].map((item) => (
                 <div key={item.label} className="bg-card border border-border/60 rounded-2xl p-4 text-center">

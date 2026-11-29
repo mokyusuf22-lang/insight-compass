@@ -6,8 +6,6 @@ export type AuraBriefData = Partial<AuraFlowState> & {
   location?: { country?: string; city?: string } | null;
 };
 
-// Older sessions had a third, coach-guided option.
-const PATH_NAMES = ['Steady pace', 'Focused pace', 'Coach-guided'];
 const label = (opts: { v: number; label: string }[], v?: number | null) => opts.find((o) => o.v === v)?.label;
 
 /** What the client told Aura, laid out for their coach. */
@@ -30,12 +28,10 @@ export function AuraBrief({ data, goal }: { data: AuraBriefData; goal: string | 
     ['Gets in the way', data.obstacles?.length ? data.obstacles.join(', ') : undefined],
     ['Age range', p?.ageRange || undefined],
     ['Asked us to adapt for', p?.accessNeeds?.trim() || undefined],
-    ['Correction to insights', data.correction?.trim() || undefined],
+    ['Correction to findings', data.correction?.trim() || undefined],
     ['Working style', style ? `${style.name}: “${style.desc}”` : undefined],
     ['Driven by', data.values?.length ? data.values.join(', ') : undefined],
-    ['Chosen path', data.pathIdx != null ? PATH_NAMES[data.pathIdx] : undefined],
-    ['Starts', data.start ?? undefined],
-    ['Why it matters', data.pledge?.trim() || undefined],
+    ['Went deeper with', data.deeper === 'questions' ? 'Tailored questions' : data.deeper === 'assessment' ? 'A recommended assessment' : data.deeper === 'coach' ? 'Skipped, went straight to a coach' : undefined],
   ];
 
   return (

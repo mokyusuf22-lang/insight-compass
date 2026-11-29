@@ -1,5 +1,5 @@
 /**
- * TC-COACH — Coach login, Stage 6 discovery-call booking (which connects the client to the coach)
+ * TC-COACH — Coach login, discovery-call booking from Aura's final findings (which connects the client to the coach)
  * and two-way messaging. Runs without VITE_DISCOVERY_CALL_URL, so booking falls back to "arrange by message".
  *
  * Uses the test coach (drew) and client (alex) from tests/.test-accounts.local.json.
@@ -10,7 +10,7 @@
 import { execSync } from 'node:child_process';
 import { test, expect, Browser, Page } from '@playwright/test';
 import { TEST_ACCOUNTS, signIn } from './helpers/auth';
-import { answerAboutYou, confirmInsights, pickGoal, startFreshAura, startPathway, welcomeToGoal } from './helpers/aura';
+import { answerAboutYou, confirmInsights, finishAura, pickGoal, skipToCoach, startFreshAura, welcomeToGoal } from './helpers/aura';
 
 const COACH = TEST_ACCOUNTS.drew;
 const CLIENT = TEST_ACCOUNTS.alex;
@@ -56,14 +56,12 @@ test.describe.serial('COACH: matching and messaging', () => {
     await pickGoal(client, 'Get promoted');
     await answerAboutYou(client, ['Confidence'], 'GB', 'Manchester');
     await confirmInsights(client);
-    await startPathway(client);
+    await skipToCoach(client);
+    await finishAura(client, 'call');
 
-    await client.click('text=Explore coaching');
-    await client.waitForURL('/my-coach');
+    // Arrives with the booking already open.
     await expect(client.locator('text=Why coaching may help')).toBeVisible();
     await expect(client.locator('text=Coaching is not a replacement for medical treatment')).toBeVisible();
-
-    await client.locator('button:has-text("Book a discovery call")').first().click();
     await client.click('section[aria-labelledby="dc-title"] button:has-text("Continue")'); // about the call
     await client.check('section[aria-labelledby="dc-title"] input[type="checkbox"]'); // privacy
     await client.click('section[aria-labelledby="dc-title"] button:has-text("Continue")');

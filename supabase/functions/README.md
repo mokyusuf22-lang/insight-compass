@@ -2,7 +2,7 @@
 
 | Function | What it does |
 |---|---|
-| `aura-plan` | Suggested priorities on Your Initial Insights (`mode: "themes"`) and the step-by-step pathway (`mode: "plan"`) |
+| `aura-plan` | Aura's suggested priorities (`mode: "themes"`), tailored questions (`mode: "questions"`) and final findings (`mode: "findings"`) |
 | `delete-account` | Account → "Delete my account": removes the user's data and login (uses the service role, server-side only) |
 | `_shared/` | Shared prompts (`prompts.ts`), Claude helper (`ai.ts`), coach name (`coach.ts`). Not deployed on its own. |
 

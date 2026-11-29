@@ -7,7 +7,7 @@ import { PrimaryButton, StageInfo, StepFooter, StepHeader, textFieldClass } from
 interface InsightsStepProps extends StepProps {
   /** Aura is still working out the suggested priorities. */
   analysing: boolean;
-  /** Confirmed: build the pathway. */
+  /** Confirmed: move on to going deeper. */
   onConfirm: () => void;
 }
 
@@ -39,9 +39,9 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
   return (
     <div className="flex min-h-full flex-col gap-[22px]">
       <StepHeader
-        eyebrow="Stage 3 of 6 · Your Initial Insights"
+        eyebrow="Step 3 of 5 · Aura’s findings"
         title="Here’s what Aura understood"
-        sub="Check this carefully. Your pathway is built from it, so tell us if anything is wrong or missing."
+        sub="Your summary of findings and Aura’s recommendation. Check it carefully and tell us if anything is wrong or missing."
       />
       <StageInfo stage={STAGES[2]} compact />
 
@@ -54,7 +54,7 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
 
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
         <List title="Strengths to build on" items={ins.strengths} tone="good" />
-        <List title="Constraints to plan around" items={ins.constraints} tone="plain" />
+        <List title="Constraints to work around" items={ins.constraints} tone="plain" />
         <List title="Likely barriers" items={ins.barriers} tone="warn" />
       </div>
 
@@ -80,6 +80,12 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
             ))}
           </ol>
         )}
+      </section>
+
+      <section aria-labelledby="bm-rec-h" className="flex flex-col gap-2 rounded-[14px] bg-bm-orange-soft px-5 py-[18px]">
+        <h2 id="bm-rec-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-orange">Aura’s recommendation</h2>
+        <p className="m-0 text-[16px] leading-normal">{ins.recommendation}</p>
+        <p className="m-0 text-sm text-bm-muted">Next, you can go deeper to sharpen this picture, or go straight to a coach.</p>
       </section>
 
       {changing && (
@@ -117,7 +123,7 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
         <div className="flex flex-wrap items-center justify-end gap-2.5">
           {changing ? (
             <PrimaryButton onClick={onConfirm} disabled={analysing}>
-              {s.correction.trim() ? 'Use my correction and continue' : 'Continue to my pathway'}
+              {s.correction.trim() ? 'Use my correction and continue' : 'Continue'}
             </PrimaryButton>
           ) : (
             <>

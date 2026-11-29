@@ -22,10 +22,10 @@ const TITLES = [
   'A little more about you',
 ];
 const SUBS = [
-  'So Aura can size the plan to your real life, and point you to the right places where you live.',
+  'So Aura understands your real life: your starting point, your time and what gets in the way.',
   'Rate each area from 1 (struggling) to 5 (going well). Aura uses this to spot what will support or squeeze your goal.',
-  'Pick the one that sounds most like you. It shapes how your plan is paced.',
-  'Choose up to three. Your milestones will be framed around them.',
+  'Pick the one that sounds most like you. It helps Aura and your coach understand how you work best.',
+  'Choose up to three. They help show what will keep you going.',
   'Every question here is optional. Skip any you’d rather not answer.',
 ];
 
@@ -80,7 +80,7 @@ export function AboutStep({ s, update, go }: StepProps) {
   return (
     <div className="flex min-h-full flex-col gap-6">
       <StepHeader
-        eyebrow={`Stage 2 of 6 · About You · Part ${idx + 1} of ${ABOUT_PARTS.length}`}
+        eyebrow={`Step 2 of 5 · Understanding You · Part ${idx + 1} of ${ABOUT_PARTS.length}`}
         title={TITLES[idx]}
         sub={SUBS[idx]}
       />
@@ -289,8 +289,8 @@ export function AboutStep({ s, update, go }: StepProps) {
       {idx === 4 && (
         <div className="flex flex-col gap-[26px]">
           <div className="rounded-[14px] bg-bm-orange-soft px-5 py-4 text-[15px] leading-normal">
-            <strong>Why we ask.</strong> Your age range and anything you’d like us to adapt for help Aura shape a
-            pathway that works for you. Your gender and ethnic group are <strong>never used to write your plan</strong> and
+            <strong>Why we ask.</strong> Your age range and anything you’d like us to adapt for help Aura and your
+            coach support you well. Your gender and ethnic group are <strong>never used in your findings</strong> and
             never sent to an AI provider. We only use them, in anonymous totals, to check Be:More works fairly for
             everyone.
           </div>
@@ -318,7 +318,7 @@ export function AboutStep({ s, update, go }: StepProps) {
           </Field>
           <div className="flex flex-col gap-2.5">
             <label htmlFor="bm-access" className="text-base font-semibold">
-              Is there anything you’d like your plan to take into account? <span className="font-normal text-bm-muted">Optional</span>
+              Is there anything you’d like Aura and your coach to take into account? <span className="font-normal text-bm-muted">Optional</span>
             </label>
             <textarea
               id="bm-access"
@@ -337,7 +337,7 @@ export function AboutStep({ s, update, go }: StepProps) {
         <div className="flex flex-wrap items-center justify-end gap-3">
           {!last && s.maxStep >= 3 && done.slice(0, 4).every(Boolean) && (
             <button type="button" onClick={() => go(3)} className="text-[15px] font-semibold text-bm-muted underline underline-offset-2">
-              Back to my insights
+              Back to my findings
             </button>
           )}
           {last && (
@@ -349,7 +349,7 @@ export function AboutStep({ s, update, go }: StepProps) {
             disabled={!done[idx]}
             onClick={() => (last ? go(3) : setIdx(idx + 1))}
           >
-            {last ? 'See my initial insights' : 'Next'}
+            {last ? 'See Aura’s findings' : 'Next'}
           </PrimaryButton>
         </div>
       </StepFooter>

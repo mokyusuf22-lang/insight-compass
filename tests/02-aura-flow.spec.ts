@@ -1,22 +1,23 @@
 /**
- * TC-AURA — Aura onboarding flow (single route: /aura), stages 1–4 of the journey.
+ * TC-AURA — Aura flow (single route: /aura).
  *
- * 0 Welcome                    — who it's for, the six stages, first name and consent
- * 1 Goal selection             — search the 1,200+ goal catalogue or write your own; optional measurable outcome
- * 2 About You (5 parts)        — situation (country, experience, timeline, hours, confidence, format,
+ * 0 Welcome                    — who it's for, the five steps, first name and consent
+ * 1 Your goal                  — search the 1,200+ goal catalogue or write your own; optional measurable outcome
+ * 2 Understanding You (5 parts) — situation (country, experience, timeline, hours, confidence, format,
  *                                commitments, obstacles), life balance, working style, values, optional personal details
- * 3 Your Initial Insights      — summary to confirm or correct, strengths/constraints/barriers,
- *                                AI suggested priorities (aura-plan, mode "themes")
- * 4 Your Personal Pathway      — two paces, phases with activities, milestones and reflection points
- *                                (aura-plan, mode "plan"), start date → /welcome
- * Stages 5 (progress assessment) and 6 (coaching) happen later, from the dashboard.
+ * 3 Aura's findings            — summary to confirm or correct, strengths/constraints/barriers,
+ *                                AI suggested priorities (aura-plan, mode "themes"), high-level recommendation
+ * 4 Go deeper or go to a coach — tailored questions (aura-plan, mode "questions"), a recommended
+ *                                assessment, or skip
+ * 5 Final findings             — aura-plan, mode "findings"; coaching options → /my-coach or /welcome
+ * There is no pathway.
  *
  * Needs the goals + coaching migrations applied and the aura-plan function deployed.
  */
 import { test, expect } from '@playwright/test';
 import { TEST_ACCOUNTS, signIn } from './helpers/auth';
 import {
-  answerAboutYou, answerSituation, confirmInsights, pickGoal, startFreshAura, startPathway, welcomeToGoal,
+  answerAboutYou, answerSituation, confirmInsights, finishAura, pickGoal, skipToCoach, startFreshAura, welcomeToGoal,
 } from './helpers/aura';
 
 test.describe('AURA-P: Positive', () => {
@@ -25,11 +26,11 @@ test.describe('AURA-P: Positive', () => {
     await startFreshAura(page);
   });
 
-  test('AURA-P-01 — Welcome explains who it is for and the six stages', async ({ page }) => {
+  test('AURA-P-01 — Welcome explains who it is for and the five steps', async ({ page }) => {
     await expect(page.locator('input#bm-name')).toBeVisible();
     await expect(page.locator('text=What happens')).toBeVisible();
-    await expect(page.locator('text=Your Initial Insights')).toBeVisible();
-    await expect(page.locator('text=Progress Assessment')).toBeVisible();
+    await expect(page.locator('text=Understanding You')).toBeVisible();
+    await expect(page.locator('text=Final findings')).toBeVisible();
   });
 
   test('AURA-P-02 — Goal search hits the catalogue, including typos', async ({ page }) => {
@@ -49,7 +50,7 @@ test.describe('AURA-P: Positive', () => {
     await expect(page.locator('input#bm-success')).toBeVisible();
   });
 
-  test('AURA-P-04 — Initial insights show the summary and three suggested priorities', async ({ page }) => {
+  test('AURA-P-04 — Findings show the summary, three suggested priorities and a recommendation', async ({ page }) => {
     await welcomeToGoal(page, 'Alex');
     await pickGoal(page, 'Run a marathon');
     await answerAboutYou(page, ['Time']);
@@ -57,29 +58,36 @@ test.describe('AURA-P: Positive', () => {
     await expect(page.locator('main')).toContainText('You would like to');
     await expect(page.locator('text=/^Priority \\d$/')).toHaveCount(3, { timeout: 30_000 });
     await expect(page.locator('button:has-text("I would like to change something")')).toBeVisible();
+    await expect(page.locator('text=Aura’s recommendation')).toBeVisible();
   });
 
-  test('AURA-P-05 — Driving goal in the UK gets UK-specific guidance, no business names', async ({ page }) => {
+  test('AURA-P-05 — Going deeper with tailored questions', async ({ page }) => {
     await welcomeToGoal(page, 'Alex');
     await pickGoal(page, 'Pass my driving test');
-    await answerAboutYou(page, [], 'GB', 'Leeds');
+    await answerAboutYou(page, ['Confidence'], 'GB', 'Leeds');
     await confirmInsights(page);
-    await expect(page.locator('text=Milestone:').first()).toBeVisible({ timeout: 90_000 });
-    await expect(page.locator('main')).toContainText(/gov\.uk|DVSA/i);
+    await page.click('button[aria-pressed]:has-text("Answer a few tailored questions")');
+    await expect(page.locator('textarea#bm-tq-0')).toBeVisible({ timeout: 45_000 });
+    await expect(page.locator('footer button:has-text("Continue to my final findings")')).toBeDisabled();
+    await page.fill('textarea#bm-tq-0', 'I failed my first test because of nerves.');
+    await page.click('footer button:has-text("Continue to my final findings")');
+    await expect(page.locator('text=Aura’s recommendation')).toBeVisible({ timeout: 90_000 });
   });
 
-  test('AURA-P-06 — Full flow starts a pathway and lands on the dashboard', async ({ page }) => {
+  test('AURA-P-06 — Full flow ends with final findings, then the dashboard', async ({ page }) => {
     await welcomeToGoal(page, 'Alex');
     await pickGoal(page, 'Get promoted');
     await answerAboutYou(page, ['Confidence']);
     await confirmInsights(page);
+    await page.click('button[aria-pressed]:has-text("Take the assessment Aura recommends")');
     await expect(page.locator('text=Recommended for you')).toBeVisible();
-    await startPathway(page);
+    await skipToCoach(page);
+    await expect(page.locator('text=Book a free discovery call')).toBeVisible();
+    await finishAura(page, 'later');
 
     await expect(page.locator('text=Get promoted').first()).toBeVisible();
-    await expect(page.locator('text=Stage 4 · Your Personal Pathway')).toBeVisible();
-    await expect(page.locator('text=Take the progress assessment')).toBeVisible();
-    await expect(page.locator('text=Explore coaching')).toBeVisible();
+    await expect(page.locator('text=Your final findings')).toBeVisible();
+    await expect(page.locator('a:has-text("Book a free discovery call")')).toBeVisible();
     await expect(page.locator('text=Go deeper')).toBeVisible();
   });
 
@@ -104,7 +112,7 @@ test.describe('AURA-P: Positive', () => {
     await expect(page.locator('textarea#bm-correction')).toBeVisible();
     await page.click('button:has-text("Your situation")');
     await expect(page.locator('text=Where are you starting from?')).toBeVisible();
-    await expect(page.locator('button:has-text("Back to my insights")')).toBeVisible();
+    await expect(page.locator('button:has-text("Back to my findings")')).toBeVisible();
   });
 });
 

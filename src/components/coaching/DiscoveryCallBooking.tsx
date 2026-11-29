@@ -111,7 +111,7 @@ export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCanc
               {online ? 'Our booking page' : coach} receives the name, email and short goal description you give, to arrange the
               call{online ? ' and send your calendar invitation' : ''}.
             </li>
-            <li>{coach} will be able to see your goal, your answers to Aura, your pathway, your progress assessments, your preparation answers and your messages, so the call can focus on you.</li>
+            <li>{coach} will be able to see your goal, your answers to Aura, Aura’s findings, any assessments you’ve taken, your preparation answers and your messages, so the call can focus on you.</li>
             <li>You can stop coaching at any time, and ask us to delete your data from your account page.</li>
           </ul>
           <label className="flex items-start gap-2.5 text-sm">
@@ -219,7 +219,7 @@ export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCanc
             </div>
             <div><dt className="font-semibold">How to join</dt><dd className="m-0 text-bm-muted">{DISCOVERY_CALL.format}. {DISCOVERY_CALL.joining}</dd></div>
             <div><dt className="font-semibold">Rescheduling or cancelling</dt><dd className="m-0 text-bm-muted">{online ? DISCOVERY_CALL.cancellation : `Just message ${coach}. There’s no charge.`}</dd></div>
-            <div><dt className="font-semibold">How to prepare</dt><dd className="m-0 text-bm-muted">Have a quick look at your pathway and your latest progress report, and think about one thing you’d most like help with.</dd></div>
+            <div><dt className="font-semibold">How to prepare</dt><dd className="m-0 text-bm-muted">Have a quick look at your findings from Aura, and think about one thing you’d most like help with.</dd></div>
             <div>
               <dt className="font-semibold">Need an adjustment?</dt>
               <dd className="m-0 text-bm-muted">

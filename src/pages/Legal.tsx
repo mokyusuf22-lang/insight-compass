@@ -53,7 +53,7 @@ export function Privacy() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>Account:</strong> your email and password (stored hashed), or a guest account with no email.</li>
-        <li><strong>Your goal and pathway:</strong> the goal you choose, your answers in Aura (experience, time available, other commitments, confidence, preferred format, obstacles), your pathway and your progress assessments.</li>
+        <li><strong>Your goal and findings:</strong> the goal you choose, your answers in Aura (experience, time available, other commitments, confidence, preferred format, obstacles), any answers to Aura’s tailored questions, and Aura’s findings.</li>
         <li><strong>Life balance and assessments:</strong> life balance, working style, values, personality and strengths answers. Some of these can reveal information about your health, which is <em>special category data</em>. You can choose not to rate your health.</li>
         <li><strong>Optional personal details,</strong> only if you choose to give them: age range, gender, ethnic group and anything you’d like your plan adapted for (for example a disability or health condition). Ethnic group and health information are special category data.</li>
         <li><strong>Location:</strong> the country and, if you give it, the town you enter, used to tailor your plan. We don’t use GPS.</li>
@@ -78,17 +78,17 @@ export function Privacy() {
 
       <h2>AI</h2>
       <p>
-        Your insights and pathway are written by AI. We use Claude (made by Anthropic) first. If it’s
+        Your findings and tailored questions are written by AI. We use Claude (made by Anthropic) first. If it’s
         unavailable, we use a backup AI provider instead (listed below). To do this we send your goal, Aura answers
-        and town/country to the provider that answers. If you give them, your age range and anything you’d like your
-        plan adapted for are also sent. Your gender and ethnic group are never sent to an AI provider. We only use providers whose terms say this data isn’t used to
+        and town/country to the provider that answers. If you give them, your age range and anything you’d like us to
+        adapt for are also sent. If you take an assessment, a one-line summary of the result is sent with your final findings request. Your gender and ethnic group are never sent to an AI provider. We only use providers whose terms say this data isn’t used to
         train their models. AI suggestions can be wrong: they aren’t medical, financial or legal advice. No decision
         with legal or similarly significant effects is made about you by automated means.
       </p>
 
       <h2>Who we share it with</h2>
       <ul>
-        <li><strong>Your coach</strong> ({PRIMARY_COACH.name}), if you book a discovery call or choose coaching: your goal, answers, pathway, progress assessments, preparation answers and messages.</li>
+        <li><strong>Your coach</strong> ({PRIMARY_COACH.name}), if you book a discovery call or choose coaching: your goal, answers, Aura’s findings, assessment results, preparation answers and messages.</li>
         <li><strong>Our booking provider</strong> (the scheduling service shown when you book a discovery call): the name, email and goal summary you enter there, used to book the call and send your invitation.</li>
         <li><strong>Supabase</strong> (database, sign-in and hosting of our data), in Ireland (EU).</li>
         <li><strong>Anthropic</strong> (AI), in the United States.</li>

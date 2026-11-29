@@ -1,11 +1,11 @@
-// Aura onboarding flow: state shape, answer options, insight summary and pathway builder.
-// Goals come from the `goals` catalogue (search_goals RPC). Suggested priorities and the
-// location-aware plan come from the `aura-plan` edge function; if that is unavailable,
-// the generic priorities/phases below keep the flow working.
+// Aura onboarding flow: state shape, answer options, findings and recommendations.
+// Goals come from the `goals` catalogue (search_goals RPC). Suggested priorities, tailored
+// questions and the final findings come from the `aura-plan` edge function; if that is
+// unavailable, the rule-based versions below keep the flow working.
 //
-// Journey (see src/lib/journey.ts): 1 Goal → 2 About You → 3 Your Initial Insights →
-// 4 Your Personal Pathway happen here. 5 Progress Assessment and 6 Continue or work with a
-// coach happen later, from the dashboard.
+// Journey (see src/lib/journey.ts), all in one sitting at /aura:
+// 1 Your goal → 2 Understanding You → 3 Aura's findings → 4 Go deeper or go to a coach →
+// 5 Final findings and coaching options. There is no pathway.
 
 export type Theme = [area: string, confidence: number, why: string];
 
@@ -49,7 +49,7 @@ export interface Personal {
 }
 
 export interface AuraFlowState {
-  /** 0 welcome, 1 goal, 2 about you, 3 initial insights, 4 pathway. */
+  /** 0 welcome, 1 goal, 2 understanding you, 3 findings, 4 go deeper, 5 final findings. */
   step: number;
   maxStep: number;
   name: string;
@@ -78,15 +78,30 @@ export interface AuraFlowState {
   /** AI priorities and the inputs they were generated from (so a reload doesn't re-spend). */
   aiThemes: Theme[] | null;
   themesKey: string | null;
-  /** AI plan and the inputs it was generated from. */
-  plan: { key: string; phases: PlanPhase[] } | null;
-  /** Initial Insights: did the summary reflect their situation? */
+  /** Findings: did the summary reflect their situation? */
   accurate: 'yes' | 'no' | null;
-  /** Anything Aura got wrong or missed, in their words. Passed to the plan. */
+  /** Anything Aura got wrong or missed, in their words. Passed to the final findings. */
   correction: string;
-  pathIdx: number | null;
-  start: string | null;
-  pledge: string;
+  // ── Step 4: go deeper or go to a coach
+  deeper: DeeperChoice | null;
+  /** AI tailored questions and the inputs they were generated from. */
+  tailored: { key: string; questions: string[] } | null;
+  /** Answers to the tailored questions, same order. Blank = skipped. */
+  tailoredAnswers: string[];
+  // ── Step 5: final findings
+  findings: { key: string; data: FinalFindings } | null;
+}
+
+/** Step 4: answer tailored questions, take a recommended assessment, or go straight to a coach. */
+export type DeeperChoice = 'questions' | 'assessment' | 'coach';
+
+export interface FinalFindings {
+  headline: string;
+  summary: string;
+  keyFindings: string[];
+  /** What to work on with a coach. */
+  coachFocus: string[];
+  recommendation: string;
 }
 
 export const WHEEL_DOMAINS = ['Health', 'Work or study', 'Money', 'Relationships', 'Fun & rest', 'Growth'];
@@ -105,28 +120,34 @@ export function freshFlowState(name = ''): AuraFlowState {
     style: null, values: [],
     personal: emptyPersonal(),
     aboutIdx: 0,
-    aiThemes: null, themesKey: null, plan: null,
+    aiThemes: null, themesKey: null,
     accurate: null, correction: '',
-    pathIdx: null, start: null, pledge: '',
+    deeper: null, tailored: null, tailoredAnswers: [], findings: null,
   };
 }
 
 /**
  * Brings a saved draft up to the current shape. Drafts from the earlier 7-step flow
- * (goal, about, aura, check-ins, insights, paths, commit) are mapped onto the 4 stages.
+ * (goal, about, aura, check-ins, insights, paths, commit) and the pathway flow (v3)
+ * are mapped onto the current steps.
  */
 export function migrateFlowState(raw: Record<string, unknown> | null | undefined, name = ''): AuraFlowState {
   const base = freshFlowState(name);
   if (!raw) return base;
   const s = { ...base, ...raw } as AuraFlowState & { checkIdx?: number; v?: number };
-  if (s.v !== 3) {
+  if (s.v !== 3 && s.v !== FLOW_VERSION) {
     const old = Number(s.step) || 0;
     s.step = old >= 5 ? 3 : old >= 2 ? 2 : old;
     s.maxStep = Math.min(Number(s.maxStep) || 0, s.step);
     s.aboutIdx = old === 4 ? Math.min((s.checkIdx ?? 0) + 1, 3) : 0;
-    s.pathIdx = s.pathIdx === 1 ? 1 : s.pathIdx === null ? null : 0;
-    s.plan = null;
   }
+  // The v3 pathway step (4) is now "go deeper or go to a coach", so it maps across as-is.
+  for (const k of ['plan', 'pathIdx', 'start', 'pledge']) delete (s as unknown as Record<string, unknown>)[k];
+  s.deeper = s.deeper === 'questions' || s.deeper === 'assessment' || s.deeper === 'coach' ? s.deeper : null;
+  s.tailored = s.tailored && Array.isArray(s.tailored.questions) ? s.tailored : null;
+  s.tailoredAnswers = Array.isArray(s.tailoredAnswers) ? s.tailoredAnswers.map(String) : [];
+  s.findings = s.findings && s.findings.data ? s.findings : null;
+  if (s.step > LAST_FLOW_STEP) s.step = LAST_FLOW_STEP;
   s.personal = { ...emptyPersonal(), ...(s.personal ?? {}) };
   s.commitments = Array.isArray(s.commitments) ? s.commitments : [];
   s.successMeasure = typeof s.successMeasure === 'string' ? s.successMeasure : '';
@@ -142,11 +163,14 @@ export function migrateFlowState(raw: Record<string, unknown> | null | undefined
   return s;
 }
 
-/** aura_sessions.current_step once the user has started their pathway (kept at 8 for older sessions). */
-export const AURA_COMMITTED_STEP = 8;
+/** Last step of the flow: final findings and coaching options. */
+export const LAST_FLOW_STEP = 5;
+
+/** aura_sessions.current_step once the user has finished Aura (kept at 8 for older sessions). */
+export const AURA_DONE_STEP = 8;
 
 /** Stored alongside the flow state so migrateFlowState can tell new drafts from old ones. */
-export const FLOW_VERSION = 3;
+export const FLOW_VERSION = 4;
 
 // ── Generic fallbacks (used until/unless the AI answers) ─────
 const genericThemes = (label: string): Theme[] => [
@@ -207,7 +231,7 @@ export function resolveGoal(s: AuraFlowState): ResolvedGoal {
       cat: custom ? 'Your goal' : s.goal.category,
       label: title,
       themes: s.aiThemes?.length ? s.aiThemes : genericThemes(title),
-      phases: s.plan?.phases.length ? s.plan.phases : genericPhases(),
+      phases: genericPhases(),
     },
   };
 }
@@ -288,7 +312,7 @@ export function aboutPartDone(s: AuraFlowState, i: number): boolean {
 export const ratedWheel = (wheel: Record<string, number>) =>
   Object.fromEntries(Object.entries(wheel ?? {}).filter(([, v]) => v > 0));
 
-// ── Stage 3: Your Initial Insights ──────────────────────────
+// ── Step 3: Aura's findings ──────────────────────────
 const PRIORITY: Record<string, string> = {
   Time: 'uses short, scheduled sessions',
   Confidence: 'builds in early wins and supportive feedback',
@@ -321,6 +345,8 @@ export interface Insights {
   constraints: string[];
   barriers: string[];
   priorities: Theme[];
+  /** High-level recommendation shown with the findings. */
+  recommendation: string;
 }
 
 export function buildInsights(s: AuraFlowState, m: ResolvedGoal): Insights {
@@ -331,7 +357,7 @@ export function buildInsights(s: AuraFlowState, m: ResolvedGoal): Insights {
   const commit = commitmentPhrase(s.commitments);
   const where = locationLabel(s.location);
 
-  const plan = [
+  const support = [
     ...s.obstacles.map((o) => PRIORITY[o]).filter(Boolean),
     (s.level ?? 1) <= 2 && 'increases the difficulty gradually',
     style && `gives you ${style[2]}`,
@@ -345,9 +371,7 @@ export function buildInsights(s: AuraFlowState, m: ResolvedGoal): Insights {
     `You are ${LEVEL_PHRASE[s.level ?? 1]} and can commit about ${hours} each week.`,
     commit && `${commit} mean the plan needs to be focused, practical and manageable.`,
     s.obstacles.length > 0 && `You told us ${joinList(s.obstacles.map((o) => o.toLowerCase()))} can get in the way.`,
-    plan.length > 0
-      ? `We will therefore recommend a pathway that ${joinList(plan.slice(0, 3))}.`
-      : 'We will therefore recommend a steady pathway with clear weekly steps.',
+    support.length > 0 && `The right support for you ${joinList(support.slice(0, 3))}.`,
   ].filter(Boolean).join(' ');
 
   const rated = ratedWheel(s.wheel);
@@ -364,17 +388,32 @@ export function buildInsights(s: AuraFlowState, m: ResolvedGoal): Insights {
   const constraints = [
     `About ${hours} a week over ${timeline}.`,
     commit && `${commit}.`,
-    low.length > 0 && `${joinList(low)} ${low.length > 1 ? 'are' : 'is'} under pressure right now, so the plan shouldn’t add to it.`,
-    s.personal.accessNeeds.trim() && 'You’ve told us about something to adapt for, and the plan will take it into account.',
+    low.length > 0 && `${joinList(low)} ${low.length > 1 ? 'are' : 'is'} under pressure right now, so any support shouldn’t add to it.`,
+    s.personal.accessNeeds.trim() && 'You’ve told us about something to adapt for, and any support should take it into account.',
   ].filter(Boolean) as string[];
 
   const barriers = [
     ...s.obstacles.map((o) => BARRIER[o]).filter(Boolean),
     (s.confidence ?? 10) <= 4 && !s.obstacles.includes('Confidence') && `Your confidence is low right now (${s.confidence}/10).`,
   ].filter(Boolean) as string[];
-  if (barriers.length === 0) barriers.push('Nothing major flagged. The usual risk is life getting busy, so the plan keeps a steady rhythm.');
+  if (barriers.length === 0) barriers.push('Nothing major flagged. The usual risk is life getting busy and the goal slipping down the list.');
 
-  return { summary, strengths, constraints, barriers, priorities: m.goal?.themes ?? [] };
+  return { summary, strengths, constraints, barriers, priorities: m.goal?.themes ?? [], recommendation: highLevelRecommendation(s) };
+}
+
+/** Step 3's high-level recommendation: what would help most, before going deeper. */
+export function highLevelRecommendation(s: AuraFlowState): string {
+  const o = s.obstacles;
+  if ((s.confidence ?? 10) <= 4 || o.includes('Confidence') || o.includes('Motivation')) {
+    return 'Your goal is realistic, and what will make the difference is support and accountability rather than more information. Working with a coach is likely to help most.';
+  }
+  if (o.includes('Know-how') || (s.level ?? 1) <= 1) {
+    return 'You’re near the start, so knowing where to begin and what good looks like matters most. A coach can help you set the first steps and avoid common mistakes.';
+  }
+  if (o.includes('Time') || o.includes('Energy') || s.commitments.length >= 2) {
+    return 'Your goal has to fit around a lot already. A coach can help you prioritise, so what you do each week is realistic and keeps you moving.';
+  }
+  return 'You’re in a good position to make progress. A coach can help you turn that into steady progress and keep you accountable.';
 }
 
 /** Short version saved to aura_sessions.aura_summary (read by coaches). */
@@ -407,164 +446,54 @@ export function themesRequest(s: AuraFlowState, m: ResolvedGoal) {
   };
 }
 
-export function planRequest(s: AuraFlowState, m: ResolvedGoal) {
+/** Step 4, tailored questions: the same inputs plus any correction and the priorities Aura found. */
+export function questionsRequest(s: AuraFlowState, m: ResolvedGoal) {
   const base = themesRequest(s, m);
-  return { ...base, about: { ...base.about, correction: s.correction.trim() } };
+  return {
+    ...base,
+    about: { ...base.about, correction: s.correction.trim() },
+    priorities: (m.goal?.themes ?? []).map(([area, , why]) => ({ area, why })),
+  };
+}
+
+/** Step 5, final findings: everything, including tailored answers and assessment results. */
+export function findingsRequest(s: AuraFlowState, m: ResolvedGoal, assessments: string[]) {
+  const qs = s.deeper === 'questions' ? s.tailored?.questions ?? [] : [];
+  return {
+    ...questionsRequest(s, m),
+    tailored: qs.map((q, i) => ({ q, a: (s.tailoredAnswers[i] ?? '').trim() })).filter((x) => x.a),
+    assessments,
+  };
+}
+
+/** Rule-based tailored questions, used when the AI is unavailable. */
+export function fallbackQuestions(s: AuraFlowState, m: ResolvedGoal): string[] {
+  return [
+    `What has made you want to ${m.lower} now, rather than a year ago or a year from now?`,
+    s.obstacles[0]
+      ? `When ${s.obstacles[0].toLowerCase()} has got in the way before, what happened, and what helped, if anything?`
+      : 'What has got in the way of goals like this for you before?',
+    'What would be different in your day-to-day life once you’ve reached this goal?',
+    'Who around you knows about this goal, and how do they feel about it?',
+    'What would you most want a coach to understand about you?',
+  ];
+}
+
+/** Rule-based final findings, used when the AI is unavailable. */
+export function fallbackFindings(s: AuraFlowState, m: ResolvedGoal, assessments: string[]): FinalFindings {
+  const ins = buildInsights(s, m);
+  return {
+    headline: `Your findings for “${m.title}”`,
+    summary: ins.summary,
+    keyFindings: [...ins.strengths.slice(0, 2), ...ins.barriers.slice(0, 2), ...assessments.slice(0, 2)].filter(Boolean),
+    coachFocus: ins.priorities.map(([area, , why]) => `${area}: ${why}`),
+    recommendation: ins.recommendation,
+  };
 }
 
 export const requestKey = (payload: unknown) => JSON.stringify(payload);
 
-// ── Stage 4: Your Personal Pathway ──────────────────────────
-export interface PathOption {
-  name: string;
-  weeks: number;
-  cadence: string;
-  desc: string;
-  phases: { name: string; range: string }[];
-}
-
-export function buildPaths(s: AuraFlowState, m: ResolvedGoal): PathOption[] {
-  const W = s.timeline || 12;
-  const phases = m.goal?.phases ?? [];
-  const mk = (name: string, weeks: number, cadence: string, desc: string): PathOption => ({
-    name, weeks, cadence, desc,
-    phases: phases.map((p, i) => {
-      const a = Math.floor((weeks * i) / phases.length) + 1;
-      const b = Math.max(a, Math.floor((weeks * (i + 1)) / phases.length));
-      return { name: p.title, range: a === b ? `Week ${a}` : `Weeks ${a}–${b}` };
-    }),
-  });
-  return [
-    mk('Steady pace', W, '2–3 short sessions a week', 'Fits around work, family and the unexpected. Best when your weeks are unpredictable.'),
-    mk('Focused pace', Math.max(3, Math.round(W * 0.7)), '4–5 sessions a week', 'Faster and more intense. Best when you have protected time and want momentum.'),
-  ];
-}
-
-export function recommendedPathIdx(s: AuraFlowState): number {
-  if (s.commitments.length >= 2 || s.obstacles.includes('Time') || s.obstacles.includes('Energy')) return 0;
-  return (s.hours ?? 0) >= 8 ? 1 : 0;
-}
-
-/** Week of the pathway when the Stage 5 progress assessment is suggested. */
-export const progressCheckWeek = (weeks: number) => Math.max(2, Math.round(weeks / 2));
-
-export const REFLECTION_PROMPT = 'What worked, what got in the way, and what will you change for the next phase?';
-
-export const START_OPTIONS = ['Today', 'Next Monday', 'Start of next month'];
-
-/** Shape stored in personal_paths.phases and shown read-only on the dashboard. */
-export function toPersonalPathPhases(m: ResolvedGoal, path: PathOption) {
-  return (m.goal?.phases ?? []).map((phase, pi) => ({
-    id: `phase${pi + 1}`,
-    phaseNumber: pi + 1,
-    title: phase.title,
-    duration: path.phases[pi]?.range ?? '',
-    milestone: phase.tasks[phase.tasks.length - 1]?.successCriteria || phase.tasks[phase.tasks.length - 1]?.title || '',
-    reflection: REFLECTION_PROMPT,
-    tasks: phase.tasks.map((t, ti) => ({
-      id: `p${pi + 1}-t${ti + 1}`,
-      title: t.title,
-      description: t.description,
-      where: t.where,
-      costNote: t.costNote,
-      instructions: t.instructions,
-      estimatedMinutes: t.estimatedMinutes,
-      successCriteria: t.successCriteria,
-    })),
-  }));
-}
-
-export interface StoredPhase {
-  id?: string;
-  title: string;
-  duration?: string;
-  milestone?: string;
-  reflection?: string;
-  tasks?: { id?: string; title: string; description?: string; where?: string; costNote?: string; instructions?: string[]; estimatedMinutes?: number; successCriteria?: string }[];
-}
-
-// ── Stage 5: Progress Assessment ────────────────────────────
-export const PATHWAY_DONE = [
-  { v: 0, label: 'Not started yet' },
-  { v: 25, label: 'About a quarter' },
-  { v: 50, label: 'About half' },
-  { v: 75, label: 'Most of it' },
-  { v: 100, label: 'All of it' },
-];
-
-export interface ProgressBaseline {
-  goal: string;
-  level: number | null;
-  confidence: number | null;
-  wheel: Record<string, number>;
-  obstacles: string[];
-  takenAt?: string;
-}
-
-export interface ProgressAnswers {
-  level: number | null;
-  confidence: number | null;
-  done: number | null;
-  wheel: Record<string, number>;
-  obstacles: string[];
-  helped: string;
-  hardest: string;
-}
-
-export type NextStep = 'new_goal' | 'coach' | 'continue';
-
-export interface ProgressReport {
-  changes: { label: string; before: string; now: string; direction: 'up' | 'down' | 'same' }[];
-  gaps: string[];
-  next: NextStep;
-  nextReason: string;
-}
-
-const dir = (a: number, b: number): 'up' | 'down' | 'same' => (b > a ? 'up' : b < a ? 'down' : 'same');
-
-export function buildProgressReport(base: ProgressBaseline, now: ProgressAnswers): ProgressReport {
-  const changes: ProgressReport['changes'] = [];
-  if (base.level && now.level) {
-    changes.push({ label: 'How far along you are', before: optionLabel(LEVELS, base.level), now: optionLabel(LEVELS, now.level), direction: dir(base.level, now.level) });
-  }
-  if (base.confidence && now.confidence) {
-    changes.push({ label: 'Confidence', before: `${base.confidence}/10`, now: `${now.confidence}/10`, direction: dir(base.confidence, now.confidence) });
-  }
-  for (const d of WHEEL_DOMAINS) {
-    const a = base.wheel?.[d] ?? 0;
-    const b = now.wheel?.[d] ?? 0;
-    if (a > 0 && b > 0) changes.push({ label: d, before: `${a}/5`, now: `${b}/5`, direction: dir(a, b) });
-  }
-
-  const still = now.obstacles.filter((o) => base.obstacles.includes(o));
-  const fresh = now.obstacles.filter((o) => !base.obstacles.includes(o));
-  const lowNow = WHEEL_DOMAINS.filter((d) => (now.wheel?.[d] ?? 0) > 0 && now.wheel[d] <= 2);
-  const gaps = [
-    (now.done ?? 0) < 100 && `${100 - (now.done ?? 0)}% of your pathway is still to do.`,
-    (now.level ?? 0) < 4 && 'You haven’t reached the finish line yet.',
-    still.length > 0 && `${joinList(still)} ${still.length > 1 ? 'are' : 'is'} still getting in the way.`,
-    fresh.length > 0 && `New since you started: ${joinList(fresh.map((o) => o.toLowerCase()))}.`,
-    (now.confidence ?? 10) <= 5 && `Confidence is at ${now.confidence}/10.`,
-    lowNow.length > 0 && `${joinList(lowNow)} ${lowNow.length > 1 ? 'need' : 'needs'} some attention.`,
-  ].filter(Boolean) as string[];
-
-  let next: NextStep = 'continue';
-  let nextReason = 'You’re moving forward. Keep going with your pathway and take another progress assessment in about four weeks.';
-  if ((now.done ?? 0) >= 100 && (now.level ?? 0) >= 4) {
-    next = 'new_goal';
-    nextReason = 'You’ve completed your pathway and you’re at or near your goal. Take a moment to celebrate, then decide what comes next.';
-  } else if (
-    (base.confidence && now.confidence && now.confidence < base.confidence)
-    || (now.done ?? 0) <= 25
-    || still.some((o) => o === 'Confidence' || o === 'Motivation')
-  ) {
-    next = 'coach';
-    nextReason = 'Progress has been harder than expected. That’s common, and it’s often where a coach helps most: someone to talk it through with, adjust the plan and keep you accountable.';
-  }
-  return { changes, gaps, next, nextReason };
-}
-
-// ── Deep-dive assessments (taken after onboarding, from the dashboard) ──
+// ── Deep-dive assessments (step 4, or later from the dashboard) ──
 export interface DeepDive {
   id: 'disc' | 'wheel' | 'blob' | 'values' | 'strengths';
   name: string;
@@ -575,9 +504,9 @@ export interface DeepDive {
 }
 
 export const DEEP_DIVES: DeepDive[] = [
-  { id: 'disc', name: 'Working style (DISC)', description: 'A fuller read on how you work, decide and communicate. Sharpens how your plan is paced.', route: '/assessment/disc', flag: 'disc_completed', keywords: [] },
+  { id: 'disc', name: 'Working style (DISC)', description: 'A fuller read on how you work, decide and communicate. Helps your coach understand how you like to work.', route: '/assessment/disc', flag: 'disc_completed', keywords: [] },
   { id: 'wheel', name: 'Wheel of Life', description: 'The full version of your life-balance questions, across eight areas.', route: '/assessment/wheel-of-life', flag: 'wheel_of_life_complete', keywords: ['balance', 'routine', 'health', 'sleep', 'energy', 'time', 'boundaries', 'recovery', 'protected'] },
-  { id: 'values', name: 'Values map', description: 'Ranks what matters most so your milestones stay meaningful.', route: '/assessment/value-map', flag: 'value_map_complete', keywords: ['motivation', 'purpose', 'career', 'sponsorship', 'impact', 'finishing', 'consistency', 'habit'] },
+  { id: 'values', name: 'Values map', description: 'Ranks what matters most to you, so your goal stays meaningful.', route: '/assessment/value-map', flag: 'value_map_complete', keywords: ['motivation', 'purpose', 'career', 'sponsorship', 'impact', 'finishing', 'consistency', 'habit'] },
   { id: 'blob', name: 'Blob Tree', description: 'A visual check on how you feel about where you are now and where you want to be.', route: '/assessment/blob-tree', flag: 'blob_tree_complete', keywords: ['confidence', 'nerves', 'pressure', 'stress', 'energy', 'calm', 'self'] },
   { id: 'strengths', name: 'Strengths', description: 'Surfaces the strengths to lean on and the gaps to plan around.', route: '/assessment/strengths', flag: 'strengths_completed', keywords: ['skills', 'career', 'technique', 'know-how', 'next-level', 'structure', 'visible'] },
 ];
@@ -590,4 +519,12 @@ export function recommendedDeepDives(themeAreas: string[], obstacles: string[] =
     if (d.keywords.some((k) => hay.some((h) => h.includes(k)))) out.add(d.id);
   });
   return out;
+}
+
+/** The one assessment Aura recommends at step 4: the first recommended one not yet done. */
+export function topDeepDive(themeAreas: string[], obstacles: string[], done: Partial<Record<DeepDive['flag'], boolean>>): DeepDive {
+  const rec = recommendedDeepDives(themeAreas, obstacles);
+  const open = DEEP_DIVES.filter((d) => !done[d.flag]);
+  // Prefer a keyword match over the DISC default, so the pick reflects the goal.
+  return open.find((d) => rec.has(d.id) && d.id !== 'disc') ?? open.find((d) => rec.has(d.id)) ?? open[0] ?? DEEP_DIVES[0];
 }
