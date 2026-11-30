@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,7 +32,18 @@ export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCanc
   const [sending, setSending] = useState(false);
   const coach = PRIMARY_COACH.name;
 
-  const next = () => { setStep((n) => n + 1); window.scrollTo({ top: 0 }); };
+  const sectionRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+
+  // The booking sits part-way down the coach page, so on each step bring the top of this card into
+  // view rather than jumping to the top of the whole page.
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    const el = sectionRef.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [step]);
+
+  const next = () => setStep((n) => n + 1);
   const prepOk = prep.want.trim().length > 0 && (online || prep.times.trim().length > 0);
 
   const submitPrep = async () => {
@@ -65,7 +76,7 @@ export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCanc
   };
 
   return (
-    <section aria-labelledby="dc-title" className="flex flex-col gap-5 rounded-[18px] border border-bm-line bg-bm-paper p-6 md:p-8">
+    <section ref={sectionRef} aria-labelledby="dc-title" className="scroll-mt-6 flex flex-col gap-5 rounded-[18px] border border-bm-line bg-bm-paper p-6 md:p-8">
       <div className="flex flex-col gap-3">
         <h2 id="dc-title" className="m-0 font-serif text-3xl font-normal">Book a discovery call</h2>
         <ol className="m-0 flex list-none flex-wrap gap-2 p-0 text-xs font-semibold" aria-label="Booking steps">
