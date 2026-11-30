@@ -41,6 +41,8 @@ export default function AuraFlow() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const startNew = params.get('new') === '1';
+  // Sent from an assessment's results page: 'coach' or 'assessments'.
+  const next = params.get('next');
 
   const [s, setS] = useState<AuraFlowState>(() => freshFlowState());
   const [ready, setReady] = useState(false);
@@ -93,7 +95,7 @@ export default function AuraFlow() {
         const finished = (row.current_step ?? 0) >= AURA_DONE_STEP;
         // Sessions from the old 7-step flow have no flow_data; step 7 meant "finished".
         const legacyDone = !row.flow_data && (row.current_step ?? 0) >= 7;
-        if (finished || legacyDone) { navigate('/welcome', { replace: true }); return; }
+        if (finished || legacyDone) { navigate(next === 'coach' ? '/my-coach' : '/welcome', { replace: true }); return; }
 
         let restored: AuraFlowState | null = null;
         try {
@@ -102,9 +104,22 @@ export default function AuraFlow() {
         } catch { /* ignore corrupt draft */ }
         if (!restored && row.flow_data) restored = migrateFlowState(row.flow_data, fallbackName);
 
+        let state = restored ?? freshFlowState(fallbackName);
+        if (next) {
+          // Findings need the goal and answers from steps 1–3; before that, send them on directly.
+          if (state.maxStep < 4) {
+            if (next === 'coach') { navigate('/my-coach', { replace: true }); return; }
+          } else {
+            state = next === 'coach'
+              ? { ...state, step: LAST_FLOW_STEP, maxStep: LAST_FLOW_STEP, deeper: state.deeper ?? 'assessment' }
+              : { ...state, step: 4, deeper: 'assessment' };
+          }
+          navigate('/aura', { replace: true });
+        }
         setSessionId(row.id);
-        setS(restored ?? freshFlowState(fallbackName));
+        setS(state);
       } else {
+        if (next) { navigate(next === 'coach' ? '/my-coach' : '/welcome', { replace: true }); return; }
         localStorage.removeItem(draftKey(user.id));
         const { data: created, error } = await supabase
           .from('aura_sessions')

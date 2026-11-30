@@ -1,8 +1,7 @@
 import { Pencil } from 'lucide-react';
 import { ABOUT_PARTS, buildInsights } from '@/lib/auraFlow';
-import { STAGES } from '@/lib/journey';
 import { StepProps } from './types';
-import { PrimaryButton, StageInfo, StepFooter, StepHeader, textFieldClass } from './ui';
+import { PrimaryButton, StepFooter, StepHeader, textFieldClass } from './ui';
 
 interface InsightsStepProps extends StepProps {
   /** Aura is still working out the suggested priorities. */
@@ -41,9 +40,8 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
       <StepHeader
         eyebrow="Step 3 of 5 · Aura’s findings"
         title="Here’s what Aura understood"
-        sub="Your summary of findings and Aura’s recommendation. Check it carefully and tell us if anything is wrong or missing."
+        sub="Check it and tell us if anything is wrong or missing."
       />
-      <StageInfo stage={STAGES[2]} compact />
 
       <section aria-labelledby="bm-summary-h" className="flex flex-col gap-2">
         <h2 id="bm-summary-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">Your summary</h2>
@@ -80,12 +78,6 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
             ))}
           </ol>
         )}
-      </section>
-
-      <section aria-labelledby="bm-rec-h" className="flex flex-col gap-2 rounded-[14px] bg-bm-orange-soft px-5 py-[18px]">
-        <h2 id="bm-rec-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-orange">Aura’s recommendation</h2>
-        <p className="m-0 text-[16px] leading-normal">{ins.recommendation}</p>
-        <p className="m-0 text-sm text-bm-muted">Next, you can go deeper to sharpen this picture, or go straight to a coach.</p>
       </section>
 
       {changing && (

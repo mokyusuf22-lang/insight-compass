@@ -2,10 +2,9 @@ import { KeyboardEvent } from 'react';
 import { Pencil, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AuraFlowState, GoalRef, OUTCOME_EXAMPLES } from '@/lib/auraFlow';
-import { STAGES } from '@/lib/journey';
 import { useGoalSearch } from '@/hooks/useGoalSearch';
 import { StepProps } from './types';
-import { PrimaryButton, StageInfo, StepHeader, textFieldClass } from './ui';
+import { PrimaryButton, StepHeader, textFieldClass } from './ui';
 
 interface GoalStepProps extends StepProps {
   /** Clears everything downstream of the goal so a new goal gets fresh themes and paths. */
@@ -45,7 +44,6 @@ export function GoalStep({ s, m, update, go, resetDown }: GoalStepProps) {
         title={<>{s.name.trim() ? `${s.name.trim()}, ` : ''}what do you want to achieve?</>}
         sub="Choose one main goal. Search over 1,200 goals, from an exam to a career move to a fitness milestone, or describe it in your own words."
       />
-      <StageInfo stage={STAGES[0]} compact />
 
       <div className="relative">
         <label htmlFor="bm-goal" className="sr-only">Search goals or type your own</label>

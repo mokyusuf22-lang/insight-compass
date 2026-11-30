@@ -3,13 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { NextStepPrompt } from '@/components/assessment/NextStepPrompt';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { UserHeader } from '@/components/UserHeader';
 import { StrengthsResult, getStrengthsInsights, StrengthScore } from '@/lib/strengthsScoring';
 import { getStrengthDescription, StrengthDomain } from '@/data/strengthsQuestions';
 import { Progress } from '@/components/ui/progress';
-import { ArrowRight, Star, TrendingUp, Lightbulb, Briefcase, ChevronDown, ChevronUp } from 'lucide-react';
+import { Star, TrendingUp, Lightbulb, Briefcase, ChevronDown, ChevronUp } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function StrengthsResults() {
@@ -228,22 +229,7 @@ export default function StrengthsResults() {
           </CardContent>
         </Card>
 
-        {/* Navigation */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-up" style={{ animationDelay: '300ms' }}>
-          <Button 
-            variant="outline"
-            onClick={() => navigate('/welcome')}
-          >
-            Back to Dashboard
-          </Button>
-          <Button 
-            onClick={() => navigate('/welcome')}
-            className="gradient-primary text-primary-foreground"
-          >
-            Continue Your Journey
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-        </div>
+        <NextStepPrompt retakeRoute="/assessment/strengths" />
       </main>
     </div>
   );

@@ -1,9 +1,8 @@
 import { ArrowRight, Calendar, MessageSquare, RotateCcw } from 'lucide-react';
-import { STAGES } from '@/lib/journey';
 import { DISCOVERY_CALL, PRIMARY_COACH } from '@/lib/coachProfile';
 import { CoachCard } from '@/components/coaching/CoachCard';
 import { StepProps } from './types';
-import { StageInfo, StepFooter, StepHeader } from './ui';
+import { StepFooter, StepHeader } from './ui';
 
 /** Where the user goes once they've chosen how to continue. */
 export type CoachOption = 'call' | 'message' | 'later';
@@ -39,7 +38,6 @@ export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, o
         title={f?.headline || <>Your findings for “{m.title}”</>}
         sub="Everything Aura has learned, brought together, with what to work on next. Your coach will see this too."
       />
-      <StageInfo stage={STAGES[4]} compact />
 
       {findingsStatus === 'error' && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-bm-amber px-5 py-3.5 text-[15px] text-bm-amber-ink">

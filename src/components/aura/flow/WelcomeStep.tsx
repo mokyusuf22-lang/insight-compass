@@ -29,7 +29,6 @@ export function WelcomeStep({ s, update, go }: StepProps) {
           </h1>
           <p className="m-0 max-w-[500px] text-lg leading-relaxed text-bm-muted">{PROPOSITION.who}</p>
           <ul className="m-0 flex max-w-[500px] list-none flex-col gap-2 p-0 text-[15px] leading-normal">
-            <li><strong>How it works:</strong> {PROPOSITION.how}</li>
             <li><strong>What you receive:</strong> {PROPOSITION.receive}</li>
             <li><strong>Time needed:</strong> {PROPOSITION.commitment}</li>
           </ul>
@@ -61,10 +60,8 @@ export function WelcomeStep({ s, update, go }: StepProps) {
                 className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[hsl(var(--accent))]"
               />
               <span>
-                I agree that Aura can use my answers to prepare my findings, and that my coach can see them. That includes
-                how I rate my health and any optional personal details I choose to share. Findings are written by AI (Claude, by Anthropic, or a backup
-                AI provider if Claude is unavailable), so my answers are sent to them for that purpose only. My gender and
-                ethnic group are never sent. <Link to="/privacy" target="_blank" className="underline hover:text-bm-ink">How we use your data</Link>
+                I agree my answers can be used by AI to write my findings, and that my coach can see them.{' '}
+                <Link to="/privacy" target="_blank" className="underline hover:text-bm-ink">How we use your data</Link>
               </span>
             </label>
             {showError && (
@@ -87,7 +84,7 @@ export function WelcomeStep({ s, update, go }: StepProps) {
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                   <span className="text-lg font-semibold">{st.title}</span>
-                  <span className="text-[13px] text-bm-orange-pale">{st.by === 'Aura' ? 'From Aura' : 'From you'} · {st.duration}</span>
+                  <span className="text-[13px] text-bm-orange-pale">{st.by === 'Aura' ? 'From Aura' : 'From you'}</span>
                 </div>
                 <div className="text-[15px] leading-normal text-bm-orange-mist">{st.receive}</div>
               </div>

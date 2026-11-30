@@ -5,11 +5,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { UserHeader } from '@/components/UserHeader';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { Button } from '@/components/ui/button';
+import { NextStepPrompt } from '@/components/assessment/NextStepPrompt';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { DISCResult, getDISCStyleDescription } from '@/lib/discScoring';
 import { getDimensionLabel, DISCDimension } from '@/data/discQuestions';
-import { ArrowLeft, ArrowRight, Briefcase, Target, Lightbulb } from 'lucide-react';
+import { ArrowLeft, Briefcase, Target, Lightbulb } from 'lucide-react';
 
 export default function DISCResults() {
   const { user, loading: authLoading } = useAuth();
@@ -211,23 +212,7 @@ export default function DISCResults() {
           </CardContent>
         </Card>
 
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button 
-            variant="outline" 
-            className="flex-1"
-            onClick={() => navigate('/assessment/disc')}
-          >
-            Retake Assessment
-          </Button>
-          <Button 
-            className="flex-1"
-            onClick={() => navigate('/welcome')}
-          >
-            Continue Your Journey
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-        </div>
+        <NextStepPrompt retakeRoute="/assessment/disc" />
       </main>
     </div>
   );

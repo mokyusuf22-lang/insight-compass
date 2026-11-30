@@ -6,9 +6,10 @@ import { coreValues, categoryLabels, getValueInsights } from '@/data/valueMapDat
 import { UserHeader } from '@/components/UserHeader';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { Button } from '@/components/ui/button';
+import { NextStepPrompt } from '@/components/assessment/NextStepPrompt';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, RotateCcw, Home } from 'lucide-react';
+import { Home } from 'lucide-react';
 
 export default function ValueMapResults() {
   const { user, loading: authLoading } = useAuth();
@@ -179,16 +180,7 @@ export default function ValueMapResults() {
             </CardContent>
           </Card>
 
-          {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-            <Button variant="outline" onClick={() => navigate('/assessment/value-map')}>
-              <RotateCcw className="w-4 h-4 mr-2" /> Retake Assessment
-            </Button>
-            <Button onClick={() => navigate('/welcome')} className="rounded-full px-8">
-              Back to dashboard
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
-          </div>
+          <NextStepPrompt retakeRoute="/assessment/value-map" />
         </div>
       </main>
     </div>
