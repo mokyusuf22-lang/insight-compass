@@ -6,8 +6,9 @@ import { blobInterpretations } from '@/data/blobTreeData';
 import { UserHeader } from '@/components/UserHeader';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { Button } from '@/components/ui/button';
+import { NextStepPrompt } from '@/components/assessment/NextStepPrompt';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Lightbulb, Target, Sparkles } from 'lucide-react';
+import { ArrowLeft, Lightbulb, Target, Sparkles } from 'lucide-react';
 
 export default function BlobTreeResults() {
   const { user, loading: authLoading } = useAuth();
@@ -183,20 +184,7 @@ export default function BlobTreeResults() {
           </Card>
         )}
 
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button
-            variant="outline"
-            className="flex-1"
-            onClick={() => navigate('/assessment/blob-tree')}
-          >
-            Retake Assessment
-          </Button>
-          <Button className="flex-1" onClick={() => navigate('/welcome')}>
-            Back to dashboard
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-        </div>
+        <NextStepPrompt retakeRoute="/assessment/blob-tree" />
       </main>
     </div>
   );

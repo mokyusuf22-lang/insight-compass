@@ -31,7 +31,7 @@ Every consent is saved to the new `user_consents` table, with the type, yes or n
 | "I'm 16 or over and agree to the Terms and Privacy Policy" | Sign-in page, for **Continue as guest** and **Create account** | Yes | `age_16`, `terms_privacy` |
 | Marketing emails (unticked) | Sign-up form, and a switch in Account | Optional | `marketing_email` |
 | AI and wellbeing: "Aura can use my answers, including health and wellbeing ratings… sent to Anthropic" | Aura's first screen | Yes, to use Aura | `ai_processing`, `sensitive_data` |
-| Coach access: "Sam can see your goal, answers, plan, progress and messages" | Aura Commit step (coach option) and My Coach "Message Sam" | Shown as a notice; saved when they go ahead | `coach_access` |
+| Coach access: "Brian can see your goal, answers, plan, progress and messages" | Aura Commit step (coach option) and My Coach "Message Brian" | Shown as a notice; saved when they go ahead | `coach_access` |
 
 How Google is handled:
 - Analytics and Ads use **Google Consent Mode v2**. The Google script isn't even downloaded until someone accepts.

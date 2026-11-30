@@ -6,8 +6,9 @@ import { wheelCategories } from '@/data/wheelOfLifeCategories';
 import { UserHeader } from '@/components/UserHeader';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { Button } from '@/components/ui/button';
+import { NextStepPrompt } from '@/components/assessment/NextStepPrompt';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, TrendingUp, TrendingDown } from 'lucide-react';
+import { ArrowLeft, TrendingUp, TrendingDown } from 'lucide-react';
 import {
   RadarChart,
   PolarGrid,
@@ -246,16 +247,7 @@ export default function WheelOfLifeResults() {
           </CardContent>
         </Card>
 
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button variant="outline" className="flex-1" onClick={() => navigate('/assessment/wheel-of-life')}>
-            Retake Assessment
-          </Button>
-          <Button className="flex-1" onClick={() => navigate('/welcome')}>
-            Back to dashboard
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-        </div>
+        <NextStepPrompt retakeRoute="/assessment/wheel-of-life" />
       </main>
     </div>
   );

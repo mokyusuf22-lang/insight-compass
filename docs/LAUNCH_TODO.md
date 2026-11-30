@@ -45,7 +45,7 @@ Status on 8 Nov 2026: the Supabase CLI is logged in and linked to **bemore**. Th
 - [ ] **Import** the GitHub repo and deploy the `aura-revamp-coaching` branch (or merge it to `main` first).
 - [ ] **Settings → Environment Variables:** add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_SUPABASE_PROJECT_ID`, copied from `.env`.
 - [ ] **Add `VITE_GA_MEASUREMENT_ID`** once you have a Google Analytics property.
-- [ ] **Add `VITE_DISCOVERY_CALL_URL`**: the public link to Sam's discovery-call event on Cal.com or Calendly (30 minutes, free, video). Turn on email confirmations, calendar invites and reschedule/cancel links in that tool. Without it, users arrange a time by message instead.
+- [ ] **Add `VITE_DISCOVERY_CALL_URL`**: the public link to Brian's discovery-call event on Cal.com or Calendly (30 minutes, free, video). Turn on email confirmations, calendar invites and reschedule/cancel links in that tool. Without it, users arrange a time by message instead.
 - [ ] **Add your custom domain**, then run the `--domain` step in section 1.
 - [ ] **Add the Vercel URL in Supabase:** go to **Authentication → URL Configuration** and add it to the Site URL and Redirect URLs.
 
@@ -68,7 +68,7 @@ Status on 8 Nov 2026: the Supabase CLI is logged in and linked to **bemore**. Th
 ## 5a. Coach profile and imagery (before inviting anyone to book)
 
 - [ ] **Fill in the coach profile** in `src/lib/coachProfile.ts`: full name, a current professional photo, qualifications with awarding bodies, coaching experience, professional memberships, safeguarding status (for example a DBS check, if relevant) and professional indemnity insurance. Empty fields are hidden, so nothing untrue is shown. In development, the coach card lists what's missing.
-- [ ] **Check the placeholder bio** for Sam is accurate, or replace it.
+- [ ] **Check the placeholder bio** for Brian is accurate, or replace it.
 - [ ] **Add testimonials only with written permission.** Use role and place (for example "Senior manager, London"), never invented quotes. Leave the list empty until you have real ones.
 - [ ] **Commission or license more representative photos.** The current images are AI-generated, show a narrow range of people (no visible disability, few ages and backgrounds) and the nurse photo has garbled text on the badge, so it's no longer used. Aim for a mix of ages, ethnicities, genders, body types and visible disability, in everyday settings as well as offices.
 - [ ] **Have the solicitor review** the new optional questions (age range, gender, ethnic group, things to adapt for) and the updated privacy policy wording. Ethnic group and health information are special category data.
@@ -85,7 +85,7 @@ Status on 8 Nov 2026: the Supabase CLI is logged in and linked to **bemore**. Th
 
 - [ ] **Sign up as a guest, run through Aura and get a plan.** The AI should answer, not general content.
 - [ ] **Take a progress assessment** from the dashboard and check the report shows your starting answers next to your new ones.
-- [ ] **Book a discovery call** from Stage 6 and check Sam receives the preparation answers as a message.
+- [ ] **Book a discovery call** from Stage 6 and check Brian receives the preparation answers as a message.
 - [ ] **Account page:** test **Download my data**, then **Delete account** on a test account.
 - [ ] **Check the cookie banner:** clicking **Reject all** should load no Google script. Check in DevTools → Network.
-- [ ] **Coach check:** message Sam as a client and check the coach account sees it.
+- [ ] **Coach check:** message Brian as a client and check the coach account sees it.

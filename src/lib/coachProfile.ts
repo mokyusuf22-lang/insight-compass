@@ -54,10 +54,10 @@ export interface CoachProfile {
 }
 
 export const PRIMARY_COACH: CoachProfile = {
-  name: 'Sam',
+  name: 'Brian',
   title: 'Be:More Head Coach',
   photo: null,
-  bio: 'Sam helps people turn “one day” goals into plans they actually finish, from career changes and fitness milestones to money goals, new skills and big life moves. Sam believes small, steady weekly steps beat big bursts of motivation.',
+  bio: 'Brian helps people turn “one day” goals into plans they actually finish, from career changes and fitness milestones to money goals, new skills and big life moves. Brian believes small, steady weekly steps beat big bursts of motivation.',
   qualifications: [],
   experience: '',
   memberships: [],
@@ -69,9 +69,9 @@ export const PRIMARY_COACH: CoachProfile = {
   ],
   boundaries: [
     'Coaching is not therapy, counselling or medical treatment, and doesn’t diagnose or treat any condition.',
-    'Sam doesn’t give regulated financial, legal or medical advice. Where you need it, Sam will suggest the right professional.',
+    'Brian doesn’t give regulated financial, legal or medical advice. Where you need it, Brian will suggest the right professional.',
   ],
-  approach: 'Coaching sessions focus on your goal: where you are, what’s getting in the way and what you’ll do next. Between sessions you can message Sam, and you decide your next steps together. It’s honest and practical, with no judgement.',
+  approach: 'Coaching sessions focus on your goal: where you are, what’s getting in the way and what you’ll do next. Between sessions you can message Brian, and you decide your next steps together. It’s honest and practical, with no judgement.',
   formats: ['Video call', 'Messages in the app'],
   location: '',
   availability: 'Replies to messages within one working day, Monday to Friday.',
@@ -106,7 +106,7 @@ export const DISCOVERY_CALL = {
   purpose: 'A relaxed conversation to talk through your goal and Aura’s findings, see whether coaching would help, and decide whether working together feels right.',
   agenda: [
     'You talk through your goal and what’s happened so far',
-    'Sam asks a few questions about what support would help',
+    'Brian asks a few questions about what support would help',
     'You hear how coaching would work, including any costs',
     'You decide in your own time. There’s no obligation to continue',
   ],

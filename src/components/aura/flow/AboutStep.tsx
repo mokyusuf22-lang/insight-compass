@@ -4,10 +4,9 @@ import {
   ABOUT_PARTS, AGE_RANGES, COMMITMENTS, ETHNICITIES, FORMATS, GENDERS, HOURS, LEVELS, OBSTACLES, Personal,
   SENSITIVE_WHEEL, STYLES, TIMELINES, VALUES, WHEEL_SKIPPED, aboutPartDone, emptyPersonal,
 } from '@/lib/auraFlow';
-import { STAGES } from '@/lib/journey';
 import { getCountries, guessCountryCode } from '@/data/countries';
 import { StepProps } from './types';
-import { Chip, Field, PrimaryButton, SelectCard, StageInfo, StepFooter, StepHeader, textFieldClass } from './ui';
+import { Chip, Field, PrimaryButton, SelectCard, StepFooter, StepHeader, textFieldClass } from './ui';
 
 type NumKey = 'level' | 'timeline' | 'hours';
 
@@ -84,7 +83,6 @@ export function AboutStep({ s, update, go }: StepProps) {
         title={TITLES[idx]}
         sub={SUBS[idx]}
       />
-      {idx === 0 && <StageInfo stage={STAGES[1]} compact />}
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="About you">
         {ABOUT_PARTS.map((label, i) => {

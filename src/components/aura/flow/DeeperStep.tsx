@@ -1,10 +1,9 @@
 import { ArrowRight, Check, ClipboardList, MessageCircleQuestion, RotateCcw, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DEEP_DIVES, DeepDive, DeeperChoice, topDeepDive } from '@/lib/auraFlow';
-import { STAGES } from '@/lib/journey';
 import { PRIMARY_COACH } from '@/lib/coachProfile';
 import { StepProps } from './types';
-import { PrimaryButton, StageInfo, StepFooter, StepHeader, textFieldClass } from './ui';
+import { PrimaryButton, StepFooter, StepHeader, textFieldClass } from './ui';
 
 interface DeeperStepProps extends StepProps {
   questionsStatus: 'idle' | 'loading' | 'error';
@@ -65,7 +64,6 @@ export function DeeperStep({ s, m, update, go, questionsStatus, onRetryQuestions
         title="Would you like to go deeper first?"
         sub="Going deeper helps you, your coach and Aura understand your goal better. It’s optional: you can go straight to a coach instead."
       />
-      <StageInfo stage={STAGES[3]} compact />
 
       <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
         <legend className="mb-2.5 text-base font-semibold">Choose one</legend>
