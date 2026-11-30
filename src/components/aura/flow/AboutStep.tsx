@@ -324,7 +324,7 @@ export function AboutStep({ s, update, go }: StepProps) {
               onChange={(e) => setPersonal({ accessNeeds: e.target.value })}
               maxLength={400}
               rows={3}
-              placeholder="For example a disability, a long-term health condition, neurodivergence, or needing activities you can do at home"
+              placeholder="For example a disability, a health condition, neurodivergence, your faith or culture, or needing activities you can do at home"
               className={`py-3 ${textFieldClass}`}
             />
           </div>

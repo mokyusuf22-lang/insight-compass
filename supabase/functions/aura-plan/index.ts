@@ -169,7 +169,7 @@ function cleanThemes(out: any) {
     why: str(t?.why, 300),
   })).filter((t: any) => t.area);
   if (themes.length === 0) throw new Error("No themes in model output");
-  return { summary: str(out?.summary, 500), themes };
+  return { summary: str(out?.summary, 1500), themes };
 }
 
 function cleanQuestions(out: any) {
@@ -229,7 +229,7 @@ serve(withCors(async (req) => {
     }
     const out = await generate(
       { model: "claude-haiku-5-5", system: THEMES_SYSTEM, user: userPrompt(input), schema: THEMES_SCHEMA,
-        maxTokens: 4000, effort: "low", timeoutMs: 40_000 },
+        maxTokens: 6000, effort: "low", timeoutMs: 40_000 },
       cleanThemes, "aura-plan:themes",
     );
     return json(out);

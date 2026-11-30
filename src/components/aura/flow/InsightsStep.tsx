@@ -47,7 +47,7 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
 
       <section aria-labelledby="bm-summary-h" className="flex flex-col gap-2">
         <h2 id="bm-summary-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">Your summary</h2>
-        <p className="m-0 rounded-2xl border border-bm-line bg-bm-paper px-7 py-6 font-serif text-[21px] leading-[1.35] md:text-[24px]">
+        <p className="m-0 rounded-2xl border border-bm-line bg-bm-paper px-7 py-6 font-serif text-[18px] leading-[1.5] md:text-[20px]">
           {ins.summary}
         </p>
       </section>

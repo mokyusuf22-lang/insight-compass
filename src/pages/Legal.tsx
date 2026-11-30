@@ -55,7 +55,7 @@ export function Privacy() {
         <li><strong>Account:</strong> your email and password (stored hashed), or a guest account with no email.</li>
         <li><strong>Your goal and findings:</strong> the goal you choose, your answers in Aura (experience, time available, other commitments, confidence, preferred format, obstacles), any answers to Aura’s tailored questions, and Aura’s findings.</li>
         <li><strong>Life balance and assessments:</strong> life balance, working style, values, personality and strengths answers. Some of these can reveal information about your health, which is <em>special category data</em>. You can choose not to rate your health.</li>
-        <li><strong>Optional personal details,</strong> only if you choose to give them: age range, gender, ethnic group and anything you’d like your plan adapted for (for example a disability or health condition). Ethnic group and health information are special category data.</li>
+        <li><strong>Optional personal details,</strong> only if you choose to give them: age range, gender, ethnic group and anything you’d like your plan adapted for (for example a disability, a health condition, or your faith or culture). Ethnic group, health information and religious beliefs are special category data.</li>
         <li><strong>Location:</strong> the country and, if you give it, the town you enter, used to tailor your plan. We don’t use GPS.</li>
         <li><strong>Messages</strong> between you and your coach.</li>
         <li><strong>Technical data:</strong> sign-in records, browser type, and, only if you accept cookies, analytics data.</li>
