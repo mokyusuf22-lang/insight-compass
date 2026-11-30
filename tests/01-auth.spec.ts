@@ -114,8 +114,8 @@ test.describe('AUTH-N: Negative', () => {
     await expectRedirectToAuth(page, '/welcome');
   });
 
-  test('AUTH-N-05 — /path redirects unauthenticated user to /auth', async ({ page }) => {
-    await expectRedirectToAuth(page, '/path');
+  test('AUTH-N-05 — /progress redirects unauthenticated user to /auth', async ({ page }) => {
+    await expectRedirectToAuth(page, '/progress');
   });
 
   test('AUTH-N-06 — /my-coach redirects unauthenticated user to /auth', async ({ page }) => {

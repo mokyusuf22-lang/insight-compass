@@ -1,70 +1,145 @@
-import { useEffect, useState } from 'react';
-import { buildReport } from '@/lib/auraFlow';
+import { Pencil } from 'lucide-react';
+import { ABOUT_PARTS, buildInsights } from '@/lib/auraFlow';
+import { STAGES } from '@/lib/journey';
 import { StepProps } from './types';
-import { Chip, PrimaryButton, StepFooter, StepHeader } from './ui';
+import { PrimaryButton, StageInfo, StepFooter, StepHeader, textFieldClass } from './ui';
 
-/** Types `text` out a few characters per frame; restarts when the text changes. */
-function useTyped(text: string) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    setN(0);
-    const id = setInterval(() => {
-      setN((c) => {
-        if (c + 3 >= text.length) clearInterval(id);
-        return Math.min(c + 3, text.length);
-      });
-    }, 16);
-    return () => clearInterval(id);
-  }, [text]);
-  return { typed: text.slice(0, n), done: n >= text.length };
+interface InsightsStepProps extends StepProps {
+  /** Aura is still working out the suggested priorities. */
+  analysing: boolean;
+  /** Confirmed: move on to going deeper. */
+  onConfirm: () => void;
 }
 
-export function InsightsStep({ s, m, update, go }: StepProps) {
-  const report = buildReport(s, m);
-  const { typed, done } = useTyped(report.summary);
+function List({ title, items, tone }: { title: string; items: string[]; tone: 'good' | 'warn' | 'plain' }) {
+  const box = tone === 'good' ? 'bg-bm-orange-soft' : tone === 'warn' ? 'bg-bm-amber' : 'border border-bm-line bg-bm-paper';
+  const head = tone === 'good' ? 'text-bm-orange' : tone === 'warn' ? 'text-bm-amber-ink' : 'text-bm-muted';
+  return (
+    <section className={`flex flex-col gap-2 rounded-[14px] px-5 py-[18px] ${box}`}>
+      <h2 className={`m-0 text-xs font-bold uppercase tracking-[0.08em] ${head}`}>{title}</h2>
+      {items.length ? (
+        <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-normal">
+          {items.map((t) => <li key={t}>{t}</li>)}
+        </ul>
+      ) : (
+        <p className="m-0 text-[15px] text-bm-muted">Nothing specific yet.</p>
+      )}
+    </section>
+  );
+}
+
+export function InsightsStep({ s, m, update, go, analysing, onConfirm }: InsightsStepProps) {
+  const ins = buildInsights(s, m);
+  const changing = s.accurate === 'no';
+  const edits: [string, () => void][] = [
+    ['Your goal', () => go(1)],
+    ...ABOUT_PARTS.map((label, i): [string, () => void] => [label, () => { update({ aboutIdx: i }); go(2); }]),
+  ];
 
   return (
     <div className="flex min-h-full flex-col gap-[22px]">
-      <StepHeader eyebrow="Step 5 of 7 · Insights" title="Your reality report" />
+      <StepHeader
+        eyebrow="Step 3 of 5 · Aura’s findings"
+        title="Here’s what Aura understood"
+        sub="Your summary of findings and Aura’s recommendation. Check it carefully and tell us if anything is wrong or missing."
+      />
+      <StageInfo stage={STAGES[2]} compact />
 
-      <div
-        className="min-h-[150px] rounded-2xl border border-bm-line bg-bm-paper px-7 py-6 font-serif text-[22px] leading-[1.32] md:text-[25px]"
-        aria-live="polite"
-      >
-        {typed}
-        {!done && <span className="animate-pulse text-bm-orange" aria-hidden>▍</span>}
+      <section aria-labelledby="bm-summary-h" className="flex flex-col gap-2">
+        <h2 id="bm-summary-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">Your summary</h2>
+        <p className="m-0 rounded-2xl border border-bm-line bg-bm-paper px-7 py-6 font-serif text-[21px] leading-[1.35] md:text-[24px]">
+          {ins.summary}
+        </p>
+      </section>
+
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+        <List title="Strengths to build on" items={ins.strengths} tone="good" />
+        <List title="Constraints to work around" items={ins.constraints} tone="plain" />
+        <List title="Likely barriers" items={ins.barriers} tone="warn" />
       </div>
 
-      {done && (
-        <div className="flex animate-fade-up flex-col gap-5">
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-            <div className="flex flex-col gap-2 rounded-[14px] bg-bm-orange-soft px-5 py-[18px]">
-              <div className="text-xs font-bold uppercase tracking-[0.08em] text-bm-orange">What’s working</div>
-              <div className="text-[15px] leading-normal">{report.working}</div>
-            </div>
-            <div className="flex flex-col gap-2 rounded-[14px] bg-bm-amber px-5 py-[18px]">
-              <div className="text-xs font-bold uppercase tracking-[0.08em] text-bm-amber-ink">Watch-outs</div>
-              <div className="text-[15px] leading-normal">{report.watchOuts}</div>
-            </div>
-            <div className="flex flex-col gap-2 rounded-[14px] border border-bm-line bg-bm-paper px-5 py-[18px]">
-              <div className="text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">What drives you</div>
-              <div className="text-[15px] leading-normal">{report.drives}</div>
+      <section aria-labelledby="bm-priorities-h" aria-busy={analysing} className="flex flex-col gap-2.5">
+        <h2 id="bm-priorities-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">
+          Suggested priorities
+        </h2>
+        {analysing ? (
+          <div role="status" className="flex flex-col gap-3">
+            <span className="text-[15px] text-bm-muted">Aura is working out what matters most for “{m.title}”…</span>
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+              {[0, 1, 2].map((k) => <div key={k} className="h-[120px] animate-pulse rounded-[14px] bg-bm-track" aria-hidden />)}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-base font-semibold">Does this sound like you?</span>
-            <Chip on={s.accurate === 'yes'} onClick={() => update({ accurate: 'yes' })} className="h-11 px-[18px]">Yes, spot on</Chip>
-            <Chip on={s.accurate === 'no'} onClick={() => update({ accurate: 'no' })} className="h-11 px-[18px]">Not quite</Chip>
-            <span className="text-sm text-bm-muted">
-              {s.accurate === 'yes' && 'Great. This becomes the brief for your path.'}
-              {s.accurate === 'no' && 'Thanks. The deeper assessments on your dashboard will sharpen this once your path is set.'}
-            </span>
+        ) : (
+          <ol className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 md:grid-cols-3">
+            {ins.priorities.map(([area, , why], i) => (
+              <li key={area} className="flex flex-col gap-1.5 rounded-[14px] border border-bm-line bg-bm-paper px-5 py-[18px]">
+                <span className="text-[13px] font-bold text-bm-orange">Priority {i + 1}</span>
+                <span className="text-base font-bold">{area}</span>
+                <span className="text-sm leading-normal text-bm-muted">{why}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section aria-labelledby="bm-rec-h" className="flex flex-col gap-2 rounded-[14px] bg-bm-orange-soft px-5 py-[18px]">
+        <h2 id="bm-rec-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-orange">Aura’s recommendation</h2>
+        <p className="m-0 text-[16px] leading-normal">{ins.recommendation}</p>
+        <p className="m-0 text-sm text-bm-muted">Next, you can go deeper to sharpen this picture, or go straight to a coach.</p>
+      </section>
+
+      {changing && (
+        <section aria-labelledby="bm-change-h" className="flex flex-col gap-3 rounded-[14px] border border-bm-line bg-bm-paper px-5 py-[18px]">
+          <h2 id="bm-change-h" className="m-0 text-base font-semibold">What would you like to change?</h2>
+          <p className="m-0 text-sm text-bm-muted">Go back to any section to change your answers. You’ll come back here afterwards.</p>
+          <div className="flex flex-wrap gap-2">
+            {edits.map(([label, fn]) => (
+              <button
+                key={label}
+                type="button"
+                onClick={fn}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-bm-line px-4 text-sm font-semibold hover:border-bm-stone"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden /> {label}
+              </button>
+            ))}
           </div>
-        </div>
+          <label htmlFor="bm-correction" className="mt-1 text-base font-semibold">
+            Or tell Aura what it got wrong or missed
+          </label>
+          <textarea
+            id="bm-correction"
+            value={s.correction}
+            onChange={(e) => update({ correction: e.target.value })}
+            maxLength={500}
+            rows={3}
+            placeholder="For example: I work nights, so weekday evenings don’t work for me"
+            className={`py-3 ${textFieldClass}`}
+          />
+        </section>
       )}
 
-      <StepFooter onBack={() => go(4)}>
-        <PrimaryButton onClick={() => go(6)} disabled={!done}>See my path options</PrimaryButton>
+      <StepFooter onBack={() => go(2)}>
+        <div className="flex flex-wrap items-center justify-end gap-2.5">
+          {changing ? (
+            <PrimaryButton onClick={onConfirm} disabled={analysing}>
+              {s.correction.trim() ? 'Use my correction and continue' : 'Continue'}
+            </PrimaryButton>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => update({ accurate: 'no' })}
+                className="h-[50px] rounded-full border border-bm-edge px-[22px] text-[15px] font-semibold"
+              >
+                I would like to change something
+              </button>
+              <PrimaryButton onClick={() => { update({ accurate: 'yes' }); onConfirm(); }} disabled={analysing}>
+                Yes, this reflects my situation
+              </PrimaryButton>
+            </>
+          )}
+        </div>
       </StepFooter>
     </div>
   );

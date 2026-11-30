@@ -1,5 +1,48 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import type { Stage } from '@/lib/journey';
+
+/** Duration, commitment, what happens, what you receive and format for one stage. */
+export function StageInfo({ stage, className, compact = false }: { stage: Stage; className?: string; compact?: boolean }) {
+  const facts: [string, string][] = [
+    ['Duration', stage.duration],
+    ['Your commitment', stage.commitment],
+    ...(compact ? [] : [['What happens', stage.happens] as [string, string]]),
+    ['What you receive', stage.receive],
+    ['Format', stage.format],
+  ];
+  return (
+    <dl
+      className={cn(
+        'm-0 grid grid-cols-1 gap-x-6 gap-y-3 rounded-[14px] border border-bm-line bg-bm-sand px-5 py-4 text-sm sm:grid-cols-2',
+        compact ? 'lg:grid-cols-4' : 'lg:grid-cols-5',
+        className,
+      )}
+    >
+      {facts.map(([k, v]) => (
+        <div key={k} className="flex flex-col gap-0.5">
+          <dt className="text-[11px] font-bold uppercase tracking-[0.08em] text-bm-muted">{k}</dt>
+          <dd className="m-0 leading-snug text-bm-ink">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A labelled group of answers. `hint` sits next to the label in muted text. */
+export function Field({ label, hint, children, id }: { label: ReactNode; hint?: ReactNode; children: ReactNode; id?: string }) {
+  return (
+    <div className="flex flex-col gap-2.5" role="group" aria-labelledby={id}>
+      <div id={id} className="text-base font-semibold">
+        {label} {hint && <span className="font-normal text-bm-muted">{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export const textFieldClass =
+  'rounded-xl border border-bm-edge bg-bm-paper px-4 text-base text-bm-ink outline-none focus:outline-2 focus:outline-offset-1 focus:outline-bm-orange';
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (

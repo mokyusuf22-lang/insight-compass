@@ -9,9 +9,6 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import AuraFlow from "./pages/AuraFlow";
 import Welcome from "./pages/Welcome";
-import SkillPath from "./pages/SkillPath";
-import PhasePage from "./pages/PhasePage";
-import TaskPage from "./pages/TaskPage";
 import Results from "./pages/Results";
 import Account from "./pages/Account";
 import DISCAssessment from "./pages/DISCAssessment";
@@ -29,7 +26,6 @@ import BecomeACoach from "./pages/BecomeACoach";
 import CoachDashboard from "./pages/CoachDashboard";
 import CoachUserProfile from "./pages/CoachUserProfile";
 import CoachMessages from "./pages/CoachMessages";
-import CoachPathBuilder from "./pages/CoachPathBuilder";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCoachApplications from "./pages/AdminCoachApplications";
 import AdminCoaching from "./pages/AdminCoaching";
@@ -55,15 +51,15 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/cookies" element={<Cookies />} />
-            {/* Aura onboarding: goal → check-ins → report → path → commit.
-                Deep-dive assessments are taken afterwards from /welcome. */}
+            {/* Aura: goal → Understanding You → findings → go deeper or go to a coach → final findings.
+                Deep-dive assessments can be taken from step 4 or later from /welcome. */}
             <Route path="/aura" element={<AuraFlow />} />
             <Route path="/aura/*" element={<Navigate to="/aura" replace />} />
-            {/* Dashboard and skill path */}
+            {/* Dashboard: findings, assessments and coach */}
             <Route path="/welcome" element={<RequireRole><Welcome /></RequireRole>} />
-            <Route path="/path" element={<RequireRole><SkillPath /></RequireRole>} />
-            <Route path="/path/phase/:id" element={<RequireRole><PhasePage /></RequireRole>} />
-            <Route path="/path/task/:id" element={<RequireRole><TaskPage /></RequireRole>} />
+            {/* The skill path, pathway and progress assessment were removed; old links land on the dashboard. */}
+            <Route path="/progress" element={<Navigate to="/welcome" replace />} />
+            <Route path="/path/*" element={<Navigate to="/welcome" replace />} />
             <Route path="/results" element={<Results />} />
             <Route path="/account" element={<Account />} />
             {/* Deep-dive assessments */}
@@ -77,14 +73,13 @@ const App = () => (
             <Route path="/assessment/blob-tree/results" element={<BlobTreeResults />} />
             <Route path="/assessment/value-map" element={<ValueMapAssessment />} />
             <Route path="/assessment/value-map/results" element={<ValueMapResults />} />
-            {/* Coaching (client side) */}
+            {/* Stage 6: coaching transition, discovery call booking and messages */}
             <Route path="/my-coach" element={<MyCoach />} />
             <Route path="/become-a-coach" element={<BecomeACoach />} />
             {/* Coach portal */}
             <Route path="/coach" element={<RequireRole role="coach"><CoachDashboard /></RequireRole>} />
             <Route path="/coach/user/:userId" element={<RequireRole role="coach"><CoachUserProfile /></RequireRole>} />
             <Route path="/coach/messages/:userId" element={<RequireRole role="coach"><CoachMessages /></RequireRole>} />
-            <Route path="/coach/user/:userId/path" element={<RequireRole role="coach"><CoachPathBuilder /></RequireRole>} />
             {/* Admin */}
             <Route path="/admin/dashboard" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>} />
             <Route path="/admin/coach-applications" element={<RequireRole role="admin"><AdminCoachApplications /></RequireRole>} />

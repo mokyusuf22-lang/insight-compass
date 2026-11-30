@@ -133,7 +133,7 @@ export default function Account() {
         'profiles', 'aura_sessions', 'path_commitments', 'path_recommendations', 'personal_paths',
         'weekly_execution_plans', 'reality_reports', 'career_strategies', 'assessments', 'assessment_responses',
         'disc_assessments', 'mbti_assessments', 'strengths_assessments', 'wheel_of_life_assessments',
-        'value_map_assessments', 'blob_tree_assessments', 'coach_requests', 'coach_assignments', 'user_consents',
+        'value_map_assessments', 'blob_tree_assessments', 'progress_assessments', 'coach_requests', 'coach_assignments', 'user_consents',
       ];
       const out: Record<string, unknown> = {
         exported_at: new Date().toISOString(),

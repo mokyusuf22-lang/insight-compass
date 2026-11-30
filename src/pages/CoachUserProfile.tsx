@@ -9,6 +9,7 @@ import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { AuraBrief, AuraBriefData } from '@/components/coaching/AuraBrief';
 import { coreValues } from '@/data/valueMapData';
 import { findCoachClientAssignment } from '@/lib/coaching';
+import { AURA_DONE_STEP } from '@/lib/auraFlow';
 import {
   ArrowLeft,
   MessageSquare,
@@ -21,7 +22,6 @@ import {
   Compass,
   Brain,
   Waypoints,
-  ChevronRight,
   Sparkles,
 } from 'lucide-react';
 
@@ -54,12 +54,18 @@ interface AssessmentResult {
   results: any;
 }
 
-interface PersonalPath {
-  id: string;
-  title: string;
-  description: string | null;
-  total_progress: number;
-  phases: any;
+/** reality_reports.generated_summary: Aura's final findings (older reports hold initial insights only). */
+interface FindingsReport {
+  headline?: string;
+  summary?: string;
+  key_findings?: string[];
+  coach_focus?: string[];
+  recommendation?: string;
+  tailored?: { q: string; a: string }[];
+  working?: string;
+  key_insight?: string;
+  drives?: string;
+  correction?: string | null;
 }
 
 const DISC_LABELS: Record<string, string> = {
@@ -210,8 +216,7 @@ export default function CoachUserProfile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [auraSession, setAuraSession] = useState<AuraSession | null>(null);
   const [assessments, setAssessments] = useState<AssessmentResult[]>([]);
-  const [personalPath, setPersonalPath] = useState<PersonalPath | null>(null);
-  const [report, setReport] = useState<{ summary?: string; working?: string; key_insight?: string; drives?: string } | null>(null);
+  const [report, setReport] = useState<FindingsReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -230,7 +235,7 @@ export default function CoachUserProfile() {
         return;
       }
 
-      const [profileRes, auraRes, discRes, valuesRes, wheelRes, blobRes, strengthsRes, pathRes, reportRes] = await Promise.all([
+      const [profileRes, auraRes, discRes, valuesRes, wheelRes, blobRes, strengthsRes, reportRes] = await Promise.all([
         supabase
           .from('profiles')
           .select('*')
@@ -248,14 +253,6 @@ export default function CoachUserProfile() {
         supabase.from('wheel_of_life_assessments').select('scores, is_complete, created_at').eq('user_id', userId).eq('is_complete', true).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         supabase.from('blob_tree_assessments').select('current_blob, desired_blob, is_complete, created_at').eq('user_id', userId).eq('is_complete', true).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         supabase.from('strengths_assessments').select('result, is_complete, created_at').eq('user_id', userId).eq('is_complete', true).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-        supabase
-          .from('personal_paths')
-          .select('id, title, description, total_progress, phases')
-          .eq('user_id', userId)
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
         supabase
           .from('reality_reports')
           .select('generated_summary')
@@ -279,7 +276,6 @@ export default function CoachUserProfile() {
       if (strengthsRes.data?.is_complete) builtAssessments.push({ assessment_type: 'strengths', completed_at: (strengthsRes.data as any).created_at, is_complete: true, results: (strengthsRes.data as any).result });
       setAssessments(builtAssessments);
 
-      setPersonalPath(pathRes.data as PersonalPath | null);
       setLoading(false);
     };
 
@@ -311,8 +307,7 @@ export default function CoachUserProfile() {
     { label: 'Blob Tree', done: profile?.blob_tree_complete },
     { label: 'Value Map', done: profile?.value_map_complete },
     { label: 'Strengths', done: profile?.strengths_completed },
-    { label: 'Path Committed', done: profile?.path_committed },
-    { label: 'Skill Path Active', done: !!personalPath },
+    { label: 'Aura findings', done: (auraSession?.current_step ?? 0) >= AURA_DONE_STEP },
   ];
 
   const doneCount = completionItems.filter(i => i.done).length;
@@ -320,11 +315,6 @@ export default function CoachUserProfile() {
   const themes = Array.isArray(auraSession?.identified_themes)
     ? (auraSession!.identified_themes as any[])
     : [];
-
-  const phases: any[] = Array.isArray(personalPath?.phases) ? personalPath!.phases : [];
-  const totalTasks = phases.reduce((sum: number, ph: any) => sum + (Array.isArray(ph.tasks) ? ph.tasks.length : 0), 0);
-  const completedTasks = phases.reduce((sum: number, ph: any) =>
-    sum + (Array.isArray(ph.tasks) ? ph.tasks.filter((t: any) => t.status === 'completed').length : 0), 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -370,7 +360,6 @@ export default function CoachUserProfile() {
           <TabsList className="w-full mb-6 bg-muted/50 rounded-xl p-1 h-auto">
             <TabsTrigger value="overview" className="flex-1 rounded-lg py-2">Overview</TabsTrigger>
             <TabsTrigger value="assessments" className="flex-1 rounded-lg py-2">Assessments</TabsTrigger>
-            <TabsTrigger value="path" className="flex-1 rounded-lg py-2">Skill Path</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-5 mt-0">
@@ -380,14 +369,44 @@ export default function CoachUserProfile() {
               <div className="bg-card border border-border/70 rounded-2xl p-6 shadow-card">
                 <h2 className="font-semibold mb-3 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-accent" />
-                  Reality report
+                  {report.coach_focus ? 'Aura’s final findings' : 'Initial insights'}
                 </h2>
+                {report.headline && report.coach_focus && <p className="font-semibold mb-2">{report.headline}</p>}
                 <p className="text-sm text-foreground leading-relaxed mb-4">{report.summary}</p>
+                {report.coach_focus && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mb-3">
+                    {!!report.key_findings?.length && (
+                      <div className="bg-secondary/40 rounded-xl p-3">
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Key findings</p>
+                        <ul className="list-disc pl-5 space-y-1">{report.key_findings.map((t) => <li key={t}>{t}</li>)}</ul>
+                      </div>
+                    )}
+                    <div className="bg-secondary/40 rounded-xl p-3">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Work on together</p>
+                      <ul className="list-disc pl-5 space-y-1">{report.coach_focus.map((t) => <li key={t}>{t}</li>)}</ul>
+                    </div>
+                  </div>
+                )}
+                {report.recommendation && <p className="text-sm text-muted-foreground mb-3">{report.recommendation}</p>}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-                  {report.working && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Working</p>{report.working}</div>}
-                  {report.key_insight && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Watch-outs</p>{report.key_insight}</div>}
+                  {report.working && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Strengths</p>{report.working}</div>}
+                  {report.key_insight && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Barriers</p>{report.key_insight}</div>}
+                  {report.correction && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Client’s correction</p>{report.correction}</div>}
                   {report.drives && <div className="bg-secondary/40 rounded-xl p-3"><p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Drives</p>{report.drives}</div>}
                 </div>
+                {!!report.tailored?.length && (
+                  <div className="mt-4 text-sm">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Answers to Aura’s tailored questions</p>
+                    <dl className="space-y-3">
+                      {report.tailored.map((t) => (
+                        <div key={t.q}>
+                          <dt className="font-medium">{t.q}</dt>
+                          <dd className="text-muted-foreground whitespace-pre-line">{t.a}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
               </div>
             )}
 
@@ -495,92 +514,6 @@ export default function CoachUserProfile() {
             )}
           </TabsContent>
 
-          <TabsContent value="path" className="space-y-5 mt-0">
-            {personalPath ? (
-              <>
-                <div className="bg-card border border-border/70 rounded-2xl p-6 shadow-card">
-                  <div className="flex items-start gap-3 mb-4">
-                    <div className="w-8 h-8 chamfer-sm bg-accent/10 text-accent flex items-center justify-center flex-shrink-0">
-                      <Waypoints className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold">{personalPath.title}</h3>
-                      {personalPath.description && (
-                        <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{personalPath.description}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mb-5">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                      <span>Overall progress</span>
-                      <span>{personalPath.total_progress}%</span>
-                    </div>
-                    <Progress value={personalPath.total_progress} className="h-2" />
-                  </div>
-
-                  <div className="flex items-center gap-4 text-sm mb-5">
-                    <div className="flex-1 text-center bg-secondary/40 rounded-xl py-3">
-                      <p className="font-bold text-xl text-foreground">{phases.length}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Phases</p>
-                    </div>
-                    <div className="flex-1 text-center bg-secondary/40 rounded-xl py-3">
-                      <p className="font-bold text-xl text-foreground">{completedTasks}<span className="text-sm text-muted-foreground font-normal">/{totalTasks}</span></p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Tasks done</p>
-                    </div>
-                  </div>
-
-                  <Button
-                    className="w-full rounded-full bg-accent hover:bg-accent/90 text-white btn-lift gap-2"
-                    onClick={() => navigate(`/coach/user/${userId}/path`)}
-                  >
-                    <Waypoints className="w-4 h-4" />
-                    Edit Path
-                    <ChevronRight className="w-4 h-4 ml-auto" />
-                  </Button>
-                </div>
-
-                {phases.length > 0 && (
-                  <div className="bg-card border border-border/70 rounded-2xl p-6 shadow-card">
-                    <h3 className="font-semibold mb-4">Phase Breakdown</h3>
-                    <div className="space-y-3">
-                      {phases.map((ph: any, i: number) => {
-                        const tasks: any[] = Array.isArray(ph.tasks) ? ph.tasks : [];
-                        const done = tasks.filter((t: any) => t.status === 'completed').length;
-                        return (
-                          <div key={ph.id || i} className="flex items-center gap-3 py-2 border-b border-border/40 last:border-0">
-                            <div className="w-6 h-6 rounded-full bg-accent/10 text-accent text-xs font-bold flex items-center justify-center flex-shrink-0">
-                              {i + 1}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium truncate">{ph.title}</p>
-                              <p className="text-xs text-muted-foreground">{ph.duration || ''}</p>
-                            </div>
-                            <span className="text-xs text-muted-foreground flex-shrink-0">{done}/{tasks.length} tasks</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="bg-card border border-border/70 rounded-2xl p-10 text-center shadow-card">
-                <Waypoints className="w-10 h-10 text-muted-foreground/40 mx-auto mb-4" />
-                <h3 className="font-semibold text-foreground mb-2">No Path Yet</h3>
-                <p className="text-sm text-muted-foreground mb-6">
-                  Create a personalized skill path for {auraSession?.name || 'this mentee'}.
-                </p>
-                <Button
-                  className="rounded-full bg-accent hover:bg-accent/90 text-white btn-lift gap-2"
-                  onClick={() => navigate(`/coach/user/${userId}/path`)}
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Build Skill Path
-                </Button>
-              </div>
-            )}
-          </TabsContent>
         </Tabs>
       </main>
     </div>

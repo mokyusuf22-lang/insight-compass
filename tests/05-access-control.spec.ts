@@ -35,7 +35,7 @@ test.describe('ACCESS-P: Positive', () => {
     await expect(page.locator('text=Results').first()).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('text=Community').first()).toBeVisible();
     await expect(page.locator('text=My coach').first()).toBeVisible();
-    // Skill Path should NOT appear (removed in previous session)
+    // The skill path was removed entirely
     await expect(page.locator('header').getByText(/Skill Path/i)).toHaveCount(0);
   });
 });

@@ -64,7 +64,7 @@ When the legal wording changes, bump `POLICY_VERSION` in `src/lib/consent.ts`. T
 **Edge functions (terminal):**
 6. Set the allowed websites, using your real domain:
    `supabase secrets set ALLOWED_ORIGINS="https://<your-domain>,https://www.<your-domain>,https://*.vercel.app,http://localhost:8080"`
-7. Deploy: `supabase functions deploy aura-plan generate-coaching delete-account`
+7. Deploy: `supabase functions deploy aura-plan delete-account`
 
 **Vercel:**
 8. `vercel.json` is picked up automatically. Add `VITE_GA_MEASUREMENT_ID` under Project → Environment Variables.

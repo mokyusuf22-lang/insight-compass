@@ -1,15 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { recordConsents } from '@/lib/consent';
+import { PROPOSITION, STAGES } from '@/lib/journey';
 import { StepProps } from './types';
 import { Wordmark } from './ui';
-
-const HOW_IT_WORKS = [
-  ['Choose your goal', 'Pick from a list or write your own. Any goal, any size.'],
-  ['Aura gets to know you', 'A few quick check-ins on your life, style and values.'],
-  ['Get an honest picture', 'Your reality report: what’s working, what could trip you up.'],
-  ['Follow your path', 'Weekly tasks, progress tracking and a coach in your corner.'],
-];
 
 export function WelcomeStep({ s, update, go }: StepProps) {
   const [agreed, setAgreed] = useState(false);
@@ -30,16 +24,17 @@ export function WelcomeStep({ s, update, go }: StepProps) {
       <div className="flex flex-col justify-between gap-10 px-6 py-10 md:px-16 md:py-14">
         <Wordmark className="text-[34px]" />
         <div className="flex flex-col gap-6">
-          <h1 className="m-0 font-serif text-5xl font-normal leading-[0.98] tracking-[-0.015em] md:text-[72px]">
-            Pick a goal.<br />
-            <em className="text-bm-orange">Become</em> the person who gets there.
+          <h1 className="m-0 font-serif text-[44px] font-normal leading-[1.02] tracking-[-0.015em] md:text-[60px]">
+            Understand your goal. Then get the right coach for <em className="text-bm-orange">you</em>.
           </h1>
-          <p className="m-0 max-w-[480px] text-lg leading-relaxed text-bm-muted">
-            Climb a mountain, pass a test, change careers. Be:More learns how you work, then builds a step-by-step
-            path with AI and, if you want one, a human coach.
-          </p>
+          <p className="m-0 max-w-[500px] text-lg leading-relaxed text-bm-muted">{PROPOSITION.who}</p>
+          <ul className="m-0 flex max-w-[500px] list-none flex-col gap-2 p-0 text-[15px] leading-normal">
+            <li><strong>How it works:</strong> {PROPOSITION.how}</li>
+            <li><strong>What you receive:</strong> {PROPOSITION.receive}</li>
+            <li><strong>Time needed:</strong> {PROPOSITION.commitment}</li>
+          </ul>
           <form
-            className="flex max-w-[480px] flex-col gap-2.5"
+            className="flex max-w-[500px] flex-col gap-2.5"
             onSubmit={(e) => { e.preventDefault(); start(); }}
           >
             <label htmlFor="bm-name" className="text-sm font-semibold">What should we call you?</label>
@@ -66,9 +61,10 @@ export function WelcomeStep({ s, update, go }: StepProps) {
                 className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[hsl(var(--accent))]"
               />
               <span>
-                I agree that Aura can use my answers, including how I rate my health and wellbeing, to build my plan.
-                Plans are written by AI (Claude, by Anthropic, or a backup AI provider if Claude is unavailable), so my
-                answers are sent to them for that purpose only. <Link to="/privacy" target="_blank" className="underline hover:text-bm-ink">How we use your data</Link>
+                I agree that Aura can use my answers to prepare my findings, and that my coach can see them. That includes
+                how I rate my health and any optional personal details I choose to share. Findings are written by AI (Claude, by Anthropic, or a backup
+                AI provider if Claude is unavailable), so my answers are sent to them for that purpose only. My gender and
+                ethnic group are never sent. <Link to="/privacy" target="_blank" className="underline hover:text-bm-ink">How we use your data</Link>
               </span>
             </label>
             {showError && (
@@ -78,21 +74,29 @@ export function WelcomeStep({ s, update, go }: StepProps) {
             )}
           </form>
         </div>
-        <p className="m-0 text-[13px] text-bm-muted">About 5 minutes · You can take the deeper assessments later</p>
+        <p className="m-0 text-[13px] text-bm-muted">
+          Be:More offers coaching and planning support. It is not a substitute for medical, psychological or emergency care.
+        </p>
       </div>
-      <div className="flex flex-col justify-center gap-8 bg-bm-orange px-6 py-12 text-bm-paper md:px-16 md:py-[72px]">
-        <div className="text-[13px] font-bold uppercase tracking-[0.1em] text-bm-orange-pale">How it works</div>
-        <ol className="m-0 flex list-none flex-col gap-7 p-0">
-          {HOW_IT_WORKS.map(([title, body], i) => (
-            <li key={title} className="flex items-baseline gap-[22px]">
-              <span className="w-8 font-serif text-[44px] leading-none text-bm-gold">{i + 1}</span>
+      <div className="flex flex-col justify-center gap-7 bg-bm-orange px-6 py-12 text-bm-paper md:px-16 md:py-[72px]">
+        <div className="text-[13px] font-bold uppercase tracking-[0.1em] text-bm-orange-pale">What happens</div>
+        <ol className="m-0 flex list-none flex-col gap-5 p-0">
+          {STAGES.map((st) => (
+            <li key={st.n} className="flex items-baseline gap-5">
+              <span className="w-8 shrink-0 font-serif text-[38px] leading-none text-bm-gold">{st.n}</span>
               <div className="flex flex-col gap-1">
-                <div className="text-xl font-semibold">{title}</div>
-                <div className="text-[15px] leading-normal text-bm-orange-mist">{body}</div>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <span className="text-lg font-semibold">{st.title}</span>
+                  <span className="text-[13px] text-bm-orange-pale">{st.by === 'Aura' ? 'From Aura' : 'From you'} · {st.duration}</span>
+                </div>
+                <div className="text-[15px] leading-normal text-bm-orange-mist">{st.receive}</div>
               </div>
             </li>
           ))}
         </ol>
+        <p className="m-0 text-[15px] leading-normal text-bm-orange-mist">
+          Then you’ll be ready to work with your coach, starting with a free discovery call. You can stop and come back at any point.
+        </p>
       </div>
     </div>
   );

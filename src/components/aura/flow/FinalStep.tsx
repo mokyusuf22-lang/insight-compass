@@ -1,0 +1,128 @@
+import { ArrowRight, Calendar, MessageSquare, RotateCcw } from 'lucide-react';
+import { STAGES } from '@/lib/journey';
+import { DISCOVERY_CALL, PRIMARY_COACH } from '@/lib/coachProfile';
+import { CoachCard } from '@/components/coaching/CoachCard';
+import { StepProps } from './types';
+import { StageInfo, StepFooter, StepHeader } from './ui';
+
+/** Where the user goes once they've chosen how to continue. */
+export type CoachOption = 'call' | 'message' | 'later';
+
+interface FinalStepProps extends StepProps {
+  findingsStatus: 'idle' | 'loading' | 'error';
+  onRetryFindings: () => void;
+  saving: boolean;
+  onFinish: (option: CoachOption) => void;
+}
+
+function Block({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="flex flex-col gap-2 rounded-[14px] border border-bm-line bg-bm-paper px-5 py-[18px]">
+      <h2 className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">{title}</h2>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-normal">
+        {items.map((t) => <li key={t}>{t}</li>)}
+      </ul>
+    </section>
+  );
+}
+
+export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, onFinish }: FinalStepProps) {
+  const f = s.findings?.data;
+  const loading = findingsStatus === 'loading' || !f;
+  const coach = PRIMARY_COACH.name;
+
+  return (
+    <div className="flex min-h-full flex-col gap-6">
+      <StepHeader
+        eyebrow="Step 5 of 5 · Final findings"
+        title={f?.headline || <>Your findings for “{m.title}”</>}
+        sub="Everything Aura has learned, brought together, with what to work on next. Your coach will see this too."
+      />
+      <StageInfo stage={STAGES[4]} compact />
+
+      {findingsStatus === 'error' && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-bm-amber px-5 py-3.5 text-[15px] text-bm-amber-ink">
+          <span>Aura couldn’t write your full findings just now, so this summary is based on your answers.</span>
+          <button type="button" onClick={onRetryFindings} className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-2">
+            <RotateCcw className="h-4 w-4" aria-hidden /> Try again
+          </button>
+        </div>
+      )}
+
+      {loading || !f ? (
+        <div role="status" aria-busy className="flex flex-col gap-3">
+          <span className="text-[15px] text-bm-muted">Aura is bringing your findings together…</span>
+          <div className="h-[140px] animate-pulse rounded-2xl bg-bm-track" aria-hidden />
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            {[0, 1].map((k) => <div key={k} className="h-[160px] animate-pulse rounded-[14px] bg-bm-track" aria-hidden />)}
+          </div>
+        </div>
+      ) : (
+        <>
+          <section aria-labelledby="bm-final-summary" className="flex flex-col gap-2">
+            <h2 id="bm-final-summary" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">Summary</h2>
+            <p className="m-0 rounded-2xl border border-bm-line bg-bm-paper px-7 py-6 font-serif text-[20px] leading-[1.4] md:text-[22px]">
+              {f.summary}
+            </p>
+          </section>
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            <Block title="Key findings" items={f.keyFindings} />
+            <Block title={`What to work on with ${coach}`} items={f.coachFocus} />
+          </div>
+          <section aria-labelledby="bm-final-rec" className="flex flex-col gap-2 rounded-[14px] bg-bm-orange-soft px-5 py-[18px]">
+            <h2 id="bm-final-rec" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-orange">Aura’s recommendation</h2>
+            <p className="m-0 text-[16px] leading-normal">{f.recommendation}</p>
+          </section>
+        </>
+      )}
+
+      <section aria-labelledby="bm-coach-opts" className="flex flex-col gap-4">
+        <h2 id="bm-coach-opts" className="m-0 font-serif text-[28px] font-normal">Work with {coach}</h2>
+        <CoachCard compact className="border-bm-line bg-bm-paper" />
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          <button
+            type="button"
+            disabled={saving || loading}
+            onClick={() => onFinish('call')}
+            className="flex flex-col items-start gap-2 rounded-2xl bg-bm-orange p-5 text-left text-bm-paper disabled:opacity-60"
+          >
+            <Calendar className="h-5 w-5" aria-hidden />
+            <span className="text-lg font-bold">Book a free discovery call</span>
+            <span className="text-sm leading-normal text-bm-orange-mist">
+              {DISCOVERY_CALL.minutes} minutes · {DISCOVERY_CALL.cost} · {DISCOVERY_CALL.format}. Talk through your findings and
+              decide whether coaching feels right. No obligation.
+            </span>
+            <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold">Recommended <ArrowRight className="h-4 w-4" aria-hidden /></span>
+          </button>
+          <button
+            type="button"
+            disabled={saving || loading}
+            onClick={() => onFinish('message')}
+            className="flex flex-col items-start gap-2 rounded-2xl border border-bm-line bg-bm-paper p-5 text-left disabled:opacity-60"
+          >
+            <MessageSquare className="h-5 w-5 text-bm-orange" aria-hidden />
+            <span className="text-lg font-bold">Message {coach} first</span>
+            <span className="text-sm leading-normal text-bm-muted">
+              Ask a question before booking. {coach} will see your goal, your answers and these findings.
+            </span>
+          </button>
+        </div>
+        <p className="m-0 text-sm text-bm-muted">
+          Coaching is not a replacement for medical treatment, therapy or emergency support.
+        </p>
+      </section>
+
+      <StepFooter onBack={() => go(4)}>
+        <button
+          type="button"
+          disabled={saving || loading}
+          onClick={() => onFinish('later')}
+          className="h-[50px] rounded-full border border-bm-edge px-[22px] text-[15px] font-semibold disabled:opacity-60"
+        >
+          {saving ? 'Saving…' : 'Not right now'}
+        </button>
+      </StepFooter>
+    </div>
+  );
+}

@@ -58,7 +58,7 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
       if (!user) return;
 
       // Completed deep-dive assessments come from the profile flags; "last active"
-      // is the most recent of the Aura session and the skill path (BUG-H005).
+      // is the most recent of the Aura session and any older pathway (BUG-H005).
       const [flagsRes, auraRes, pathRes] = await Promise.all([
         supabase
           .from('profiles')

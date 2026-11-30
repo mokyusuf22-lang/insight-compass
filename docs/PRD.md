@@ -1,5 +1,7 @@
 # CLARITY — Product Requirements Document
 
+> **Historical.** This describes an earlier version of the product (including the skill path, which has since been removed). The current spec is [PRD.md](../PRD.md).
+
 **Version:** 2.0  
 **Last Updated:** 2026-03-31  
 **Status:** Living Document — Major Revision (Aura Workflow)

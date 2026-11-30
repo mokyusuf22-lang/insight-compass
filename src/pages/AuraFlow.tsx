@@ -4,28 +4,27 @@ import { RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { recordConsents } from '@/lib/consent';
 import { cn } from '@/lib/utils';
 import {
-  AuraFlowState, HOURS, PlanPhase, STEP_LABELS, Theme,
-  auraSummary, buildPaths, buildReport, freshFlowState, planRequest, recommendedPathIdx, requestKey, resolveGoal,
-  themesRequest, toPersonalPathPhases,
+  AURA_DONE_STEP, AuraFlowState, DeepDive, DeeperChoice, FLOW_VERSION, FinalFindings, LAST_FLOW_STEP, Theme,
+  auraSummary, buildInsights, fallbackFindings, fallbackQuestions, findingsRequest, freshFlowState,
+  migrateFlowState, questionsRequest, requestKey, resolveGoal, themesRequest,
 } from '@/lib/auraFlow';
+import { assessmentSummaries } from '@/lib/assessmentSummary';
+import { STAGES } from '@/lib/journey';
 import { WelcomeStep } from '@/components/aura/flow/WelcomeStep';
 import { GoalStep } from '@/components/aura/flow/GoalStep';
 import { AboutStep } from '@/components/aura/flow/AboutStep';
-import { AuraStep } from '@/components/aura/flow/AuraStep';
-import { CheckInsStep } from '@/components/aura/flow/CheckInsStep';
 import { InsightsStep } from '@/components/aura/flow/InsightsStep';
-import { PathsStep } from '@/components/aura/flow/PathsStep';
-import { CommitStep } from '@/components/aura/flow/CommitStep';
+import { DeeperStep } from '@/components/aura/flow/DeeperStep';
+import { CoachOption, FinalStep } from '@/components/aura/flow/FinalStep';
 import { Wordmark } from '@/components/aura/flow/ui';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 
-/** aura_sessions.current_step once the user has committed to a path. */
-export const AURA_COMMITTED_STEP = 8;
 const MIN_ANALYSE_MS = 1400;
 const draftKey = (userId: string) => `aura_flow_v2:${userId}`;
+type Status = 'idle' | 'loading' | 'error';
+type DoneFlags = Partial<Record<DeepDive['flag'], boolean>>;
 
 /** Log the edge function's { error, stage } body, not just "non-2xx status". */
 async function logAiError(label: string, err: unknown) {
@@ -48,13 +47,15 @@ export default function AuraFlow() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [analysing, setAnalysing] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  const [planStatus, setPlanStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [questionsStatus, setQuestionsStatus] = useState<Status>('idle');
+  const [findingsStatus, setFindingsStatus] = useState<Status>('idle');
+  const [doneFlags, setDoneFlags] = useState<DoneFlags>({});
 
   const stateRef = useRef(s);
   stateRef.current = s;
-  // Key of the plan request currently in flight (drops stale responses and duplicate calls).
-  const planInFlight = useRef<string | null>(null);
+  // Keys of the AI requests in flight (drops stale responses and duplicate calls).
+  const questionsInFlight = useRef<string | null>(null);
+  const findingsInFlight = useRef<string | null>(null);
   // Lets the themes-failed toast retry without a stale closure.
   const analyseRef = useRef<(() => void) | null>(null);
   // Set false if the flow_data column hasn't been migrated yet; we then save the core columns only.
@@ -63,6 +64,14 @@ export default function AuraFlow() {
   const m = resolveGoal(s);
 
   const update = useCallback((patch: Partial<AuraFlowState>) => setS((prev) => ({ ...prev, ...patch })), []);
+
+  const loadDoneFlags = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase.from('profiles')
+      .select('disc_completed, wheel_of_life_complete, blob_tree_complete, value_map_complete, strengths_completed')
+      .eq('user_id', user.id).maybeSingle();
+    if (data) setDoneFlags(data as DoneFlags);
+  }, [user]);
 
   // ── Load / resume ─────────────────────────────────────────
   useEffect(() => {
@@ -81,17 +90,17 @@ export default function AuraFlow() {
       const fallbackName = row?.name || user.user_metadata?.display_name || '';
 
       if (row && !startNew) {
-        const committed = (row.current_step ?? 0) >= AURA_COMMITTED_STEP;
+        const finished = (row.current_step ?? 0) >= AURA_DONE_STEP;
         // Sessions from the old 7-step flow have no flow_data; step 7 meant "finished".
         const legacyDone = !row.flow_data && (row.current_step ?? 0) >= 7;
-        if (committed || legacyDone) { navigate('/welcome', { replace: true }); return; }
+        if (finished || legacyDone) { navigate('/welcome', { replace: true }); return; }
 
         let restored: AuraFlowState | null = null;
         try {
           const raw = localStorage.getItem(draftKey(user.id));
-          if (raw) restored = { ...freshFlowState(), ...JSON.parse(raw) };
+          if (raw) restored = migrateFlowState(JSON.parse(raw), fallbackName);
         } catch { /* ignore corrupt draft */ }
-        if (!restored && row.flow_data) restored = { ...freshFlowState(), ...row.flow_data };
+        if (!restored && row.flow_data) restored = migrateFlowState(row.flow_data, fallbackName);
 
         setSessionId(row.id);
         setS(restored ?? freshFlowState(fallbackName));
@@ -107,16 +116,25 @@ export default function AuraFlow() {
         setS(freshFlowState(fallbackName));
         if (startNew) navigate('/aura', { replace: true });
       }
+      await loadDoneFlags();
       setReady(true);
     };
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, loading]);
 
+  // Coming back from an assessment in another tab: refresh which ones are done.
+  useEffect(() => {
+    const onFocus = () => { if (stateRef.current.step === 4) loadDoneFlags(); };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [loadDoneFlags]);
+
   // ── Persist: localStorage immediately, DB debounced ───────
   useEffect(() => {
     if (!ready || !user) return;
-    try { localStorage.setItem(draftKey(user.id), JSON.stringify(s)); } catch { /* storage full or blocked */ }
+    const stored = { ...s, v: FLOW_VERSION };
+    try { localStorage.setItem(draftKey(user.id), JSON.stringify(stored)); } catch { /* storage full or blocked */ }
     if (!sessionId) return;
 
     const t = setTimeout(async () => {
@@ -130,7 +148,7 @@ export default function AuraFlow() {
         aura_summary: cur.has && s.level ? auraSummary(s, cur) : null,
         current_step: s.step,
       };
-      const payload = flowDataSupported.current ? { ...core, flow_data: s } : core;
+      const payload = flowDataSupported.current ? { ...core, flow_data: stored } : core;
       const { error } = await supabase.from('aura_sessions').update(payload as any).eq('id', sessionId);
       if (error && flowDataSupported.current && /flow_data/.test(error.message)) {
         flowDataSupported.current = false;
@@ -142,7 +160,7 @@ export default function AuraFlow() {
     return () => clearTimeout(t);
   }, [s, ready, user, sessionId]);
 
-  // ── Aura themes (step 3) ──────────────────────────────────
+  // ── Step 3: suggested priorities ──────────────────────────
   // Cached by request payload, so going Back or reloading doesn't re-spend an AI call.
   const analyse = useCallback(async () => {
     const cur = stateRef.current;
@@ -162,7 +180,7 @@ export default function AuraFlow() {
     } catch (err) {
       // Fall back to generic themes rather than blocking the flow, but tell the user and offer a retry.
       await logAiError('aura-plan themes failed, using defaults', err);
-      toast.error('Aura couldn’t read your goal just now, so these are general themes.', {
+      toast.error('Aura couldn’t work out your priorities just now, so these are general ones.', {
         action: { label: 'Try again', onClick: () => analyseRef.current?.() },
       });
     }
@@ -175,150 +193,155 @@ export default function AuraFlow() {
 
   analyseRef.current = analyse;
 
-  // ── Location-aware plan (requested on the way to Insights) ─
-  const ensurePlan = useCallback(async (force = false) => {
+  // ── Step 4: tailored questions ────────────────────────────
+  const ensureQuestions = useCallback(async (force = false) => {
     const cur = stateRef.current;
     const goal = resolveGoal(cur);
     if (!goal.has) return;
-    const payload = planRequest(cur, goal);
-    const key = requestKey(payload);
-    if (!force && cur.plan?.key === key) return;
-    if (planInFlight.current === key) return;
+    const key = requestKey(questionsRequest(cur, goal));
+    if (!force && cur.tailored?.key === key) return;
+    if (questionsInFlight.current === key) return;
 
-    planInFlight.current = key;
-    setPlanStatus('loading');
+    questionsInFlight.current = key;
+    setQuestionsStatus('loading');
+    let questions: string[] | null = null;
     try {
-      const { data, error } = await supabase.functions.invoke('aura-plan', { body: { mode: 'plan', ...payload } });
+      const { data, error } = await supabase.functions.invoke('aura-plan', { body: { mode: 'questions', ...questionsRequest(cur, goal) } });
       if (error) throw error;
-      if (!Array.isArray(data?.phases) || data.phases.length === 0) throw new Error('Empty plan');
-      // Ignore a stale response if the user changed answers meanwhile.
-      if (planInFlight.current !== key) return;
-      setS((prev) => ({ ...prev, plan: { key, phases: data.phases as PlanPhase[] } }));
-      setPlanStatus('idle');
+      if (Array.isArray(data?.questions) && data.questions.length) questions = data.questions as string[];
+      else throw new Error('No questions');
     } catch (err) {
-      await logAiError('aura-plan plan failed, using a general plan', err);
-      if (planInFlight.current === key) setPlanStatus('error');
-    } finally {
-      if (planInFlight.current === key) planInFlight.current = null;
+      await logAiError('aura-plan questions failed, using general ones', err);
     }
+    if (questionsInFlight.current !== key) return;
+    questionsInFlight.current = null;
+    setS((prev) => ({
+      ...prev,
+      // Keep existing answers only if the questions are unchanged.
+      tailoredAnswers: prev.tailored?.questions.join('|') === (questions ?? []).join('|') ? prev.tailoredAnswers : [],
+      tailored: { key: questions ? key : '', questions: questions ?? fallbackQuestions(cur, goal) },
+    }));
+    setQuestionsStatus(questions ? 'idle' : 'error');
   }, []);
 
-  // Resuming on Insights/Paths/Commit: make sure the plan matches the saved answers.
+  // ── Step 5: final findings ────────────────────────────────
+  const ensureFindings = useCallback(async (force = false) => {
+    const cur = stateRef.current;
+    const goal = resolveGoal(cur);
+    if (!goal.has || !user) return;
+    const assessments = await assessmentSummaries(user.id).catch(() => [] as string[]);
+    const payload = findingsRequest(cur, goal, assessments);
+    const key = requestKey(payload);
+    if (!force && cur.findings?.key === key) return;
+    if (findingsInFlight.current === key) return;
+
+    findingsInFlight.current = key;
+    setFindingsStatus('loading');
+    let data: FinalFindings | null = null;
+    try {
+      const res = await supabase.functions.invoke('aura-plan', { body: { mode: 'findings', ...payload } });
+      if (res.error) throw res.error;
+      if (!res.data?.summary) throw new Error('Empty findings');
+      data = res.data as FinalFindings;
+    } catch (err) {
+      await logAiError('aura-plan findings failed, using rule-based findings', err);
+    }
+    if (findingsInFlight.current !== key) return;
+    findingsInFlight.current = null;
+    setS((prev) => ({ ...prev, findings: { key: data ? key : '', data: data ?? fallbackFindings(cur, goal, assessments) } }));
+    setFindingsStatus(data ? 'idle' : 'error');
+  }, [user]);
+
+  // Resuming part-way: make sure the AI content matches the saved answers.
   useEffect(() => {
-    if (ready && s.step >= 5 && s.step <= 7) ensurePlan();
+    if (!ready) return;
+    if (s.step === 3) analyse();
+    if (s.step === 4 && s.deeper === 'questions') ensureQuestions();
+    if (s.step === LAST_FLOW_STEP) ensureFindings();
     // Only on load; later changes go through go().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
   const go = useCallback((n: number) => {
-    setS((prev) => ({
-      ...prev,
-      step: n,
-      maxStep: Math.max(prev.maxStep, n),
-      // Pre-select support on Commit to match the chosen path.
-      support: n === 7 && !prev.support && prev.pathIdx !== null ? (prev.pathIdx === 2 ? 'coach' : 'self') : prev.support,
-    }));
+    setS((prev) => ({ ...prev, step: n, maxStep: Math.max(prev.maxStep, n) }));
     if (n === 3) analyse();
-    if (n === 5) ensurePlan();
+    if (n === 4) loadDoneFlags();
+    if (n === LAST_FLOW_STEP) setTimeout(() => ensureFindings(), 0);
     window.scrollTo({ top: 0 });
-  }, [analyse, ensurePlan]);
+  }, [analyse, ensureFindings, loadDoneFlags]);
+
+  const chooseDeeper = useCallback((choice: DeeperChoice) => {
+    setS((prev) => ({ ...prev, deeper: choice }));
+    if (choice === 'questions') setTimeout(() => ensureQuestions(), 0);
+  }, [ensureQuestions]);
+
+  const startAssessment = (d: DeepDive) => {
+    // The draft is already saved; the dashboard sends them back here when they finish.
+    navigate(d.route);
+  };
 
   const resetDown = useCallback((): Partial<AuraFlowState> => ({
-    aiThemes: null, themesKey: null, plan: null, pathIdx: null, maxStep: Math.min(stateRef.current.maxStep, 1),
+    aiThemes: null, themesKey: null, tailored: null, tailoredAnswers: [], findings: null,
+    maxStep: Math.min(stateRef.current.maxStep, 1),
   }), []);
 
   const restart = () => {
-    planInFlight.current = null;
+    questionsInFlight.current = null;
+    findingsInFlight.current = null;
     setAnalysing(false);
-    setPlanStatus('idle');
+    setQuestionsStatus('idle');
+    setFindingsStatus('idle');
     setS(freshFlowState(s.name));
   };
 
-  // ── Commit: write the path and report the rest of the app reads ──
-  const commit = async () => {
-    if (!user || !m.has || !m.goal) return;
+  // ── Finish: save the findings the coach and dashboard read ─
+  const finish = async (option: CoachOption) => {
+    if (!user || !m.has || !s.findings) return;
     setSaving(true);
     try {
-      const paths = buildPaths(s, m);
-      const idx = s.pathIdx ?? recommendedPathIdx(s);
-      const chosen = paths[idx];
-      const report = buildReport(s, m);
-      const hoursLabel = HOURS.find((h) => h.v === s.hours)?.label ?? '';
-
-      await supabase.from('personal_paths').update({ is_active: false }).eq('user_id', user.id).eq('is_active', true);
-
+      const f = s.findings.data;
+      const ins = buildInsights(s, m);
+      const qs = s.deeper === 'questions' ? s.tailored?.questions ?? [] : [];
       const results = await Promise.all([
-        supabase.from('personal_paths').insert({
-          user_id: user.id,
-          title: m.title,
-          description: `${chosen.name} · ${chosen.weeks} weeks · ${chosen.cadence}`,
-          phases: toPersonalPathPhases(m, chosen) as any,
-          total_progress: 0,
-          is_active: true,
-        }),
         supabase.from('reality_reports' as any).insert({
           user_id: user.id,
           generated_summary: JSON.stringify({
-            headline: `Your picture for “${m.title}”`,
-            key_insight: report.watchOuts,
-            summary: report.summary,
-            working: report.working,
-            drives: report.drives,
+            headline: f.headline || `Findings for “${m.title}”`,
+            summary: f.summary,
+            key_findings: f.keyFindings,
+            coach_focus: f.coachFocus,
+            recommendation: f.recommendation,
+            initial_summary: ins.summary,
+            constraints: ins.constraints,
+            priorities: ins.priorities.map(([area, , why]) => ({ area, why })),
+            tailored: qs.map((q, i) => ({ q, a: (s.tailoredAnswers[i] ?? '').trim() })).filter((x) => x.a),
+            deeper: s.deeper,
             accurate: s.accurate,
+            correction: s.correction.trim() || null,
             source: 'aura',
           }),
-          strengths: [report.working],
-          risks: [report.watchOuts],
-          key_constraints: s.obstacles,
+          strengths: ins.strengths,
+          risks: ins.barriers,
+          key_constraints: ins.constraints,
         }),
-        supabase.from('path_recommendations' as any).insert({
-          user_id: user.id,
-          recommendations: paths.map((p) => ({
-            title: p.name, tagline: p.desc, difficulty: p.cadence, time_horizon: `${p.weeks} weeks`, phases: p.phases,
-          })),
-          selected_path_index: idx,
-        }),
-        supabase.from('path_commitments' as any).insert({
-          user_id: user.id,
-          chosen_path: { ...chosen, goal: m.title, goal_id: s.goal?.id, location: s.location, support: s.support, start: s.start },
-          intent: s.pledge.trim() || null,
-          focus_area: m.title,
-          time_budget: hoursLabel,
-          constraints: s.obstacles.join(', ') || null,
-        }),
-        supabase.from('profiles').update({
-          reality_report_generated: true,
-          path_options_shown: true,
-          path_committed: true,
-          personal_path_generated: true,
-        } as any).eq('user_id', user.id),
+        supabase.from('profiles').update({ reality_report_generated: true } as any).eq('user_id', user.id),
       ]);
       const failed = results.find((r) => r.error);
       if (failed?.error) throw failed.error;
 
-      // Match a human coach now (least-loaded with room) or join the admin queue.
-      // A failure here shouldn't undo the commit; the dashboard shows the queued state.
-      if (s.support === 'coach') {
-        void recordConsents([{ type: 'coach_access', granted: true }]);
-        const { data: match, error: matchError } = await supabase.rpc('request_coach', { p_goal: m.title });
-        if (matchError) console.error('request_coach failed:', matchError);
-        const name = (match as { display_name?: string } | null)?.display_name;
-        if (name) toast.success(`You’ve been matched with ${name}. Say hello!`);
-      }
-
       if (sessionId) {
-        const committed = { ...s, step: AURA_COMMITTED_STEP };
-        const core = { current_step: AURA_COMMITTED_STEP, user_confirmed: s.accurate !== 'no' };
+        const done = { ...s, v: FLOW_VERSION, step: AURA_DONE_STEP };
+        const core = { current_step: AURA_DONE_STEP, user_confirmed: s.accurate !== 'no' };
         await supabase.from('aura_sessions')
-          .update((flowDataSupported.current ? { ...core, flow_data: committed } : core) as any)
+          .update((flowDataSupported.current ? { ...core, flow_data: done } : core) as any)
           .eq('id', sessionId);
       }
       localStorage.removeItem(draftKey(user.id));
       await refreshProfile();
-      navigate('/welcome');
+      navigate(option === 'call' ? '/my-coach?book=1' : option === 'message' ? '/my-coach' : '/welcome');
     } catch (err) {
-      console.error('Error committing path:', err);
-      toast.error('We couldn’t save your path. Please try again.');
+      console.error('Error saving findings:', err);
+      toast.error('We couldn’t save your findings. Please try again.');
       setSaving(false);
     }
   };
@@ -332,7 +355,7 @@ export default function AuraFlow() {
   }
 
   const stepProps = { s, m, update, go };
-  const showRail = s.step >= 1 && s.step <= 7;
+  const showRail = s.step >= 1 && s.step <= LAST_FLOW_STEP;
 
   return (
     <div className="relative flex min-h-screen bg-bm-cream font-sans text-bm-ink">
@@ -342,8 +365,7 @@ export default function AuraFlow() {
         <aside className="sticky top-0 flex h-screen flex-col gap-9 px-[22px] py-8">
           <Wordmark />
           <nav aria-label="Progress" className="flex flex-col gap-1">
-            {STEP_LABELS.map((label, i) => {
-              const n = i + 1;
+            {STAGES.map(({ n, short: label, by }) => {
               const cur = s.step === n;
               const done = !cur && n <= s.maxStep;
               const locked = n > s.maxStep;
@@ -370,10 +392,17 @@ export default function AuraFlow() {
                   >
                     {n}
                   </span>
-                  <span>{label}</span>
+                  <span className="flex flex-col">
+                    <span>{label}</span>
+                    <span className="text-xs font-normal text-bm-muted">{by === 'Aura' ? 'From Aura' : 'From you'}</span>
+                  </span>
                 </button>
               );
             })}
+            <div className="flex min-h-11 items-center gap-3 px-2.5 py-2 text-[15px] text-bm-muted">
+              <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-bm-stone text-xs" aria-hidden>→</span>
+              Your coach
+            </div>
           </nav>
           {m.has && (
             <div className="mt-auto flex flex-col gap-1.5 rounded-[14px] border border-bm-line bg-bm-paper p-4">
@@ -399,8 +428,9 @@ export default function AuraFlow() {
           <div className="flex flex-col gap-3 border-b border-bm-line bg-bm-sand px-5 pb-4 pt-4 lg:hidden">
             <Wordmark className="text-2xl" />
             <div className="h-1.5 overflow-hidden rounded-full bg-bm-track" aria-hidden>
-              <div className="h-1.5 rounded-full bg-bm-orange transition-all" style={{ width: `${(s.step / 7) * 100}%` }} />
+              <div className="h-1.5 rounded-full bg-bm-orange transition-all" style={{ width: `${(s.step / LAST_FLOW_STEP) * 100}%` }} />
             </div>
+            <span className="text-xs font-semibold text-bm-muted">Step {s.step} of {LAST_FLOW_STEP} · {STAGES[s.step - 1]?.title}</span>
           </div>
         )}
 
@@ -410,14 +440,25 @@ export default function AuraFlow() {
           <div className="mx-auto flex w-full max-w-[1100px] flex-grow flex-col px-5 pb-7 pt-8 md:px-14 md:pt-11">
             {s.step === 1 && <GoalStep {...stepProps} resetDown={resetDown} />}
             {s.step === 2 && <AboutStep {...stepProps} />}
-            {s.step === 3 && (
-              <AuraStep {...stepProps} analysing={analysing} onConfirm={() => { update({ checkIdx: 0 }); go(4); }} />
+            {s.step === 3 && <InsightsStep {...stepProps} analysing={analysing} onConfirm={() => go(4)} />}
+            {s.step === 4 && (
+              <DeeperStep
+                {...stepProps}
+                questionsStatus={questionsStatus}
+                onRetryQuestions={() => ensureQuestions(true)}
+                onChoose={chooseDeeper}
+                done={doneFlags}
+                onStartAssessment={startAssessment}
+              />
             )}
-            {s.step === 4 && <CheckInsStep {...stepProps} />}
-            {s.step === 5 && <InsightsStep {...stepProps} />}
-            {s.step === 6 && <PathsStep {...stepProps} planStatus={planStatus} onRetryPlan={() => ensurePlan(true)} />}
-            {s.step === 7 && (
-              <CommitStep {...stepProps} saving={saving} planLoading={planStatus === 'loading'} onCommit={commit} />
+            {s.step === LAST_FLOW_STEP && (
+              <FinalStep
+                {...stepProps}
+                findingsStatus={findingsStatus}
+                onRetryFindings={() => ensureFindings(true)}
+                saving={saving}
+                onFinish={finish}
+              />
             )}
           </div>
         )}

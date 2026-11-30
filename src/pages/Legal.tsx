@@ -6,20 +6,8 @@ import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MIN_AGE, openCookieSettings, POLICY_VERSION } from '@/lib/consent';
 import { PRIMARY_COACH } from '@/lib/coachProfile';
+import { LEGAL } from '@/lib/legal';
 
-// ── Fill these in once ─────────────────────────────────────────────────────────
-const LEGAL = {
-  company: '[Company legal name] Ltd',
-  companyNumber: '[Company number]',
-  address: '[Registered address]',
-  email: 'privacy@[your-domain]',
-  supportEmail: 'support@[your-domain]',
-  icoNumber: '[ICO registration number]',
-  governingLaw: 'England and Wales',
-  /** Proposed: delete guest accounts after this many days without activity. */
-  guestRetentionDays: 90,
-};
-// ───────────────────────────────────────────────────────────────────────────────
 
 const updated = new Date(POLICY_VERSION).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -65,8 +53,9 @@ export function Privacy() {
       <h2>What we collect</h2>
       <ul>
         <li><strong>Account:</strong> your email and password (stored hashed), or a guest account with no email.</li>
-        <li><strong>Your goal and plan:</strong> the goal you choose, your answers in Aura (experience, time available, obstacles), your plan, tasks and progress.</li>
-        <li><strong>Check-ins and assessments:</strong> wellbeing (“wheel of life”), values, personality and strengths answers. Some of these can reveal information about your health, which is <em>special category data</em>.</li>
+        <li><strong>Your goal and findings:</strong> the goal you choose, your answers in Aura (experience, time available, other commitments, confidence, preferred format, obstacles), any answers to Aura’s tailored questions, and Aura’s findings.</li>
+        <li><strong>Life balance and assessments:</strong> life balance, working style, values, personality and strengths answers. Some of these can reveal information about your health, which is <em>special category data</em>. You can choose not to rate your health.</li>
+        <li><strong>Optional personal details,</strong> only if you choose to give them: age range, gender, ethnic group and anything you’d like your plan adapted for (for example a disability or health condition). Ethnic group and health information are special category data.</li>
         <li><strong>Location:</strong> the country and, if you give it, the town you enter, used to tailor your plan. We don’t use GPS.</li>
         <li><strong>Messages</strong> between you and your coach.</li>
         <li><strong>Technical data:</strong> sign-in records, browser type, and, only if you accept cookies, analytics data.</li>
@@ -77,7 +66,9 @@ export function Privacy() {
         <thead><tr><th>Purpose</th><th>Legal basis</th></tr></thead>
         <tbody>
           <tr><td>Running your account and building your plan</td><td>Contract (providing the service you asked for)</td></tr>
-          <tr><td>Using wellbeing or health-related answers</td><td>Your explicit consent, which you can withdraw at any time</td></tr>
+          <tr><td>Using wellbeing or health-related answers, and anything you ask us to adapt for</td><td>Your explicit consent, which you can withdraw at any time</td></tr>
+          <tr><td>Gender and ethnic group, to check Be:More works fairly for everyone (never used to write your plan)</td><td>Your explicit consent; reported only in anonymous totals</td></tr>
+          <tr><td>Booking a discovery call with a coach</td><td>Steps you ask us to take before entering a contract</td></tr>
           <tr><td>Sharing your plan and progress with your coach</td><td>Contract, with your agreement when you choose coaching</td></tr>
           <tr><td>Security, preventing abuse and limiting AI use</td><td>Legitimate interests (keeping the service safe and affordable)</td></tr>
           <tr><td>Analytics and advertising cookies</td><td>Your consent, via the cookie banner</td></tr>
@@ -87,16 +78,18 @@ export function Privacy() {
 
       <h2>AI</h2>
       <p>
-        Your plan, themes and task answers are written by AI. We use Claude (made by Anthropic) first. If it’s
+        Your findings and tailored questions are written by AI. We use Claude (made by Anthropic) first. If it’s
         unavailable, we use a backup AI provider instead (listed below). To do this we send your goal, Aura answers
-        and town/country to the provider that answers. We only use providers whose terms say this data isn’t used to
+        and town/country to the provider that answers. If you give them, your age range and anything you’d like us to
+        adapt for are also sent. If you take an assessment, a one-line summary of the result is sent with your final findings request. Your gender and ethnic group are never sent to an AI provider. We only use providers whose terms say this data isn’t used to
         train their models. AI suggestions can be wrong: they aren’t medical, financial or legal advice. No decision
         with legal or similarly significant effects is made about you by automated means.
       </p>
 
       <h2>Who we share it with</h2>
       <ul>
-        <li><strong>Your coach</strong> ({PRIMARY_COACH.name}), if you choose coaching: your goal, answers, plan, progress and messages.</li>
+        <li><strong>Your coach</strong> ({PRIMARY_COACH.name}), if you book a discovery call or choose coaching: your goal, answers, Aura’s findings, assessment results, preparation answers and messages.</li>
+        <li><strong>Our booking provider</strong> (the scheduling service shown when you book a discovery call): the name, email and goal summary you enter there, used to book the call and send your invitation.</li>
         <li><strong>Supabase</strong> (database, sign-in and hosting of our data), in Ireland (EU).</li>
         <li><strong>Anthropic</strong> (AI), in the United States.</li>
         <li><strong>Backup AI providers</strong>, used only if Anthropic is unavailable: Groq (United States), Mistral AI (France, EU) and OpenRouter (United States).</li>
