@@ -78,8 +78,8 @@ export function Privacy() {
 
       <h2>AI</h2>
       <p>
-        Your findings and tailored questions are written by AI. We use Claude (made by Anthropic) first. If it’s
-        unavailable, we use a backup AI provider instead (listed below). To do this we send your goal, Aura answers
+        Your findings and tailored questions are written by AI. We use NVIDIA’s AI service first. If it’s
+        unavailable, we use Claude (made by Anthropic), then a backup AI provider (listed below). To do this we send your goal, Aura answers
         and town/country to the provider that answers. If you give them, your age range and anything you’d like us to
         adapt for are also sent. If you take an assessment, a one-line summary of the result is sent with your final findings request. Your gender and ethnic group are never sent to an AI provider. We only use providers whose terms say this data isn’t used to
         train their models. AI suggestions can be wrong: they aren’t medical, financial or legal advice. No decision
@@ -91,8 +91,9 @@ export function Privacy() {
         <li><strong>Your coach</strong> ({PRIMARY_COACH.name}), if you book a discovery call or choose coaching: your goal, answers, Aura’s findings, assessment results, preparation answers and messages.</li>
         <li><strong>Our booking provider</strong> (the scheduling service shown when you book a discovery call): the name, email and goal summary you enter there, used to book the call and send your invitation.</li>
         <li><strong>Supabase</strong> (database, sign-in and hosting of our data), in Ireland (EU).</li>
-        <li><strong>Anthropic</strong> (AI), in the United States.</li>
-        <li><strong>Backup AI providers</strong>, used only if Anthropic is unavailable: Groq (United States), Mistral AI (France, EU) and OpenRouter (United States).</li>
+        <li><strong>NVIDIA</strong> (AI), in the United States.</li>
+        <li><strong>Anthropic</strong> (AI), in the United States, used if NVIDIA is unavailable.</li>
+        <li><strong>Backup AI providers</strong>, used only if NVIDIA and Anthropic are unavailable: Groq (United States), Mistral AI (France, EU) and OpenRouter (United States).</li>
         <li><strong>Vercel</strong> (website hosting), global.</li>
         <li><strong>Google</strong> (Analytics and Ads), only if you accept those cookies.</li>
       </ul>

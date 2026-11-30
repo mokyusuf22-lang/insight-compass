@@ -2,7 +2,7 @@ import { ArrowRight, Calendar, MessageSquare, RotateCcw } from 'lucide-react';
 import { DISCOVERY_CALL, PRIMARY_COACH } from '@/lib/coachProfile';
 import { CoachCard } from '@/components/coaching/CoachCard';
 import { StepProps } from './types';
-import { StepFooter, StepHeader } from './ui';
+import { AnalysingScreen, StepFooter, StepHeader } from './ui';
 
 /** Where the user goes once they've chosen how to continue. */
 export type CoachOption = 'call' | 'message' | 'later';
@@ -30,6 +30,10 @@ export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, o
   const f = s.findings?.data;
   const loading = findingsStatus === 'loading' || !f;
   const coach = PRIMARY_COACH.name;
+
+  if (loading && findingsStatus !== 'error') {
+    return <AnalysingScreen title="Aura is bringing it all together…" detail={`Writing your final findings for “${m.title}”.`} />;
+  }
 
   return (
     <div className="flex min-h-full flex-col gap-6">

@@ -122,6 +122,12 @@ async function callOnce(client: Anthropic, spec: CallSpec, model: string, timeou
  * (supabase secrets set GROQ_API_KEY=...). All three speak the same "OpenAI-style" chat API.
  * Model names can be changed with a secret (e.g. GROQ_MODEL) without redeploying code.
  */
+/** Tried first, before Claude. Change the model with NVIDIA_MODEL without redeploying. */
+const PRIMARY_PROVIDER = {
+  name: "nvidia", keyEnv: "NVIDIA_API_KEY", modelEnv: "NVIDIA_MODEL", model: "nvidia/nemotron-3-ultra-550b-a55b",
+  url: "https://integrate.api.nvidia.com/v1/chat/completions",
+} as const;
+
 const BACKUP_PROVIDERS = [
   { name: "groq", keyEnv: "GROQ_API_KEY", modelEnv: "GROQ_MODEL", model: "llama-3.3-70b-versatile",
     url: "https://api.groq.com/openai/v1/chat/completions" },
@@ -133,7 +139,7 @@ const BACKUP_PROVIDERS = [
 
 /** One call to an OpenAI-style chat API, asking for JSON that matches the schema. */
 async function callOpenAiStyle(
-  p: (typeof BACKUP_PROVIDERS)[number], key: string, spec: CallSpec, timeoutMs: number,
+  p: typeof PRIMARY_PROVIDER | (typeof BACKUP_PROVIDERS)[number], key: string, spec: CallSpec, timeoutMs: number,
 ): Promise<{ out: unknown; model: string }> {
   const model = Deno.env.get(p.modelEnv) || p.model;
   const res = await fetch(p.url, {
@@ -164,8 +170,8 @@ async function callOpenAiStyle(
 const CHAIN_BUDGET_MS = 140_000;
 
 /**
- * Tries each AI in turn until one gives a usable answer, from best to cheapest:
- *   1. Claude (spec.model)  2. Claude Haiku  3. Groq  4. Mistral  5. OpenRouter free model
+ * Tries each AI in turn until one gives a usable answer:
+ *   1. NVIDIA  2. Claude (spec.model)  3. Claude Haiku  4. Groq  5. Mistral  6. OpenRouter free model
  * Providers without a key are skipped. If all fail, the browser falls back to Aura's built-in content.
  * `clean` validates/normalises the parsed JSON and should throw if it's unusable.
  */
@@ -176,6 +182,10 @@ export async function generate<T>(spec: CallSpec, clean: (out: unknown) => T, ta
   type Attempt = { label: string; capMs: number; run: (timeoutMs: number) => Promise<{ out: unknown; model: string }> };
   const attempts: Attempt[] = [];
 
+  const nvidiaKey = Deno.env.get(PRIMARY_PROVIDER.keyEnv);
+  if (nvidiaKey) {
+    attempts.push({ label: PRIMARY_PROVIDER.name, capMs: 45_000, run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t) });
+  }
   if (Deno.env.get("ANTHROPIC_API_KEY")) {
     const client = new Anthropic(); // reads ANTHROPIC_API_KEY
     const models = spec.model === FALLBACK_MODEL ? [spec.model] : [spec.model, FALLBACK_MODEL];
@@ -208,7 +218,7 @@ export async function generate<T>(spec: CallSpec, clean: (out: unknown) => T, ta
     }
   }
   if (last instanceof AiError) throw last;
-  if (last instanceof Anthropic.AuthenticationError && attempts.length <= 2) {
+  if (last instanceof Anthropic.AuthenticationError && attempts.every((a) => a.label.startsWith("claude"))) {
     throw new AiError("AI service is misconfigured (API key).", 500, "auth");
   }
   if (last instanceof Anthropic.RateLimitError) throw new AiError("Rate limit exceeded. Please try again shortly.", 429, "rate_limit");

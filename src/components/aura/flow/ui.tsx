@@ -139,3 +139,20 @@ export function Wordmark({ className }: { className?: string }) {
     </div>
   );
 }
+
+/** Full-screen pulse while Aura's AI is writing something. */
+export function AnalysingScreen({ title, detail }: { title: string; detail: string }) {
+  return (
+    <div role="status" aria-live="polite" className="flex min-h-[70vh] flex-col items-center justify-center gap-8 text-center">
+      <div className="relative flex h-28 w-28 items-center justify-center" aria-hidden>
+        <span className="absolute inset-0 animate-ping rounded-full bg-bm-orange opacity-20" />
+        <span className="absolute inset-3 animate-pulse rounded-full bg-bm-orange opacity-40" />
+        <span className="relative h-12 w-12 rounded-full bg-bm-orange" />
+      </div>
+      <div className="flex max-w-[520px] flex-col gap-2">
+        <h1 className="m-0 font-serif text-3xl font-normal md:text-4xl">{title}</h1>
+        <p className="m-0 text-[17px] text-bm-muted">{detail} This can take up to a minute.</p>
+      </div>
+    </div>
+  );
+}

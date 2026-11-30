@@ -175,7 +175,7 @@ export default function AuraFlow() {
     return () => clearTimeout(t);
   }, [s, ready, user, sessionId]);
 
-  // ── Step 3: suggested priorities ──────────────────────────
+  // ── Step 3: AI summary and suggested priorities ──────────────────────────
   // Cached by request payload, so going Back or reloading doesn't re-spend an AI call.
   const analyse = useCallback(async () => {
     const cur = stateRef.current;
@@ -183,26 +183,29 @@ export default function AuraFlow() {
     if (!goal.has) return;
     const payload = themesRequest(cur, goal);
     const key = requestKey(payload);
-    if (cur.themesKey === key && cur.aiThemes) return;
+    if (cur.themesKey === key && cur.aiThemes && cur.aiSummary) return;
 
     setAnalysing(true);
     const started = Date.now();
     let aiThemes: Theme[] | null = null;
+    let aiSummary: string | null = null;
     try {
       const { data, error } = await supabase.functions.invoke('aura-plan', { body: { mode: 'themes', ...payload } });
       if (error) throw error;
+      aiSummary = typeof data?.summary === 'string' && data.summary.trim() ? data.summary.trim() : null;
       aiThemes = (data?.themes ?? []).map((t: { area: string; confidence: number; why: string }): Theme => [t.area, t.confidence, t.why]);
     } catch (err) {
       // Fall back to generic themes rather than blocking the flow, but tell the user and offer a retry.
       await logAiError('aura-plan themes failed, using defaults', err);
-      toast.error('Aura couldn’t work out your priorities just now, so these are general ones.', {
+      toast.error('Aura couldn’t tailor your findings just now, so these are general ones.', {
         action: { label: 'Try again', onClick: () => analyseRef.current?.() },
       });
     }
 
     const wait = MIN_ANALYSE_MS - (Date.now() - started);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    setS((prev) => ({ ...prev, aiThemes: aiThemes?.length ? aiThemes : null, themesKey: aiThemes?.length ? key : null }));
+    const ok = !!aiThemes?.length;
+    setS((prev) => ({ ...prev, aiThemes: ok ? aiThemes : null, aiSummary: ok ? aiSummary : null, themesKey: ok ? key : null }));
     setAnalysing(false);
   }, []);
 
@@ -296,7 +299,7 @@ export default function AuraFlow() {
   };
 
   const resetDown = useCallback((): Partial<AuraFlowState> => ({
-    aiThemes: null, themesKey: null, tailored: null, tailoredAnswers: [], findings: null,
+    aiThemes: null, aiSummary: null, themesKey: null, tailored: null, tailoredAnswers: [], findings: null,
     maxStep: Math.min(stateRef.current.maxStep, 1),
   }), []);
 

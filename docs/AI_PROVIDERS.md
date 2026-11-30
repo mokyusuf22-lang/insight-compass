@@ -4,12 +4,13 @@ Aura tries each AI in turn, best first, until one gives a usable answer:
 
 | Order | Provider | Model | Cost | Key secret |
 |---|---|---|---|---|
-| 1 | Anthropic | Claude Sonnet 5.5 (plans) or Haiku 5.5 (themes, Q&A) | Paid | `ANTHROPIC_API_KEY` (already set) |
-| 2 | Anthropic | Claude Haiku 5.5 | Paid | same key |
-| 3 | Groq | Llama 3.3 70B | **Free tier** | `GROQ_API_KEY` |
-| 4 | Mistral AI | Mistral Small | **Free tier** | `MISTRAL_API_KEY` |
-| 5 | OpenRouter | a free model | **Free** (low daily limit) | `OPENROUTER_API_KEY` |
-| 6 | none | Aura's built-in general themes and plan | Free | nothing to set |
+| 1 | NVIDIA | Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b`, change with `NVIDIA_MODEL`) | Trial key (testing only, expires 05/2027) | `NVIDIA_API_KEY` (set) |
+| 2 | Anthropic | Claude Sonnet 5.5 (plans) or Haiku 5.5 (themes, Q&A) | Paid | `ANTHROPIC_API_KEY` (already set) |
+| 3 | Anthropic | Claude Haiku 5.5 | Paid | same key |
+| 4 | Groq | Llama 3.3 70B | **Free tier** | `GROQ_API_KEY` |
+| 5 | Mistral AI | Mistral Small | **Free tier** | `MISTRAL_API_KEY` |
+| 6 | OpenRouter | a free model | **Free** (low daily limit) | `OPENROUTER_API_KEY` |
+| 7 | none | Aura's built-in general themes and plan | Free | nothing to set |
 
 - **Skipped:** any provider without a key.
 - **Time limit:** the whole chain stops after about 140 seconds, so a slow provider can't hang the page.

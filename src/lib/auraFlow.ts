@@ -77,6 +77,8 @@ export interface AuraFlowState {
   aboutIdx: number;
   /** AI priorities and the inputs they were generated from (so a reload doesn't re-spend). */
   aiThemes: Theme[] | null;
+  /** Aura's AI-written summary of the person's situation, from the same request as aiThemes. */
+  aiSummary: string | null;
   themesKey: string | null;
   /** Findings: did the summary reflect their situation? */
   accurate: 'yes' | 'no' | null;
@@ -120,7 +122,7 @@ export function freshFlowState(name = ''): AuraFlowState {
     style: null, values: [],
     personal: emptyPersonal(),
     aboutIdx: 0,
-    aiThemes: null, themesKey: null,
+    aiThemes: null, aiSummary: null, themesKey: null,
     accurate: null, correction: '',
     deeper: null, tailored: null, tailoredAnswers: [], findings: null,
   };
@@ -152,6 +154,7 @@ export function migrateFlowState(raw: Record<string, unknown> | null | undefined
   s.commitments = Array.isArray(s.commitments) ? s.commitments : [];
   s.successMeasure = typeof s.successMeasure === 'string' ? s.successMeasure : '';
   s.correction = typeof s.correction === 'string' ? s.correction : '';
+  s.aiSummary = typeof s.aiSummary === 'string' && s.aiSummary.trim() ? s.aiSummary : null;
   // Older drafts never asked about confidence or format: send them back to answer those.
   if (s.step > 2 && !aboutPartDone(s, 0)) {
     s.step = 2;
@@ -398,7 +401,7 @@ export function buildInsights(s: AuraFlowState, m: ResolvedGoal): Insights {
   ].filter(Boolean) as string[];
   if (barriers.length === 0) barriers.push('Nothing major flagged. The usual risk is life getting busy and the goal slipping down the list.');
 
-  return { summary, strengths, constraints, barriers, priorities: m.goal?.themes ?? [], recommendation: highLevelRecommendation(s) };
+  return { summary: s.aiSummary || summary, strengths, constraints, barriers, priorities: m.goal?.themes ?? [], recommendation: highLevelRecommendation(s) };
 }
 
 /** Step 3's high-level recommendation: what would help most, before going deeper. */

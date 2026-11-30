@@ -1,7 +1,7 @@
 import { Pencil } from 'lucide-react';
 import { ABOUT_PARTS, buildInsights } from '@/lib/auraFlow';
 import { StepProps } from './types';
-import { PrimaryButton, StepFooter, StepHeader, textFieldClass } from './ui';
+import { AnalysingScreen, PrimaryButton, StepFooter, StepHeader, textFieldClass } from './ui';
 
 interface InsightsStepProps extends StepProps {
   /** Aura is still working out the suggested priorities. */
@@ -35,6 +35,8 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
     ...ABOUT_PARTS.map((label, i): [string, () => void] => [label, () => { update({ aboutIdx: i }); go(2); }]),
   ];
 
+  if (analysing) return <AnalysingScreen title="Aura is reading your answers…" detail={`Writing your summary and priorities for “${m.title}”.`} />;
+
   return (
     <div className="flex min-h-full flex-col gap-[22px]">
       <StepHeader
@@ -56,19 +58,11 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
         <List title="Likely barriers" items={ins.barriers} tone="warn" />
       </div>
 
-      <section aria-labelledby="bm-priorities-h" aria-busy={analysing} className="flex flex-col gap-2.5">
+      <section aria-labelledby="bm-priorities-h" className="flex flex-col gap-2.5">
         <h2 id="bm-priorities-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">
           Suggested priorities
         </h2>
-        {analysing ? (
-          <div role="status" className="flex flex-col gap-3">
-            <span className="text-[15px] text-bm-muted">Aura is working out what matters most for “{m.title}”…</span>
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-              {[0, 1, 2].map((k) => <div key={k} className="h-[120px] animate-pulse rounded-[14px] bg-bm-track" aria-hidden />)}
-            </div>
-          </div>
-        ) : (
-          <ol className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 md:grid-cols-3">
+        <ol className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 md:grid-cols-3">
             {ins.priorities.map(([area, , why], i) => (
               <li key={area} className="flex flex-col gap-1.5 rounded-[14px] border border-bm-line bg-bm-paper px-5 py-[18px]">
                 <span className="text-[13px] font-bold text-bm-orange">Priority {i + 1}</span>
@@ -77,7 +71,6 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
               </li>
             ))}
           </ol>
-        )}
       </section>
 
       {changing && (
