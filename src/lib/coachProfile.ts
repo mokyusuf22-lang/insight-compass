@@ -114,6 +114,22 @@ export const DISCOVERY_CALL = {
   joining: 'Your confirmation email includes the video link. Join from a quiet place with a stable connection a couple of minutes early. Camera on or off, whatever is comfortable.',
 };
 
+/**
+ * When the booking link is a Cal.com event, the details needed to show its calendar inside the page
+ * (e.g. https://cal.com/name/30min → calLink "name/30min"). Null for other providers such as Calendly.
+ */
+export function discoveryCallEmbed(): { calLink: string } | null {
+  if (!DISCOVERY_CALL.url) return null;
+  try {
+    const url = new URL(DISCOVERY_CALL.url);
+    if (url.hostname !== 'cal.com' && url.hostname !== 'app.cal.com') return null;
+    const calLink = url.pathname.replace(/^\/+|\/+$/g, '');
+    return calLink ? { calLink } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The scheduler link with the user's details pre-filled where the provider supports it. */
 export function discoveryCallLink(details: { name?: string; email?: string; goal?: string }): string {
   if (!DISCOVERY_CALL.url) return '';

@@ -32,3 +32,5 @@ tests/.test-accounts.local.json
 # Local Supabase CLI and Claude Code state
 supabase/.temp/
 .claude/settings.local.json
+.vercel
+.env.local

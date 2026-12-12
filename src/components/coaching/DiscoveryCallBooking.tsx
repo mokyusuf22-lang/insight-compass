@@ -7,7 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { recordConsents } from '@/lib/consent';
 import { findMyCoachAssignment } from '@/lib/coaching';
 import { postCoachMessage } from '@/hooks/useCoachThread';
-import { DISCOVERY_CALL, PRIMARY_COACH, discoveryCallLink } from '@/lib/coachProfile';
+import { DISCOVERY_CALL, PRIMARY_COACH, discoveryCallEmbed, discoveryCallLink } from '@/lib/coachProfile';
+import { CalendarEmbed } from '@/components/coaching/CalendarEmbed';
 import { LEGAL } from '@/lib/legal';
 import { PrimaryButton, textFieldClass } from '@/components/aura/flow/ui';
 
@@ -25,6 +26,7 @@ interface Props {
 
 export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCancel }: Props) {
   const online = !!DISCOVERY_CALL.url;
+  const embed = discoveryCallEmbed();
   const [step, setStep] = useState(0);
   const [agreed, setAgreed] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -141,7 +143,32 @@ export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCanc
 
       {step === 2 && (
         <div className="flex flex-col gap-4 text-[15px] leading-normal">
-          {online ? (
+          {embed ? (
+            <>
+              <p className="m-0">
+                Choose a date and time below. We’ve filled in your name, email and goal: check them and add anything else
+                you’d like {coach} to know. You’ll get a confirmation email with a calendar invitation.
+              </p>
+              <CalendarEmbed
+                calLink={embed.calLink}
+                name={name}
+                email={email}
+                notes={goal ? `Goal: ${goal}` : ''}
+                onBooked={() => { setOpened(true); next(); }}
+              />
+              <p className="m-0 text-sm text-bm-muted">
+                Calendar not loading?{' '}
+                <a href={discoveryCallLink({ name, email, goal })} target="_blank" rel="noopener noreferrer" onClick={() => setOpened(true)} className="underline">
+                  Open the booking page in a new tab
+                </a>
+                , then come back here once you’ve booked.
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                <PrimaryButton onClick={next}>I’ve booked my call</PrimaryButton>
+                <button type="button" onClick={() => setStep(1)} className="h-[50px] rounded-full border border-bm-edge px-[22px] text-[15px] font-semibold">Back</button>
+              </div>
+            </>
+          ) : online ? (
             <>
               <p className="m-0">
                 Choose a date and time on our booking page. We’ve filled in your name, email and goal: check them and add
