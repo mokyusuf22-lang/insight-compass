@@ -8,6 +8,7 @@ import { DiscoveryCallBooking } from '@/components/coaching/DiscoveryCallBooking
 import { StepHeader } from '@/components/aura/flow/ui';
 import { CoachPicker } from '@/components/coaching/CoachPicker';
 import { DISCOVERY_CALL, getCoach } from '@/lib/coachProfile';
+import { useCoachDirectory } from '@/lib/coachDirectory';
 
 const SUPPORT_FOR: Record<string, string> = {
   Confidence: 'Confidence-building, with encouragement and honest feedback as you stretch yourself',
@@ -42,9 +43,10 @@ interface Props {
 
 /** Stage 6 before the user has a coach: continue independently, or explore coaching and book a discovery call. */
 export function CoachingChoice({ user, queued, connecting, onMessageCoach, onConnected, startBooking = false, initialCoachId = null }: Props) {
-  const initial = getCoach(initialCoachId);
-  const [coachId, setCoachId] = useState<string | null>(initial?.live ? initial.id : null);
-  const chosen = getCoach(coachId);
+  const coaches = useCoachDirectory();
+  const [coachId, setCoachId] = useState<string | null>(initialCoachId);
+  const found = getCoach(coachId, coaches);
+  const chosen = found?.live ? found : null;
   const coachName = chosen?.name ?? 'your coach';
   const [booking, setBooking] = useState(startBooking);
   const [ctx, setCtx] = useState<{ goal: string; obstacles: string[]; focus: string[]; category: string; format: string }>(
@@ -102,6 +104,7 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
             Matched to {ctx.goal ? `“${ctx.goal}”` : 'your goal'} and how you like to work. Choose a coach to book a call or send a message.
           </p>
           <CoachPicker
+            coaches={coaches}
             requirements={{ category: ctx.category, format: (ctx.format || null) as 'online' | 'in_person' | 'hybrid' | null }}
             selectedId={coachId}
             onSelect={setCoachId}

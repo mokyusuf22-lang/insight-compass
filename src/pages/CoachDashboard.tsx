@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, ClipboardList, Home, LogOut, MapPin, MessageSquare, Search, Shield, Users } from 'lucide-react';
+import { ChevronRight, ClipboardList, Home, LogOut, MapPin, MessageSquare, Search, Shield, UserPen, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -150,6 +150,10 @@ export default function CoachDashboard() {
               </Button>
             </>
           )}
+          <Button variant="ghost" size="sm" onClick={() => navigate('/coach/profile')} className="gap-1.5 text-muted-foreground">
+            <UserPen className="w-4 h-4" aria-hidden />
+            <span className="hidden md:inline">My profile</span>
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => navigate('/welcome')} className="gap-1.5 text-muted-foreground">
             <Home className="w-4 h-4" />
             <span className="hidden md:inline">My app</span>

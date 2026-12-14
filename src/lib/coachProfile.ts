@@ -21,8 +21,12 @@ export interface Testimonial {
 }
 
 export interface CoachProfile {
-  /** Stable id, also the photo file name: public/coaches/<id>.jpg */
+  /** Stable id: the coach's web address (slug) for real coaches. */
   id: string;
+  /** The coach's account id, for coaches loaded from the database. */
+  userId?: string;
+  /** Public page: bemorecoaching.com/<slug>. */
+  slug?: string;
   /** Taking clients now. Coaches who aren't live are listed as "Coming soon" and can't be chosen. */
   live: boolean;
   /** Placeholder profile for UAT. Replace with a real coach (with their consent) before launch. */
@@ -33,7 +37,7 @@ export interface CoachProfile {
   name: string;
   /** Short role line under the name. */
   title: string;
-  /** Professional photo, e.g. "/coaches/brian.jpg" (file in public/coaches). Initials show if it's missing. */
+  /** Professional photo URL (uploaded by the coach on their profile page). Initials show if it's missing. */
   photo: string | null;
   /** Two or three sentences: who they are. */
   bio: string;
@@ -66,8 +70,9 @@ export const PRIMARY_COACH: CoachProfile = {
   live: true,
   goalCategories: [],
   name: 'Brian',
+  slug: 'brian',
   title: 'Be:More Head Coach',
-  photo: '/coaches/brian.jpg',
+  photo: null,
   bio: 'Brian helps people turn “one day” goals into plans they actually finish, from career changes and fitness milestones to money goals, new skills and big life moves. Brian believes small, steady weekly steps beat big bursts of motivation.',
   qualifications: [],
   experience: '',
@@ -96,15 +101,14 @@ const SAMPLE_BOUNDARIES = [
 ];
 
 /**
- * Every coach clients can see, live first. For UAT only Brian is live; the others are SAMPLE
- * profiles shown as "Coming soon" so the list can be tested. Replace them with real coaches
- * (name, photo and details used with their consent) or delete them before launch.
+ * SAMPLE profiles shown as "Coming soon" after the real coaches, so the list can be tested in UAT.
+ * Real coaches come from the database (coach_profiles where is_listed) and edit their own profile.
+ * Delete these before launch, or once real coaches are listed.
  */
-export const COACHES: CoachProfile[] = [
-  PRIMARY_COACH,
+export const SAMPLE_COACHES: CoachProfile[] = [
   {
     id: 'sarah', live: false, sample: true, goalCategories: ['professional'],
-    name: 'Sarah', title: 'Career & Confidence Coach', photo: '/coaches/sarah.jpg',
+    name: 'Sarah', title: 'Career & Confidence Coach', photo: null,
     bio: 'Sarah works with people changing careers, going for promotion or returning to work, helping them get clear on what they want and confident in going after it.',
     qualifications: [], experience: '', memberships: [],
     helpsWith: ['Career changes and promotions', 'Interview and presentation confidence', 'Returning to work'],
@@ -114,7 +118,7 @@ export const COACHES: CoachProfile[] = [
   },
   {
     id: 'daniel', live: false, sample: true, goalCategories: ['personal'],
-    name: 'Daniel', title: 'Health & Habits Coach', photo: '/coaches/daniel.jpg',
+    name: 'Daniel', title: 'Health & Habits Coach', photo: null,
     bio: 'Daniel helps people build fitness, sleep and healthy-eating habits that last, at a pace that fits real life.',
     qualifications: [], experience: '', memberships: [],
     helpsWith: ['Building exercise and healthy-eating habits', 'Training for an event', 'Sleep and energy routines'],
@@ -124,7 +128,7 @@ export const COACHES: CoachProfile[] = [
   },
   {
     id: 'leila', live: false, sample: true, goalCategories: ['social', 'spiritual'],
-    name: 'Leila', title: 'Relationships & Wellbeing Coach', photo: '/coaches/leila.jpg',
+    name: 'Leila', title: 'Relationships & Wellbeing Coach', photo: null,
     bio: 'Leila supports people working on friendships, family life, balance and a stronger sense of purpose.',
     qualifications: [], experience: '', memberships: [],
     helpsWith: ['Making and keeping friends', 'Work–life balance', 'Purpose, faith and values'],
@@ -134,7 +138,11 @@ export const COACHES: CoachProfile[] = [
   },
 ];
 
-export const getCoach = (id: string | null | undefined) => COACHES.find((c) => c.id === id) ?? null;
+/** Used until the database list has loaded, or if it can't be loaded. */
+export const COACHES: CoachProfile[] = [PRIMARY_COACH, ...SAMPLE_COACHES];
+
+export const getCoach = (id: string | null | undefined, list: CoachProfile[] = COACHES) =>
+  list.find((c) => c.id === id) ?? null;
 
 /** What the client told Aura that decides which coaches suit them. */
 export interface CoachRequirements {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Calendar, MessageSquare, RotateCcw } from 'lucide-react';
 import { DISCOVERY_CALL, getCoach } from '@/lib/coachProfile';
+import { useCoachDirectory } from '@/lib/coachDirectory';
 import { CoachPicker } from '@/components/coaching/CoachPicker';
 import { StepProps } from './types';
 import { AnalysingScreen, StepFooter, StepHeader } from './ui';
@@ -31,7 +32,8 @@ export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, o
   const f = s.findings?.data;
   const loading = findingsStatus === 'loading' || !f;
   const [coachId, setCoachId] = useState<string | null>(null);
-  const chosen = getCoach(coachId);
+  const coaches = useCoachDirectory();
+  const chosen = getCoach(coachId, coaches);
   const coach = chosen?.name ?? 'your coach';
   const noCoach = !chosen;
 
@@ -89,6 +91,7 @@ export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, o
           <p className="m-0 text-[15px] text-bm-muted">Coaches who suit your goal and how you like to work. Choose one to continue.</p>
         </div>
         <CoachPicker
+          coaches={coaches}
           requirements={{ category: m.goal?.cat, format: s.format }}
           selectedId={coachId}
           onSelect={setCoachId}

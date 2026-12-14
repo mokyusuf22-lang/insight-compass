@@ -39,7 +39,7 @@ export function CoachCard({
   compact?: boolean;
   className?: string;
 }) {
-  const missing = import.meta.env.DEV && !compact ? missingCoachDetails(coach) : [];
+  const missing = import.meta.env.DEV && !compact && !coach.userId ? missingCoachDetails(coach) : [];
   return (
     <div className={cn('flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-left', className)}>
       <div className="flex items-center gap-4">
@@ -62,11 +62,11 @@ export function CoachCard({
               </ul>
             </Section>
           )}
-          <Section title="Areas of expertise"><Bullets items={coach.helpsWith} /></Section>
-          <Section title="How coaching works"><p className="m-0 text-sm leading-relaxed">{coach.approach}</p></Section>
+          {coach.helpsWith.length > 0 && <Section title="Skills and expertise"><Bullets items={coach.helpsWith} /></Section>}
+          {coach.approach && <Section title="How coaching works"><p className="m-0 text-sm leading-relaxed">{coach.approach}</p></Section>}
           <Section title="Format and availability">
             <p className="m-0 text-sm leading-relaxed">
-              {coach.formats.join(', ')}{coach.location ? `. In person in ${coach.location}` : ''}. {coach.availability}
+              {coach.formats.join(', ')}{coach.location ? `. Based in ${coach.location}` : ''}.{coach.availability ? ` ${coach.availability}` : ''}
             </p>
           </Section>
           {(coach.safeguarding || coach.insurance) && (

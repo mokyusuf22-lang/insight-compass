@@ -23,6 +23,8 @@ import ValueMapAssessment from "./pages/ValueMapAssessment";
 import ValueMapResults from "./pages/ValueMapResults";
 import MyCoach from "./pages/MyCoach";
 import BecomeACoach from "./pages/BecomeACoach";
+import CoachProfileEdit from "./pages/CoachProfileEdit";
+import CoachPublicProfile from "./pages/CoachPublicProfile";
 import CoachDashboard from "./pages/CoachDashboard";
 import CoachUserProfile from "./pages/CoachUserProfile";
 import CoachMessages from "./pages/CoachMessages";
@@ -84,6 +86,9 @@ const App = () => (
             <Route path="/admin/dashboard" element={<RequireRole role="admin"><AdminDashboard /></RequireRole>} />
             <Route path="/admin/coach-applications" element={<RequireRole role="admin"><AdminCoachApplications /></RequireRole>} />
             <Route path="/admin/coaching" element={<RequireRole role="admin"><AdminCoaching /></RequireRole>} />
+            {/* Coach's own profile editor, and their public page: bemorecoaching.com/<slug> */}
+            <Route path="/coach/profile" element={<RequireRole role="coach"><CoachProfileEdit /></RequireRole>} />
+            <Route path="/:slug" element={<CoachPublicProfile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

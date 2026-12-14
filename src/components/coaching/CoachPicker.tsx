@@ -1,6 +1,7 @@
-import { Check, Clock, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Check, Clock, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CoachRequirements, matchCoaches } from '@/lib/coachProfile';
+import { CoachProfile, CoachRequirements, matchCoaches } from '@/lib/coachProfile';
 import { CoachAvatar } from './CoachAvatar';
 
 /**
@@ -8,24 +9,27 @@ import { CoachAvatar } from './CoachAvatar';
  * as "Coming soon". Arrow keys aren't wired up, so each option is a normal button in tab order.
  */
 export function CoachPicker({
+  coaches,
   requirements,
   selectedId,
   onSelect,
   className,
 }: {
+  /** Everyone who could be listed (from useCoachDirectory). */
+  coaches: CoachProfile[];
   requirements: CoachRequirements;
   selectedId: string | null;
   onSelect: (id: string) => void;
   className?: string;
 }) {
-  const matches = matchCoaches(requirements);
+  const matches = matchCoaches(requirements, coaches);
   return (
     <div role="radiogroup" aria-label="Coaches who suit your goal" className={cn('grid grid-cols-1 gap-3 md:grid-cols-2', className)}>
       {matches.map(({ coach, reasons, note }) => {
         const on = selectedId === coach.id;
         return (
+          <div key={coach.id} className="flex flex-col">
           <button
-            key={coach.id}
             type="button"
             role="radio"
             aria-checked={on}
@@ -66,6 +70,17 @@ export function CoachPicker({
               </span>
             )}
           </button>
+          {coach.slug && coach.live && (
+            <Link
+              to={`/${coach.slug}`}
+              target="_blank"
+              className="mt-1.5 inline-flex w-fit items-center gap-1 self-end px-2 text-sm font-semibold text-bm-muted underline underline-offset-2 hover:text-bm-ink"
+            >
+              Learn more about {coach.name} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              <span className="sr-only">(opens in a new tab)</span>
+            </Link>
+          )}
+          </div>
         );
       })}
     </div>

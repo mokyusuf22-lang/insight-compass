@@ -325,6 +325,13 @@ export type Database = {
       }
       coach_profiles: {
         Row: {
+          formats: string[]
+          goal_categories: string[]
+          is_listed: boolean
+          is_primary: boolean
+          location: string | null
+          slug: string | null
+          title: string | null
           availability: string | null
           avatar_url: string | null
           bio: string | null
@@ -337,6 +344,13 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          formats?: string[]
+          goal_categories?: string[]
+          is_listed?: boolean
+          is_primary?: boolean
+          location?: string | null
+          slug?: string | null
+          title?: string | null
           availability?: string | null
           avatar_url?: string | null
           bio?: string | null
@@ -349,6 +363,13 @@ export type Database = {
           user_id: string
         }
         Update: {
+          formats?: string[]
+          goal_categories?: string[]
+          is_listed?: boolean
+          is_primary?: boolean
+          location?: string | null
+          slug?: string | null
+          title?: string | null
           availability?: string | null
           avatar_url?: string | null
           bio?: string | null

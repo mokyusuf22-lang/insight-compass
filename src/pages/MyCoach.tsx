@@ -12,13 +12,16 @@ import { useCoachThread } from '@/hooks/useCoachThread';
 import { findMyCoachAssignment, getCoachDisplayName } from '@/lib/coaching';
 import { CoachCard } from '@/components/coaching/CoachCard';
 import { CoachAvatar } from '@/components/coaching/CoachAvatar';
-import { PRIMARY_COACH } from '@/lib/coachProfile';
+import { CoachProfile, PRIMARY_COACH } from '@/lib/coachProfile';
+import { fetchCoachByUserId } from '@/lib/coachDirectory';
 import { recordConsents } from '@/lib/consent';
 
 interface CoachInfo {
   assignmentId: string;
   displayName: string;
   bio: string | null;
+  /** The coach's own saved profile (photo, skills…), if they have one. */
+  profile: CoachProfile | null;
 }
 
 export default function MyCoach() {
@@ -42,12 +45,16 @@ export default function MyCoach() {
       if (!user) return;
       const assignment = await findMyCoachAssignment(user.id);
       if (assignment) {
-        const { displayName, bio } = await getCoachDisplayName(assignment.coach_id);
+        const [{ displayName, bio }, profile] = await Promise.all([
+          getCoachDisplayName(assignment.coach_id),
+          fetchCoachByUserId(assignment.coach_id),
+        ]);
         // The DB may not have the coach's name/bio filled in yet; fall back to the profile copy.
         setCoach({
           assignmentId: assignment.id,
           displayName: displayName === 'Your coach' ? PRIMARY_COACH.name : displayName,
           bio,
+          profile,
         });
       } else {
         const { data: request } = await supabase
@@ -106,9 +113,9 @@ export default function MyCoach() {
 
   // The profile copy describes the primary coach. If the assigned coach account has a different
   // name, show that account's own name and bio instead of someone else's description.
-  const cardCoach = coach.displayName === PRIMARY_COACH.name
+  const cardCoach: CoachProfile = coach.profile ?? (coach.displayName === PRIMARY_COACH.name
     ? { ...PRIMARY_COACH, bio: coach.bio || PRIMARY_COACH.bio }
-    : { ...PRIMARY_COACH, id: 'assigned', photo: null, name: coach.displayName, title: 'Your coach', bio: coach.bio || `${coach.displayName} is your Be:More coach.` };
+    : { ...PRIMARY_COACH, id: 'assigned', photo: null, name: coach.displayName, title: 'Your coach', bio: coach.bio || `${coach.displayName} is your Be:More coach.` });
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
