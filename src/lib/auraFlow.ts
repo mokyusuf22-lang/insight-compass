@@ -80,6 +80,10 @@ export interface AuraFlowState {
   /** Aura's AI-written summary of the person's situation, from the same request as aiThemes. */
   aiSummary: string | null;
   themesKey: string | null;
+  /** Aura's check of whether the goal is realistic and safe, from the same request as aiThemes. */
+  goalCheck: GoalCheck | null;
+  /** themesKey of the goal check the person chose to keep their goal for anyway. */
+  goalCheckKept: string | null;
   /** Findings: did the summary reflect their situation? */
   accurate: 'yes' | 'no' | null;
   /** Anything Aura got wrong or missed, in their words. Passed to the final findings. */
@@ -92,6 +96,15 @@ export interface AuraFlowState {
   tailoredAnswers: string[];
   // ── Step 5: final findings
   findings: { key: string; data: FinalFindings } | null;
+}
+
+/** Aura's view on whether the goal is realistic. Only shown when realistic is false. */
+export interface GoalCheck {
+  realistic: boolean;
+  /** What worries Aura, in 1-2 sentences. */
+  concern: string;
+  /** A refined, realistic version of the goal. */
+  suggestion: string;
 }
 
 /** Step 4: answer tailored questions, take a recommended assessment, or go straight to a coach. */
@@ -122,7 +135,7 @@ export function freshFlowState(name = ''): AuraFlowState {
     style: null, values: [],
     personal: emptyPersonal(),
     aboutIdx: 0,
-    aiThemes: null, aiSummary: null, themesKey: null,
+    aiThemes: null, aiSummary: null, themesKey: null, goalCheck: null, goalCheckKept: null,
     accurate: null, correction: '',
     deeper: null, tailored: null, tailoredAnswers: [], findings: null,
   };
@@ -155,6 +168,8 @@ export function migrateFlowState(raw: Record<string, unknown> | null | undefined
   s.successMeasure = typeof s.successMeasure === 'string' ? s.successMeasure : '';
   s.correction = typeof s.correction === 'string' ? s.correction : '';
   s.aiSummary = typeof s.aiSummary === 'string' && s.aiSummary.trim() ? s.aiSummary : null;
+  s.goalCheck = s.goalCheck && typeof s.goalCheck.concern === 'string' ? s.goalCheck : null;
+  s.goalCheckKept = typeof s.goalCheckKept === 'string' ? s.goalCheckKept : null;
   // Older drafts never asked about confidence or format: send them back to answer those.
   if (s.step > 2 && !aboutPartDone(s, 0)) {
     s.step = 2;

@@ -51,6 +51,11 @@ Return:
   - confidence: a whole number from 50 to 95 for how critical it is for them.
   - why: one plain sentence linking it to something they told you (their level, hours, commitments, confidence, obstacles or location).
 At least one priority should tackle the obstacle they flagged, if they flagged one.
+- goalCheck: is the goal realistic and safe for THIS person, given the goal wording, how they'll measure success, their timeline, weekly hours and starting point?
+  - realistic: false only when there's a clear problem: the target is unsafe (e.g. losing more than about 1 kg / 2 lb a week, extreme fasting or overtraining), physically or practically impossible in the time given (e.g. fluent in a language in a month, a marathon in 3 weeks from no running), or the weekly time is nowhere near enough for the target. Ambitious but possible goals are realistic: don't flag them. When in doubt, it's realistic.
+  - concern: if not realistic, 1-2 kind, plain sentences saying what worries you and why, with a rough guide where one exists (e.g. the NHS suggests aiming to lose 0.5 kg to 1 kg a week). Never shame or lecture. Empty string if realistic.
+  - suggestion: if not realistic, one sentence with a refined version of their goal that is realistic for their time and timeline (e.g. "Lose 4 to 8 lb over the next 2 months, with 1-2 hours a week of walking and simple food swaps"). Empty string if realistic.
+  If the goal is not realistic, the summary should say so gently in one sentence, and the priorities should still help them make safe progress.
 
 Voice:
 - Write in plain UK English, in the second person ("you"), warm but direct. No hype, no filler, no emojis.
@@ -96,9 +101,11 @@ Life balance (1-5, areas they chose not to rate are left out): Work or study 3, 
 
 ### Output shape
 ```json
-{ "summary": "string", "themes": [{ "area": "string", "confidence": 50, "why": "string" }] }
+{ "summary": "string", "themes": [{ "area": "string", "confidence": 50, "why": "string" }],
+  "goalCheck": { "realistic": true, "concern": "string", "suggestion": "string" } }
 ```
 The server keeps at most 3 themes and clamps `confidence` to 40–99. The app shows the themes as "Priority 1–3" and doesn't show `confidence`.
+A goal counts as unrealistic only if `realistic` is false and `concern` is filled in. The app then shows Aura's concern and the suggested refined goal above the summary, and asks the person to refine the goal or keep it before continuing.
 
 ---
 

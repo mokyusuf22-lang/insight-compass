@@ -1,7 +1,6 @@
 import { ArrowRight, Check, ClipboardList, MessageCircleQuestion, RotateCcw, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DEEP_DIVES, DeepDive, DeeperChoice, topDeepDive } from '@/lib/auraFlow';
-import { PRIMARY_COACH } from '@/lib/coachProfile';
 import { StepProps } from './types';
 import { PrimaryButton, StepFooter, StepHeader, textFieldClass } from './ui';
 
@@ -31,7 +30,7 @@ const OPTIONS: { k: DeeperChoice; title: string; desc: string; time: string; ico
   },
   {
     k: 'coach',
-    title: `Go straight to ${PRIMARY_COACH.name}, your coach`,
+    title: 'Go straight to a coach',
     desc: 'Skip this step. Aura will put together your final findings from what you’ve told it so far.',
     time: 'No extra time',
     icon: UserRound,

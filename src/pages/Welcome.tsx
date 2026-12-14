@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Calendar, Check, Clock, MessageSquare } from 'lucide-react';
+import { ArrowRight, Check, Clock, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,7 +24,6 @@ interface Findings {
 const card = 'rounded-[18px] border border-bm-line bg-bm-paper p-6 md:p-7';
 const eyebrow = 'text-xs font-bold uppercase tracking-[0.08em] text-bm-orange';
 const darkBtn = 'inline-flex h-[46px] items-center gap-2 rounded-full bg-bm-ink px-6 text-[15px] font-semibold text-bm-paper hover:bg-black';
-const lightBtn = 'inline-flex h-[46px] items-center gap-2 rounded-full border border-bm-edge px-6 text-[15px] font-semibold text-bm-ink hover:border-bm-ink';
 
 export default function Welcome() {
   const { user, loading } = useAuth();
@@ -106,7 +105,6 @@ export default function Welcome() {
   const userName = user?.user_metadata?.display_name || (user?.is_anonymous ? '' : user?.email?.split('@')[0]) || '';
   const finished = auraStep >= AURA_DONE_STEP;
   const current = finished ? STAGES.length + 1 : Math.max(1, Math.min(auraStep || 1, STAGES.length));
-  const coach = coachName ?? PRIMARY_COACH.name;
 
   return (
     <div className="min-h-screen bg-bm-cream font-sans text-bm-ink">
@@ -186,7 +184,7 @@ export default function Welcome() {
               )}
               {!!findings.coach_focus?.length && (
                 <div className="flex flex-col gap-2">
-                  <h3 className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">What to work on with {coach}</h3>
+                  <h3 className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">What to work on with {coachName ?? 'your coach'}</h3>
                   <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-normal">
                     {findings.coach_focus.map((t) => <li key={t}>{t}</li>)}
                   </ul>
@@ -206,22 +204,19 @@ export default function Welcome() {
             <div>
               <div className={eyebrow}>Your coach</div>
               <h2 id="dash-coach" className="mb-0 mt-1 font-serif text-2xl font-normal">
-                {coachName ? `You’re working with ${coachName}` : `Work with ${coach}`}
+                {coachName ? `You’re working with ${coachName}` : 'Find your coach'}
               </h2>
             </div>
             <p className="m-0 text-[15px] text-bm-muted">
               {coachName
                 ? `Message ${coachName} about your goal, your findings or anything that’s getting in the way.`
-                : 'Start with a free, no-obligation discovery call to talk through your findings, or send a message first.'}
+                : 'See the coaches who suit your goal, then book a free, no-obligation discovery call or send a message first.'}
             </p>
             <div className="flex flex-wrap gap-2.5">
               {coachName ? (
                 <Link to="/my-coach" className={darkBtn}><MessageSquare className="h-4 w-4" aria-hidden /> Message {coachName}</Link>
               ) : (
-                <>
-                  <Link to="/my-coach?book=1" className={darkBtn}><Calendar className="h-4 w-4" aria-hidden /> Book a free discovery call</Link>
-                  <Link to="/my-coach" className={lightBtn}>Message {coach} first</Link>
-                </>
+                <Link to="/my-coach" className={darkBtn}>Go to coach <ArrowRight className="h-4 w-4" aria-hidden /></Link>
               )}
             </div>
           </section>

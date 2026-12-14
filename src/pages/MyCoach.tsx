@@ -11,6 +11,7 @@ import { MessageThread } from '@/components/coaching/MessageThread';
 import { useCoachThread } from '@/hooks/useCoachThread';
 import { findMyCoachAssignment, getCoachDisplayName } from '@/lib/coaching';
 import { CoachCard } from '@/components/coaching/CoachCard';
+import { CoachAvatar } from '@/components/coaching/CoachAvatar';
 import { PRIMARY_COACH } from '@/lib/coachProfile';
 import { recordConsents } from '@/lib/consent';
 
@@ -98,6 +99,7 @@ export default function MyCoach() {
         onMessageCoach={connect}
         onConnected={() => { setChecking(true); setReloadKey((k) => k + 1); }}
         startBooking={params.get('book') === '1'}
+        initialCoachId={params.get('coach')}
       />
     );
   }
@@ -106,7 +108,7 @@ export default function MyCoach() {
   // name, show that account's own name and bio instead of someone else's description.
   const cardCoach = coach.displayName === PRIMARY_COACH.name
     ? { ...PRIMARY_COACH, bio: coach.bio || PRIMARY_COACH.bio }
-    : { ...PRIMARY_COACH, name: coach.displayName, title: 'Your coach', bio: coach.bio || `${coach.displayName} is your Be:More coach.` };
+    : { ...PRIMARY_COACH, id: 'assigned', photo: null, name: coach.displayName, title: 'Your coach', bio: coach.bio || `${coach.displayName} is your Be:More coach.` };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -120,9 +122,7 @@ export default function MyCoach() {
         >
           <ArrowLeft className="w-4 h-4" />
         </Button>
-        <div className="w-9 h-9 chamfer-sm bg-accent/15 flex items-center justify-center flex-shrink-0 font-semibold text-sm text-accent">
-          {coach.displayName[0].toUpperCase()}
-        </div>
+        <CoachAvatar coach={cardCoach} className="h-9 w-9 text-sm" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm truncate">{coach.displayName}</p>
           <p className="text-xs text-muted-foreground">Your coach</p>

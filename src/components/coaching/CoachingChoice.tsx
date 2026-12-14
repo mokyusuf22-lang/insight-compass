@@ -6,7 +6,8 @@ import { UserHeader } from '@/components/UserHeader';
 import { CoachCard } from '@/components/coaching/CoachCard';
 import { DiscoveryCallBooking } from '@/components/coaching/DiscoveryCallBooking';
 import { StepHeader } from '@/components/aura/flow/ui';
-import { DISCOVERY_CALL, PRIMARY_COACH } from '@/lib/coachProfile';
+import { CoachPicker } from '@/components/coaching/CoachPicker';
+import { DISCOVERY_CALL, getCoach } from '@/lib/coachProfile';
 
 const SUPPORT_FOR: Record<string, string> = {
   Confidence: 'Confidence-building, with encouragement and honest feedback as you stretch yourself',
@@ -35,13 +36,20 @@ interface Props {
   onConnected: () => void;
   /** Open the discovery call booking straight away (from Aura's final findings). */
   startBooking?: boolean;
+  /** Coach already chosen on Aura's final findings (?coach=…). */
+  initialCoachId?: string | null;
 }
 
 /** Stage 6 before the user has a coach: continue independently, or explore coaching and book a discovery call. */
-export function CoachingChoice({ user, queued, connecting, onMessageCoach, onConnected, startBooking = false }: Props) {
-  const coachName = PRIMARY_COACH.name;
+export function CoachingChoice({ user, queued, connecting, onMessageCoach, onConnected, startBooking = false, initialCoachId = null }: Props) {
+  const initial = getCoach(initialCoachId);
+  const [coachId, setCoachId] = useState<string | null>(initial?.live ? initial.id : null);
+  const chosen = getCoach(coachId);
+  const coachName = chosen?.name ?? 'your coach';
   const [booking, setBooking] = useState(startBooking);
-  const [ctx, setCtx] = useState<{ goal: string; obstacles: string[]; focus: string[] }>({ goal: '', obstacles: [], focus: [] });
+  const [ctx, setCtx] = useState<{ goal: string; obstacles: string[]; focus: string[]; category: string; format: string }>(
+    { goal: '', obstacles: [], focus: [], category: '', format: '' },
+  );
   const bookingRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,7 +60,7 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
         supabase.from('reality_reports' as any).select('generated_summary').eq('user_id', user.id)
           .order('created_at', { ascending: false }).limit(1).maybeSingle(),
       ]);
-      const flow = auraRes.data?.flow_data as { obstacles?: unknown } | null | undefined;
+      const flow = auraRes.data?.flow_data as { obstacles?: unknown; goal?: { category?: unknown } | null; format?: unknown } | null | undefined;
       let focus: string[] = [];
       try {
         const raw = (progressRes.data as any)?.generated_summary;
@@ -63,13 +71,15 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
         goal: auraRes.data?.challenge_text ?? '',
         obstacles: Array.isArray(flow?.obstacles) ? (flow.obstacles as string[]) : [],
         focus,
+        category: typeof flow?.goal?.category === 'string' ? flow.goal.category : '',
+        format: typeof flow?.format === 'string' ? flow.format : '',
       });
     })();
   }, [user.id]);
 
   useEffect(() => {
-    if (startBooking) setTimeout(() => bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
-  }, [startBooking]);
+    if (startBooking && chosen) setTimeout(() => bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+  }, [startBooking, chosen]);
 
   const openBooking = () => {
     setBooking(true);
@@ -82,10 +92,23 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
       <main className="mx-auto flex w-full max-w-[1000px] flex-col gap-7 px-5 py-10 md:px-10">
         <StepHeader
           eyebrow="Your coach"
-          title={`Work with ${coachName}`}
+          title={chosen ? `Work with ${coachName}` : 'Choose your coach'}
           sub="A professional coach helps you act on your findings when real life gets in the way. Start with a free discovery call, with no obligation to continue."
         />
 
+        <section aria-labelledby="choose-coach" className="flex flex-col gap-3">
+          <h2 id="choose-coach" className="m-0 font-serif text-2xl font-normal">Coaches who suit your goal</h2>
+          <p className="m-0 text-[15px] text-bm-muted">
+            Matched to {ctx.goal ? `“${ctx.goal}”` : 'your goal'} and how you like to work. Choose a coach to book a call or send a message.
+          </p>
+          <CoachPicker
+            requirements={{ category: ctx.category, format: (ctx.format || null) as 'online' | 'in_person' | 'hybrid' | null }}
+            selectedId={coachId}
+            onSelect={setCoachId}
+          />
+        </section>
+
+        {chosen && (<>
         <div className="grid grid-cols-1 gap-4">
           <section className="flex flex-col gap-3 rounded-[18px] bg-bm-orange p-6 text-bm-paper">
             <h2 className="m-0 font-serif text-2xl font-normal">Book your discovery call</h2>
@@ -118,7 +141,7 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
           <p className="m-0 text-[15px] text-bm-muted">
             {coachName} works with people on goals like {ctx.goal ? `“${ctx.goal}”` : 'yours'}, helping them turn a goal into steady progress.
           </p>
-          <CoachCard className="border-bm-line bg-bm-paper" />
+          <CoachCard coach={chosen} className="border-bm-line bg-bm-paper" />
         </section>
 
         <section aria-labelledby="first-call" className="flex flex-col gap-3 rounded-[18px] border border-bm-line bg-bm-paper p-6 md:p-7">
@@ -172,6 +195,8 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
             </>
           )}
         </section>
+
+        </>)}
 
         <aside className="flex gap-3 rounded-[14px] border border-bm-line bg-bm-paper px-5 py-4 text-sm leading-relaxed">
           <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0 text-bm-orange" aria-hidden />

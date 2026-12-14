@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react';
+import { AlertTriangle, Pencil } from 'lucide-react';
 import { ABOUT_PARTS, buildInsights } from '@/lib/auraFlow';
 import { StepProps } from './types';
 import { AnalysingScreen, PrimaryButton, StepFooter, StepHeader, textFieldClass } from './ui';
@@ -35,6 +35,10 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
     ...ABOUT_PARTS.map((label, i): [string, () => void] => [label, () => { update({ aboutIdx: i }); go(2); }]),
   ];
 
+  // Aura thinks the goal isn't realistic or safe: ask them to refine it, or keep it knowingly.
+  const concern = s.goalCheck && !s.goalCheck.realistic ? s.goalCheck : null;
+  const mustDecide = !!concern && s.goalCheckKept !== s.themesKey;
+
   if (analysing) return <AnalysingScreen title="Aura is reading your answers…" detail={`Writing your summary and priorities for “${m.title}”.`} />;
 
   return (
@@ -44,6 +48,42 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
         title="Here’s what Aura understood"
         sub="Check it and tell us if anything is wrong or missing."
       />
+
+      {concern && (
+        <section
+          aria-labelledby="bm-goalcheck-h"
+          role={mustDecide ? 'alert' : undefined}
+          className="flex flex-col gap-3 rounded-2xl border-2 border-bm-amber-ink/30 bg-bm-amber px-6 py-5 text-bm-ink"
+        >
+          <h2 id="bm-goalcheck-h" className="m-0 flex items-center gap-2 text-lg font-bold text-bm-amber-ink">
+            <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden /> Aura has a concern about this goal
+          </h2>
+          <p className="m-0 text-[16px] leading-normal">{concern.concern}</p>
+          {concern.suggestion && (
+            <p className="m-0 rounded-xl bg-bm-paper px-4 py-3 text-[15px] leading-normal">
+              <span className="font-semibold">A more realistic version: </span>{concern.suggestion}
+            </p>
+          )}
+          {mustDecide ? (
+            <>
+              <p className="m-0 text-[15px] font-semibold">Would you like to refine your goal?</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => go(1)} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-bm-ink px-5 text-[15px] font-semibold text-bm-paper">
+                  <Pencil className="h-4 w-4" aria-hidden /> Refine my goal
+                </button>
+                <button type="button" onClick={() => { update({ aboutIdx: 0 }); go(2); }} className="inline-flex h-11 items-center gap-1.5 rounded-full border border-bm-edge bg-bm-paper px-5 text-[15px] font-semibold">
+                  Change my timeline or time
+                </button>
+                <button type="button" onClick={() => update({ goalCheckKept: s.themesKey })} className="inline-flex h-11 items-center rounded-full px-4 text-[15px] font-semibold underline underline-offset-2">
+                  Keep my goal as it is
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="m-0 text-sm text-bm-amber-ink">You chose to keep your goal as it is. You can talk it through with your coach.</p>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="bm-summary-h" className="flex flex-col gap-2">
         <h2 id="bm-summary-h" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">Your summary</h2>
@@ -107,7 +147,7 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
       <StepFooter onBack={() => go(2)}>
         <div className="flex flex-wrap items-center justify-end gap-2.5">
           {changing ? (
-            <PrimaryButton onClick={onConfirm} disabled={analysing}>
+            <PrimaryButton onClick={onConfirm} disabled={analysing || mustDecide}>
               {s.correction.trim() ? 'Use my correction and continue' : 'Continue'}
             </PrimaryButton>
           ) : (
@@ -119,7 +159,7 @@ export function InsightsStep({ s, m, update, go, analysing, onConfirm }: Insight
               >
                 I would like to change something
               </button>
-              <PrimaryButton onClick={() => { update({ accurate: 'yes' }); onConfirm(); }} disabled={analysing}>
+              <PrimaryButton onClick={() => { update({ accurate: 'yes' }); onConfirm(); }} disabled={analysing || mustDecide}>
                 Yes, this reflects my situation
               </PrimaryButton>
             </>

@@ -90,9 +90,22 @@ export interface CallSpec {
 }
 
 export class AiError extends Error {
-  constructor(message: string, readonly status: number, readonly stage: string) {
+  constructor(message: string, readonly status: number, readonly stage: string, readonly tried: string[] = []) {
     super(message);
   }
+}
+
+/** e.g. "timeout after 45s", "HTTP 401", "bad output". Never includes keys or response bodies. */
+function shortReason(error: unknown, ms: number): string {
+  const msg = error instanceof Error ? error.message : String(error);
+  const name = error instanceof Error ? error.name : "";
+  if (/abort|timeout|timed out/i.test(`${name} ${msg}`)) return `timeout after ${Math.round(ms / 1000)}s`;
+  const status = (error as { status?: unknown })?.status;
+  if (typeof status === "number") return `HTTP ${status}`;
+  const http = msg.match(/HTTP (\d{3})/);
+  if (http) return `HTTP ${http[1]}`;
+  if (error instanceof SyntaxError || /missing|too few|no themes|no text|cut off/i.test(msg)) return "bad output";
+  return "error";
 }
 
 async function callOnce(client: Anthropic, spec: CallSpec, model: string, timeoutMs: number): Promise<unknown> {
@@ -184,7 +197,8 @@ export async function generate<T>(spec: CallSpec, clean: (out: unknown) => T, ta
 
   const nvidiaKey = Deno.env.get(PRIMARY_PROVIDER.keyEnv);
   if (nvidiaKey) {
-    attempts.push({ label: PRIMARY_PROVIDER.name, capMs: 45_000, run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t) });
+    // NVIDIA's model often takes 30-45s, so a 45s cap cut off answers that were nearly done.
+    attempts.push({ label: PRIMARY_PROVIDER.name, capMs: Math.max(45_000, spec.timeoutMs), run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t) });
   }
   if (Deno.env.get("ANTHROPIC_API_KEY")) {
     const client = new Anthropic(); // reads ANTHROPIC_API_KEY
@@ -202,9 +216,11 @@ export async function generate<T>(spec: CallSpec, clean: (out: unknown) => T, ta
   if (attempts.length === 0) throw new AiError("No AI provider key is configured.", 500, "config");
 
   let last: unknown;
+  /** One short, non-sensitive reason per provider, returned with the error so failures can be diagnosed. */
+  const tried: string[] = [];
   for (const a of attempts) {
     const timeoutMs = Math.min(a.capMs, remaining() - 3_000);
-    if (timeoutMs < 8_000) { console.error(`${tag}: out of time before ${a.label}`); break; }
+    if (timeoutMs < 8_000) { console.error(`${tag}: out of time before ${a.label}`); tried.push(`${a.label}: skipped (out of time)`); break; }
     const t0 = Date.now();
     try {
       const { out, model } = await a.run(timeoutMs);
@@ -213,20 +229,24 @@ export async function generate<T>(spec: CallSpec, clean: (out: unknown) => T, ta
       return cleaned;
     } catch (error) {
       last = error;
+      tried.push(`${a.label}: ${shortReason(error, Date.now() - t0)}`);
       if (error instanceof Anthropic.AuthenticationError) console.error(`${tag}: invalid ANTHROPIC_API_KEY`);
       console.error(`${tag}: ${a.label} failed:`, error instanceof Error ? error.message : error);
     }
   }
-  if (last instanceof AiError) throw last;
+  console.error(`${tag}: all providers failed -> ${tried.join("; ")}`);
+  if (last instanceof AiError) throw new AiError(last.message, last.status, last.stage, tried);
   if (last instanceof Anthropic.AuthenticationError && attempts.every((a) => a.label.startsWith("claude"))) {
-    throw new AiError("AI service is misconfigured (API key).", 500, "auth");
+    throw new AiError("AI service is misconfigured (API key).", 500, "auth", tried);
   }
-  if (last instanceof Anthropic.RateLimitError) throw new AiError("Rate limit exceeded. Please try again shortly.", 429, "rate_limit");
-  throw new AiError("AI service error. Please try again.", 502, "api");
+  if (last instanceof Anthropic.RateLimitError) throw new AiError("Rate limit exceeded. Please try again shortly.", 429, "rate_limit", tried);
+  throw new AiError("AI service error. Please try again.", 502, "api", tried);
 }
 
 export function errorResponse(error: unknown) {
-  if (error instanceof AiError) return json({ error: error.message, stage: error.stage }, error.status);
+  if (error instanceof AiError) {
+    return json({ error: error.message, stage: error.stage, ...(error.tried.length ? { tried: error.tried } : {}) }, error.status);
+  }
   console.error("unexpected error:", error);
   // Don't echo internal error details to the browser; they're in the function logs.
   return json({ error: "Something went wrong. Please try again.", stage: "unknown" }, 500);

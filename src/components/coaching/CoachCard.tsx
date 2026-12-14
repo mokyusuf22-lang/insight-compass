@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CoachProfile, PRIMARY_COACH, missingCoachDetails } from '@/lib/coachProfile';
+import { CoachAvatar } from './CoachAvatar';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -42,13 +43,7 @@ export function CoachCard({
   return (
     <div className={cn('flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-left', className)}>
       <div className="flex items-center gap-4">
-        {coach.photo ? (
-          <img src={coach.photo} alt={`${coach.name}, ${coach.title}`} className="h-16 w-16 shrink-0 rounded-full object-cover" />
-        ) : (
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl font-bold text-accent-foreground" aria-hidden>
-            {coach.name[0]?.toUpperCase()}
-          </div>
-        )}
+        <CoachAvatar coach={coach} />
         <div className="min-w-0">
           <p className="m-0 font-serif text-xl font-semibold leading-tight">{coach.name}</p>
           <p className="m-0 text-sm text-muted-foreground">{coach.title}</p>

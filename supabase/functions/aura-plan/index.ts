@@ -4,7 +4,7 @@
 //        priorities?, tailored?, assessments? }
 //   about may also carry optional successMeasure, confidence, commitments, format, ageRange,
 //   accessNeeds and correction. Gender and ethnicity are never sent by the app.
-//   themes    → { summary, themes: [{ area, confidence, why }] }                       (Claude Haiku 5.5)
+//   themes    → { summary, themes: [{ area, confidence, why }], goalCheck: { realistic, concern, suggestion } } (Claude Haiku 5.5)
 //   questions → { questions: string[] }  (5 tailored questions, step 4)                  (Claude Haiku 5.5)
 //   findings  → { headline, summary, keyFindings[], coachFocus[], recommendation }     (Claude Sonnet 5.5)
 // Any call falls back to Claude Haiku 5.5 once if the first model fails.
@@ -93,9 +93,15 @@ function parseInput(raw: any): Input | string {
 const THEMES_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["summary", "themes"],
+  required: ["summary", "themes", "goalCheck"],
   properties: {
     summary: { type: "string" },
+    goalCheck: {
+      type: "object",
+      additionalProperties: false,
+      required: ["realistic", "concern", "suggestion"],
+      properties: { realistic: { type: "boolean" }, concern: { type: "string" }, suggestion: { type: "string" } },
+    },
     themes: {
       type: "array",
       items: {
@@ -169,7 +175,13 @@ function cleanThemes(out: any) {
     why: str(t?.why, 300),
   })).filter((t: any) => t.area);
   if (themes.length === 0) throw new Error("No themes in model output");
-  return { summary: str(out?.summary, 1500), themes };
+  // Only flag a goal when the model says so AND explains why; anything else counts as realistic.
+  const concern = str(out?.goalCheck?.concern, 500);
+  const flagged = out?.goalCheck?.realistic === false && concern.length > 10;
+  const goalCheck = flagged
+    ? { realistic: false, concern, suggestion: str(out?.goalCheck?.suggestion, 400) }
+    : { realistic: true, concern: "", suggestion: "" };
+  return { summary: str(out?.summary, 1500), themes, goalCheck };
 }
 
 function cleanQuestions(out: any) {
@@ -214,7 +226,7 @@ serve(withCors(async (req) => {
     if (input.mode === "findings") {
       const out = await generate(
         { model: "claude-sonnet-5-5", system: FINDINGS_SYSTEM, user: userPrompt(input), schema: FINDINGS_SCHEMA,
-          maxTokens: 8000, effort: "low", timeoutMs: 60_000 },
+          maxTokens: 8000, effort: "low", timeoutMs: 90_000 },
         cleanFindings, "aura-plan:findings",
       );
       return json(out);
@@ -222,14 +234,14 @@ serve(withCors(async (req) => {
     if (input.mode === "questions") {
       const out = await generate(
         { model: "claude-haiku-5-5", system: QUESTIONS_SYSTEM, user: userPrompt(input), schema: QUESTIONS_SCHEMA,
-          maxTokens: 3000, effort: "low", timeoutMs: 40_000 },
+          maxTokens: 3000, effort: "low", timeoutMs: 60_000 },
         cleanQuestions, "aura-plan:questions",
       );
       return json(out);
     }
     const out = await generate(
       { model: "claude-haiku-5-5", system: THEMES_SYSTEM, user: userPrompt(input), schema: THEMES_SCHEMA,
-        maxTokens: 6000, effort: "low", timeoutMs: 40_000 },
+        maxTokens: 6000, effort: "low", timeoutMs: 75_000 },
       cleanThemes, "aura-plan:themes",
     );
     return json(out);

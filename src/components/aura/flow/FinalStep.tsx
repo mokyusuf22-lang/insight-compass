@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { ArrowRight, Calendar, MessageSquare, RotateCcw } from 'lucide-react';
-import { DISCOVERY_CALL, PRIMARY_COACH } from '@/lib/coachProfile';
-import { CoachCard } from '@/components/coaching/CoachCard';
+import { DISCOVERY_CALL, getCoach } from '@/lib/coachProfile';
+import { CoachPicker } from '@/components/coaching/CoachPicker';
 import { StepProps } from './types';
 import { AnalysingScreen, StepFooter, StepHeader } from './ui';
 
@@ -11,7 +12,7 @@ interface FinalStepProps extends StepProps {
   findingsStatus: 'idle' | 'loading' | 'error';
   onRetryFindings: () => void;
   saving: boolean;
-  onFinish: (option: CoachOption) => void;
+  onFinish: (option: CoachOption, coachId?: string) => void;
 }
 
 function Block({ title, items }: { title: string; items: string[] }) {
@@ -29,7 +30,10 @@ function Block({ title, items }: { title: string; items: string[] }) {
 export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, onFinish }: FinalStepProps) {
   const f = s.findings?.data;
   const loading = findingsStatus === 'loading' || !f;
-  const coach = PRIMARY_COACH.name;
+  const [coachId, setCoachId] = useState<string | null>(null);
+  const chosen = getCoach(coachId);
+  const coach = chosen?.name ?? 'your coach';
+  const noCoach = !chosen;
 
   if (loading && findingsStatus !== 'error') {
     return <AnalysingScreen title="Aura is bringing it all together…" detail={`Writing your final findings for “${m.title}”.`} />;
@@ -70,7 +74,7 @@ export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, o
           </section>
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             <Block title="Key findings" items={f.keyFindings} />
-            <Block title={`What to work on with ${coach}`} items={f.coachFocus} />
+            <Block title="What to work on with your coach" items={f.coachFocus} />
           </div>
           <section aria-labelledby="bm-final-rec" className="flex flex-col gap-2 rounded-[14px] bg-bm-orange-soft px-5 py-[18px]">
             <h2 id="bm-final-rec" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-orange">Aura’s recommendation</h2>
@@ -80,17 +84,24 @@ export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, o
       )}
 
       <section aria-labelledby="bm-coach-opts" className="flex flex-col gap-4">
-        <h2 id="bm-coach-opts" className="m-0 font-serif text-[28px] font-normal">Work with {coach}</h2>
-        <CoachCard compact className="border-bm-line bg-bm-paper" />
+        <div className="flex flex-col gap-1">
+          <h2 id="bm-coach-opts" className="m-0 font-serif text-[28px] font-normal">Choose your coach</h2>
+          <p className="m-0 text-[15px] text-bm-muted">Coaches who suit your goal and how you like to work. Choose one to continue.</p>
+        </div>
+        <CoachPicker
+          requirements={{ category: m.goal?.cat, format: s.format }}
+          selectedId={coachId}
+          onSelect={setCoachId}
+        />
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
           <button
             type="button"
-            disabled={saving || loading}
-            onClick={() => onFinish('call')}
+            disabled={saving || loading || noCoach}
+            onClick={() => onFinish('call', coachId ?? undefined)}
             className="flex flex-col items-start gap-2 rounded-2xl bg-bm-orange p-5 text-left text-bm-paper disabled:opacity-60"
           >
             <Calendar className="h-5 w-5" aria-hidden />
-            <span className="text-lg font-bold">Book a free discovery call</span>
+            <span className="text-lg font-bold">Book a free discovery call{chosen ? ` with ${coach}` : ''}</span>
             <span className="text-sm leading-normal text-bm-orange-mist">
               {DISCOVERY_CALL.minutes} minutes · {DISCOVERY_CALL.cost} · {DISCOVERY_CALL.format}. Talk through your findings and
               decide whether coaching feels right. No obligation.
@@ -99,17 +110,18 @@ export function FinalStep({ s, m, go, findingsStatus, onRetryFindings, saving, o
           </button>
           <button
             type="button"
-            disabled={saving || loading}
-            onClick={() => onFinish('message')}
+            disabled={saving || loading || noCoach}
+            onClick={() => onFinish('message', coachId ?? undefined)}
             className="flex flex-col items-start gap-2 rounded-2xl border border-bm-line bg-bm-paper p-5 text-left disabled:opacity-60"
           >
             <MessageSquare className="h-5 w-5 text-bm-orange" aria-hidden />
-            <span className="text-lg font-bold">Message {coach} first</span>
+            <span className="text-lg font-bold">Message {chosen ? coach : 'your coach'} first</span>
             <span className="text-sm leading-normal text-bm-muted">
-              Ask a question before booking. {coach} will see your goal, your answers and these findings.
+              Ask a question before booking. {chosen ? coach : 'Your coach'} will see your goal, your answers and these findings.
             </span>
           </button>
         </div>
+        {noCoach && <p className="m-0 text-sm font-semibold text-bm-muted" aria-live="polite">Choose a coach above to book a call or send a message.</p>}
         <p className="m-0 text-sm text-bm-muted">
           Coaching is not a replacement for medical treatment, therapy or emergency support.
         </p>

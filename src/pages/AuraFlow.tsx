@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import {
-  AURA_DONE_STEP, AuraFlowState, DeepDive, DeeperChoice, FLOW_VERSION, FinalFindings, LAST_FLOW_STEP, Theme,
+  AURA_DONE_STEP, AuraFlowState, DeepDive, DeeperChoice, FLOW_VERSION, FinalFindings, GoalCheck, LAST_FLOW_STEP, Theme,
   auraSummary, buildInsights, fallbackFindings, fallbackQuestions, findingsRequest, freshFlowState,
   migrateFlowState, questionsRequest, requestKey, resolveGoal, themesRequest,
 } from '@/lib/auraFlow';
@@ -189,10 +189,15 @@ export default function AuraFlow() {
     const started = Date.now();
     let aiThemes: Theme[] | null = null;
     let aiSummary: string | null = null;
+    let goalCheck: GoalCheck | null = null;
     try {
       const { data, error } = await supabase.functions.invoke('aura-plan', { body: { mode: 'themes', ...payload } });
       if (error) throw error;
       aiSummary = typeof data?.summary === 'string' && data.summary.trim() ? data.summary.trim() : null;
+      const gc = data?.goalCheck;
+      goalCheck = gc && gc.realistic === false && typeof gc.concern === 'string' && gc.concern.trim()
+        ? { realistic: false, concern: gc.concern.trim(), suggestion: typeof gc.suggestion === 'string' ? gc.suggestion.trim() : '' }
+        : null;
       aiThemes = (data?.themes ?? []).map((t: { area: string; confidence: number; why: string }): Theme => [t.area, t.confidence, t.why]);
     } catch (err) {
       // Fall back to generic themes rather than blocking the flow, but tell the user and offer a retry.
@@ -205,7 +210,7 @@ export default function AuraFlow() {
     const wait = MIN_ANALYSE_MS - (Date.now() - started);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     const ok = !!aiThemes?.length;
-    setS((prev) => ({ ...prev, aiThemes: ok ? aiThemes : null, aiSummary: ok ? aiSummary : null, themesKey: ok ? key : null }));
+    setS((prev) => ({ ...prev, aiThemes: ok ? aiThemes : null, aiSummary: ok ? aiSummary : null, themesKey: ok ? key : null, goalCheck: ok ? goalCheck : null }));
     setAnalysing(false);
   }, []);
 
@@ -313,7 +318,7 @@ export default function AuraFlow() {
   };
 
   // ── Finish: save the findings the coach and dashboard read ─
-  const finish = async (option: CoachOption) => {
+  const finish = async (option: CoachOption, coachId?: string) => {
     if (!user || !m.has || !s.findings) return;
     setSaving(true);
     try {
@@ -336,6 +341,7 @@ export default function AuraFlow() {
             deeper: s.deeper,
             accurate: s.accurate,
             correction: s.correction.trim() || null,
+            goal_concern: s.goalCheck && !s.goalCheck.realistic ? s.goalCheck.concern : null,
             source: 'aura',
           }),
           strengths: ins.strengths,
@@ -356,7 +362,8 @@ export default function AuraFlow() {
       }
       localStorage.removeItem(draftKey(user.id));
       await refreshProfile();
-      navigate(option === 'call' ? '/my-coach?book=1' : option === 'message' ? '/my-coach' : '/welcome');
+      const chosen = coachId ? `coach=${encodeURIComponent(coachId)}` : '';
+      navigate(option === 'call' ? `/my-coach?book=1${chosen ? `&${chosen}` : ''}` : option === 'message' ? `/my-coach${chosen ? `?${chosen}` : ''}` : '/welcome');
     } catch (err) {
       console.error('Error saving findings:', err);
       toast.error('We couldn’t save your findings. Please try again.');

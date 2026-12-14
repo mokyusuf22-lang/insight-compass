@@ -21,11 +21,19 @@ export interface Testimonial {
 }
 
 export interface CoachProfile {
+  /** Stable id, also the photo file name: public/coaches/<id>.jpg */
+  id: string;
+  /** Taking clients now. Coaches who aren't live are listed as "Coming soon" and can't be chosen. */
+  live: boolean;
+  /** Placeholder profile for UAT. Replace with a real coach (with their consent) before launch. */
+  sample?: boolean;
+  /** Goal categories they coach (personal, professional, social, spiritual). Empty = every kind of goal. */
+  goalCategories: string[];
   /** Full name as it should appear to clients. */
   name: string;
   /** Short role line under the name. */
   title: string;
-  /** Current professional photo: put the file in src/assets and import it here. */
+  /** Professional photo, e.g. "/coaches/brian.jpg" (file in public/coaches). Initials show if it's missing. */
   photo: string | null;
   /** Two or three sentences: who they are. */
   bio: string;
@@ -54,9 +62,12 @@ export interface CoachProfile {
 }
 
 export const PRIMARY_COACH: CoachProfile = {
+  id: 'brian',
+  live: true,
+  goalCategories: [],
   name: 'Brian',
   title: 'Be:More Head Coach',
-  photo: null,
+  photo: '/coaches/brian.jpg',
   bio: 'Brian helps people turn “one day” goals into plans they actually finish, from career changes and fitness milestones to money goals, new skills and big life moves. Brian believes small, steady weekly steps beat big bursts of motivation.',
   qualifications: [],
   experience: '',
@@ -79,6 +90,97 @@ export const PRIMARY_COACH: CoachProfile = {
   insurance: '',
   testimonials: [],
 };
+
+const SAMPLE_BOUNDARIES = [
+  'Coaching is not therapy, counselling or medical treatment, and doesn’t diagnose or treat any condition.',
+];
+
+/**
+ * Every coach clients can see, live first. For UAT only Brian is live; the others are SAMPLE
+ * profiles shown as "Coming soon" so the list can be tested. Replace them with real coaches
+ * (name, photo and details used with their consent) or delete them before launch.
+ */
+export const COACHES: CoachProfile[] = [
+  PRIMARY_COACH,
+  {
+    id: 'sarah', live: false, sample: true, goalCategories: ['professional'],
+    name: 'Sarah', title: 'Career & Confidence Coach', photo: '/coaches/sarah.jpg',
+    bio: 'Sarah works with people changing careers, going for promotion or returning to work, helping them get clear on what they want and confident in going after it.',
+    qualifications: [], experience: '', memberships: [],
+    helpsWith: ['Career changes and promotions', 'Interview and presentation confidence', 'Returning to work'],
+    boundaries: SAMPLE_BOUNDARIES, approach: 'Practical sessions with clear actions between them.',
+    formats: ['Video call', 'Messages in the app'], location: '', availability: 'Coming soon.',
+    safeguarding: '', insurance: '', testimonials: [],
+  },
+  {
+    id: 'daniel', live: false, sample: true, goalCategories: ['personal'],
+    name: 'Daniel', title: 'Health & Habits Coach', photo: '/coaches/daniel.jpg',
+    bio: 'Daniel helps people build fitness, sleep and healthy-eating habits that last, at a pace that fits real life.',
+    qualifications: [], experience: '', memberships: [],
+    helpsWith: ['Building exercise and healthy-eating habits', 'Training for an event', 'Sleep and energy routines'],
+    boundaries: SAMPLE_BOUNDARIES, approach: 'Small weekly steps, with regular check-ins.',
+    formats: ['Video call', 'In person'], location: 'London', availability: 'Coming soon.',
+    safeguarding: '', insurance: '', testimonials: [],
+  },
+  {
+    id: 'leila', live: false, sample: true, goalCategories: ['social', 'spiritual'],
+    name: 'Leila', title: 'Relationships & Wellbeing Coach', photo: '/coaches/leila.jpg',
+    bio: 'Leila supports people working on friendships, family life, balance and a stronger sense of purpose.',
+    qualifications: [], experience: '', memberships: [],
+    helpsWith: ['Making and keeping friends', 'Work–life balance', 'Purpose, faith and values'],
+    boundaries: SAMPLE_BOUNDARIES, approach: 'Reflective, unhurried sessions focused on what matters to you.',
+    formats: ['Video call', 'Messages in the app'], location: '', availability: 'Coming soon.',
+    safeguarding: '', insurance: '', testimonials: [],
+  },
+];
+
+export const getCoach = (id: string | null | undefined) => COACHES.find((c) => c.id === id) ?? null;
+
+/** What the client told Aura that decides which coaches suit them. */
+export interface CoachRequirements {
+  /** Goal category: personal, professional, social or spiritual. Blank for a custom goal. */
+  category?: string | null;
+  format?: 'online' | 'in_person' | 'hybrid' | null;
+}
+
+const CATEGORY_LABEL: Record<string, string> = {
+  personal: 'health and personal',
+  professional: 'career and work',
+  social: 'relationships and social',
+  spiritual: 'wellbeing and spiritual',
+};
+
+export interface CoachMatch {
+  coach: CoachProfile;
+  /** Plain reasons the coach suits this client, e.g. "Coaches career and work goals". */
+  reasons: string[];
+  /** Something the client asked for that this coach doesn't offer. */
+  note: string;
+}
+
+/**
+ * Coaches who meet the client's requirements: they coach this kind of goal (or every kind),
+ * live coaches first, then the closest fit. A custom goal with no category matches everyone.
+ */
+export function matchCoaches(req: CoachRequirements, coaches: CoachProfile[] = COACHES): CoachMatch[] {
+  const cat = req.category && CATEGORY_LABEL[req.category] ? req.category : '';
+  const inPerson = req.format === 'in_person' || req.format === 'hybrid';
+  return coaches
+    .filter((c) => !cat || c.goalCategories.length === 0 || c.goalCategories.includes(cat))
+    .map((c) => {
+      const offersInPerson = c.formats.some((f) => /in person/i.test(f));
+      const reasons = [
+        c.goalCategories.length === 0 ? 'Coaches every kind of goal'
+          : cat ? `Coaches ${CATEGORY_LABEL[cat]} goals` : `Coaches ${c.goalCategories.map((g) => CATEGORY_LABEL[g] ?? g).join(' and ')} goals`,
+        inPerson && offersInPerson ? `Meets in person${c.location ? ` in ${c.location}` : ''}` : 'Online sessions',
+      ];
+      const note = req.format === 'in_person' && !offersInPerson ? 'Online only' : '';
+      const fit = (c.goalCategories.includes(cat) ? 2 : 0) + (inPerson && offersInPerson ? 1 : 0) - (note ? 1 : 0);
+      return { coach: c, reasons, note, fit };
+    })
+    .sort((a, b) => Number(b.coach.live) - Number(a.coach.live) || b.fit - a.fit)
+    .map(({ fit: _fit, ...m }) => m);
+}
 
 /** Fields still missing from PRIMARY_COACH. Shown to developers only, as a reminder. */
 export function missingCoachDetails(c: CoachProfile = PRIMARY_COACH): string[] {
