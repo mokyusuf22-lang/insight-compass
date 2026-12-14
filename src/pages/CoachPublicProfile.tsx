@@ -50,7 +50,17 @@ export default function CoachPublicProfile() {
 
   return (
     <div className="min-h-screen bg-bm-cream font-sans text-bm-ink">
-      <UserHeader showHomeLink />
+      {user ? <UserHeader showHomeLink /> : (
+        <header className="border-b border-bm-line bg-bm-paper">
+          <div className="mx-auto flex max-w-[900px] items-center justify-between px-5 py-3.5 md:px-10">
+            <Link to="/" className="flex items-center gap-2.5 font-semibold">
+              <span className="chamfer-sm flex h-8 w-8 items-center justify-center bg-accent text-sm font-bold text-white" aria-hidden>b</span>
+              Be:More
+            </Link>
+            <Link to="/auth" state={{ from: `/${coach.slug ?? ''}` }} className="text-[15px] font-semibold underline underline-offset-2">Sign in</Link>
+          </div>
+        </header>
+      )}
       <main className="mx-auto flex w-full max-w-[900px] flex-col gap-8 px-5 py-10 md:px-10">
         <section className="flex flex-col items-start gap-6 md:flex-row md:items-center">
           <CoachAvatar coach={coach} className="h-32 w-32 text-5xl md:h-40 md:w-40" />
