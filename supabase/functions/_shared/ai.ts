@@ -184,7 +184,7 @@ const CHAIN_BUDGET_MS = 140_000;
 
 /**
  * Tries each AI in turn until one gives a usable answer:
- *   1. NVIDIA  2. Claude (spec.model)  3. Claude Haiku  4. Groq  5. Mistral  6. OpenRouter free model
+ *   1. NVIDIA  2. NVIDIA again  3. Claude (spec.model)  4. Claude Haiku  5. Groq  6. Mistral  7. OpenRouter free model
  * Providers without a key are skipped. If all fail, the browser falls back to Aura's built-in content.
  * `clean` validates/normalises the parsed JSON and should throw if it's unusable.
  */
@@ -199,6 +199,9 @@ export async function generate<T>(spec: CallSpec, clean: (out: unknown) => T, ta
   if (nvidiaKey) {
     // NVIDIA's model often takes 30-45s, so a 45s cap cut off answers that were nearly done.
     attempts.push({ label: PRIMARY_PROVIDER.name, capMs: Math.max(45_000, spec.timeoutMs), run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t) });
+    // NVIDIA is the only paid-for provider, so if it fails (busy, bad JSON) try it once more
+    // with whatever time is left, rather than relying on the backups below.
+    attempts.push({ label: `${PRIMARY_PROVIDER.name} (retry)`, capMs: Math.max(45_000, spec.timeoutMs), run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t) });
   }
   if (Deno.env.get("ANTHROPIC_API_KEY")) {
     const client = new Anthropic(); // reads ANTHROPIC_API_KEY
