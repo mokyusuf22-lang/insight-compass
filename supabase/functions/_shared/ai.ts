@@ -2,6 +2,7 @@
 // one fallback model, and consistent error responses.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@1.6.0";
+import { requestProblem } from "./providerErrors.ts";
 
 export { Anthropic };
 
@@ -95,7 +96,7 @@ export class AiError extends Error {
   }
 }
 
-/** e.g. "timeout after 45s", "HTTP 401", "bad output". Never includes keys or response bodies. */
+/** e.g. "timeout after 45s", "HTTP 401", "HTTP 400 (bad field)", "bad output". Never includes keys. */
 function shortReason(error: unknown, ms: number): string {
   const msg = error instanceof Error ? error.message : String(error);
   const name = error instanceof Error ? error.name : "";
@@ -103,7 +104,8 @@ function shortReason(error: unknown, ms: number): string {
   const status = (error as { status?: unknown })?.status;
   if (typeof status === "number") return `HTTP ${status}`;
   const http = msg.match(/HTTP (\d{3})/);
-  if (http) return `HTTP ${http[1]}`;
+  const hint = (error as { hint?: unknown })?.hint;
+  if (http) return `HTTP ${http[1]}${typeof hint === "string" && hint ? ` (${hint})` : ""}`;
   if (error instanceof SyntaxError || /missing|too few|no themes|no text|cut off/i.test(msg)) return "bad output";
   return "error";
 }
@@ -141,6 +143,12 @@ const PRIMARY_PROVIDER = {
   url: "https://integrate.api.nvidia.com/v1/chat/completions",
 } as const;
 
+/**
+ * Other NVIDIA models tried, on the same key, if the main one fails. NVIDIA sometimes marks a hosted
+ * model "DEGRADED" and rejects every call to it (HTTP 400), so retrying the same model doesn't help.
+ */
+const NVIDIA_RETRY_MODELS = ["nvidia/nemotron-3.5-super-vl-120b-a12b", "qwen/qwen4-35b-a3b"] as const;
+
 const BACKUP_PROVIDERS = [
   { name: "groq", keyEnv: "GROQ_API_KEY", modelEnv: "GROQ_MODEL", model: "llama-3.3-70b-versatile",
     url: "https://api.groq.com/openai/v1/chat/completions" },
@@ -153,8 +161,9 @@ const BACKUP_PROVIDERS = [
 /** One call to an OpenAI-style chat API, asking for JSON that matches the schema. */
 async function callOpenAiStyle(
   p: typeof PRIMARY_PROVIDER | (typeof BACKUP_PROVIDERS)[number], key: string, spec: CallSpec, timeoutMs: number,
+  modelOverride?: string,
 ): Promise<{ out: unknown; model: string }> {
-  const model = Deno.env.get(p.modelEnv) || p.model;
+  const model = modelOverride || Deno.env.get(p.modelEnv) || p.model;
   const res = await fetch(p.url, {
     method: "POST",
     signal: AbortSignal.timeout(timeoutMs),
@@ -171,7 +180,10 @@ async function callOpenAiStyle(
       ],
     }),
   });
-  if (!res.ok) throw new Error(`${p.name} HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) {
+    const body = await res.text();
+    throw Object.assign(new Error(`${p.name} HTTP ${res.status}: ${body.slice(0, 200)}`), { hint: requestProblem(res.status, body) });
+  }
   const data = await res.json();
   const text: string | undefined = data?.choices?.[0]?.message?.content;
   if (!text) throw new Error(`${p.name}: empty reply`);
@@ -184,7 +196,7 @@ const CHAIN_BUDGET_MS = 140_000;
 
 /**
  * Tries each AI in turn until one gives a usable answer:
- *   1. NVIDIA  2. NVIDIA again  3. Claude (spec.model)  4. Claude Haiku  5. Groq  6. Mistral  7. OpenRouter free model
+ *   1. NVIDIA  2. two other NVIDIA models  3. Claude (spec.model)  4. Claude Haiku  5. Groq  6. Mistral  7. OpenRouter free model
  * Providers without a key are skipped. If all fail, the browser falls back to Aura's built-in content.
  * `clean` validates/normalises the parsed JSON and should throw if it's unusable.
  */
@@ -199,9 +211,11 @@ export async function generate<T>(spec: CallSpec, clean: (out: unknown) => T, ta
   if (nvidiaKey) {
     // NVIDIA's model often takes 30-45s, so a 45s cap cut off answers that were nearly done.
     attempts.push({ label: PRIMARY_PROVIDER.name, capMs: Math.max(45_000, spec.timeoutMs), run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t) });
-    // NVIDIA is the only paid-for provider, so if it fails (busy, bad JSON) try it once more
-    // with whatever time is left, rather than relying on the backups below.
-    attempts.push({ label: `${PRIMARY_PROVIDER.name} (retry)`, capMs: Math.max(45_000, spec.timeoutMs), run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t) });
+    // NVIDIA is the only key that works, so if the main model fails (busy, degraded, bad JSON) try
+    // other NVIDIA models with whatever time is left, rather than relying on the backups below.
+    for (const model of NVIDIA_RETRY_MODELS) {
+      attempts.push({ label: `${PRIMARY_PROVIDER.name} (${model.split("/")[1]})`, capMs: Math.max(45_000, spec.timeoutMs), run: (t) => callOpenAiStyle(PRIMARY_PROVIDER, nvidiaKey, spec, t, model) });
+    }
   }
   if (Deno.env.get("ANTHROPIC_API_KEY")) {
     const client = new Anthropic(); // reads ANTHROPIC_API_KEY

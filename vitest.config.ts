@@ -4,7 +4,7 @@ import path from 'path';
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
   test: {
-    include: ['src/**/*.test.ts', 'quality/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'quality/**/*.test.ts', 'supabase/functions/_shared/**/*.test.ts'],
     environment: 'node',
   },
 });
