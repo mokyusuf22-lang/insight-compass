@@ -12,6 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { CoachAvatar } from '@/components/coaching/CoachAvatar';
 import { COACH_COLUMNS, CoachRow, coachPageUrl, skillsOf } from '@/lib/coachDirectory';
+import { SLUG_MAX, slugProblem, slugWhileTyping, toSlug } from '@/lib/coachSlug';
 
 const CATEGORIES = [
   { k: 'personal', label: 'Health and personal goals' },
@@ -22,20 +23,6 @@ const CATEGORIES = [
 const FORMATS = ['Video call', 'Phone', 'In person', 'Messages in the app'];
 const MAX_SKILLS = 12;
 const MAX_PHOTO_MB = 5;
-
-// Keep in step with the coach_profiles_slug_format check in the database.
-const RESERVED = new Set([
-  'auth', 'privacy', 'terms', 'cookies', 'aura', 'welcome', 'progress', 'path', 'results', 'account',
-  'assessment', 'my-coach', 'become-a-coach', 'coach', 'coaches', 'admin', 'api', 'assets', 'login',
-  'signup', 'about', 'contact', 'help', 'support', 'blog', 'pricing', 'legal', 'community', 'dashboard',
-]);
-const toSlug = (v: string) => v.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-function slugProblem(slug: string): string {
-  if (!slug) return 'Choose a web address.';
-  if (slug.length < 2) return 'Use at least 2 characters.';
-  if (RESERVED.has(slug)) return 'That address is used by the app. Please choose another.';
-  return '';
-}
 
 /** Square-crops and shrinks a photo to 600×600 JPEG, so uploads are small and fast. */
 async function preparePhoto(file: File): Promise<Blob> {
@@ -232,11 +219,10 @@ export default function CoachProfileEdit() {
             <Label htmlFor="pe-slug">Your web address</Label>
             <div className="flex items-center overflow-hidden rounded-md border border-input focus-within:ring-2 focus-within:ring-ring">
               <span className="whitespace-nowrap bg-muted px-3 py-2 text-sm text-muted-foreground">bemorecoaching.com/</span>
-              <input id="pe-slug" value={slugTouched ? f.slug : slug} maxLength={40}
+              <input id="pe-slug" value={slugTouched ? f.slug : slug} maxLength={SLUG_MAX}
                 onChange={(e) => {
                   setSlugTouched(true);
-                  // Light clean-up while typing (so a hyphen can be typed); fully tidied on save.
-                  set({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-').slice(0, 40) });
+                  set({ slug: slugWhileTyping(e.target.value) });
                 }}
                 aria-invalid={!!slugError} aria-describedby="pe-slug-hint"
                 className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm outline-none" />

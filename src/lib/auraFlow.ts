@@ -163,7 +163,11 @@ export function migrateFlowState(raw: Record<string, unknown> | null | undefined
   s.tailoredAnswers = Array.isArray(s.tailoredAnswers) ? s.tailoredAnswers.map(String) : [];
   s.findings = s.findings && s.findings.data ? s.findings : null;
   if (s.step > LAST_FLOW_STEP) s.step = LAST_FLOW_STEP;
-  s.personal = { ...emptyPersonal(), ...(s.personal ?? {}) };
+  const savedPersonal = (s.personal && typeof s.personal === 'object' ? s.personal : {}) as Record<string, unknown>;
+  s.personal = Object.fromEntries(Object.entries(emptyPersonal()).map(([k, empty]) => {
+    const v = savedPersonal[k];
+    return [k, typeof v === 'string' ? v : empty];
+  })) as unknown as Personal;
   s.commitments = Array.isArray(s.commitments) ? s.commitments : [];
   s.successMeasure = typeof s.successMeasure === 'string' ? s.successMeasure : '';
   s.correction = typeof s.correction === 'string' ? s.correction : '';
