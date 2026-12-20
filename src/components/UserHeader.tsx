@@ -35,6 +35,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
+import { BrandLogo } from '@/components/BrandLogo';
 
 interface UserHeaderProps {
   showHomeLink?: boolean;
@@ -142,12 +143,7 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
 
   return (
     <header className="p-4 md:p-5 flex justify-between items-center border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-40">
-      <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 chamfer-sm bg-accent flex items-center justify-center flex-shrink-0">
-          <span className="text-white font-sans font-bold text-sm leading-none">b</span>
-        </div>
-        <span className="font-sans font-semibold tracking-wide text-base">Be:More</span>
-      </div>
+      <BrandLogo />
 
       <div className="hidden md:flex items-center gap-1">
         {children}
@@ -230,12 +226,7 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
           </SheetTrigger>
           <SheetContent side="right" className="w-72 pt-8">
             <SheetHeader className="mb-6 text-left">
-              <SheetTitle className="flex items-center gap-2">
-                <div className="w-7 h-7 chamfer-sm bg-accent flex items-center justify-center">
-                  <span className="text-white font-sans font-bold text-xs">b</span>
-                </div>
-                Be:More
-              </SheetTitle>
+              <SheetTitle><BrandLogo /></SheetTitle>
             </SheetHeader>
 
             <div className="mb-6 p-3 bg-secondary rounded-lg">

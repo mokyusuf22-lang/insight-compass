@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowRight, BotMessageSquare, Clock, MessageCircle, PauseCircle, ScanFace, TrendingUp, Waypoints } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { openCookieSettings } from '@/lib/consent';
 import { STAGES } from '@/lib/journey';
@@ -39,17 +40,6 @@ const FACTS = [
   { icon: PauseCircle, text: 'Stop and come back any time' },
   { icon: MessageCircle, text: 'Free discovery call with a coach' },
 ];
-
-function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span className="flex h-7 w-7 items-center justify-center chamfer-sm bg-bm-orange" aria-hidden="true">
-        <span className="font-sans text-xs font-bold text-white">b</span>
-      </span>
-      <span className={`font-sans text-base font-semibold tracking-wide ${light ? 'text-white' : 'text-bm-ink'}`}>Be:More</span>
-    </span>
-  );
-}
 
 /** A still picture of Aura's first step, so visitors can see what "Start free" opens. */
 function AuraPreview() {
@@ -93,7 +83,7 @@ export default function Index() {
 
       <header className="fixed inset-x-0 top-0 z-50 border-b border-bm-line/70 bg-bm-cream/90 backdrop-blur-md">
         <div className="container flex h-16 max-w-6xl items-center justify-between gap-4">
-          <Link to="/" aria-label="Be:More home"><Logo /></Link>
+          <Link to="/" aria-label="Be:More home" className="inline-flex min-h-[44px] items-center"><BrandLogo /></Link>
           <nav className="flex items-center gap-2 sm:gap-5" aria-label="Main">
             <a href="#how-it-works" className="hidden min-h-[44px] items-center px-2 text-sm font-medium text-bm-muted hover:text-bm-ink sm:inline-flex">How it works</a>
             <Link to={user ? '/welcome' : '/auth'} className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-bm-ink hover:text-bm-orange-dark">
@@ -260,7 +250,7 @@ export default function Index() {
         <div className="container max-w-5xl">
           <div className="mb-12 grid gap-12 md:grid-cols-3">
             <div>
-              <div className="mb-4"><Logo light /></div>
+              <div className="mb-4"><BrandLogo light /></div>
               <p className="text-sm leading-relaxed text-white/70">A structured career coaching platform for professionals who want direction, not noise.</p>
             </div>
             <div>
