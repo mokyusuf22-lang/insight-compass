@@ -146,9 +146,9 @@ export function freshFlowState(name = ''): AuraFlowState {
  * (goal, about, aura, check-ins, insights, paths, commit) and the pathway flow (v3)
  * are mapped onto the current steps.
  */
-export function migrateFlowState(raw: Record<string, unknown> | null | undefined, name = ''): AuraFlowState {
+export function migrateFlowState(raw: unknown, name = ''): AuraFlowState {
   const base = freshFlowState(name);
-  if (!raw) return base;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
   const s = { ...base, ...raw } as AuraFlowState & { checkIdx?: number; v?: number };
   if (s.v !== 3 && s.v !== FLOW_VERSION) {
     const old = Number(s.step) || 0;

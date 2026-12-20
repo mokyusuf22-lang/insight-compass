@@ -80,11 +80,11 @@ export default function Results() {
         const strengthsResult = strengthsData?.result as { ranked_strengths?: { name: string; score: number }[] } | null;
 
         // Aura data
-        setAuraSummary((auraData as any)?.aura_summary || null);
-        setAuraThemes(((auraData as any)?.identified_themes as IdentifiedTheme[]) || []);
-        const name = (auraData as any)?.name || user.user_metadata?.display_name || '';
+        setAuraSummary(auraData?.aura_summary || null);
+        setAuraThemes((auraData?.identified_themes as unknown as IdentifiedTheme[] | null) || []);
+        const name = auraData?.name || user.user_metadata?.display_name || '';
         setProfileName(name);
-        setGoal((auraData as any)?.challenge_text || null);
+        setGoal(auraData?.challenge_text || null);
 
         let count = 0;
         if (discData) count++;
@@ -96,7 +96,7 @@ export default function Results() {
 
         const primaryLetter = discResult?.primaryStyle?.replace('High ', '').split(' ')[0] || '';
         const secondaryLetter = discResult?.secondaryStyle?.replace('High ', '') || undefined;
-        const topFiveValues = (valueData?.top_five as any[]) || [];
+        const topFiveValues = Array.isArray(valueData?.top_five) ? valueData.top_five : [];
 
         const wolScores = wolData?.scores as Record<string, number> | null;
         let wolResult: AssessmentResult['wheelOfLife'] = undefined;
@@ -113,8 +113,12 @@ export default function Results() {
             scores: { D: discResult.D || 0, I: discResult.I || 0, S: discResult.S || 0, C: discResult.C || 0 }
           } : undefined,
           topStrengths: strengthsResult?.ranked_strengths?.slice(0, 5).map(s => s.name),
-          blobTree: blobData ? { currentBlob: (blobData as any).current_blob, desiredBlob: (blobData as any).desired_blob } : undefined,
-          valueMap: topFiveValues.length > 0 ? { topFive: topFiveValues.map((v: any) => typeof v === 'string' ? v : v.name || v.label || String(v)) } : undefined,
+          blobTree: blobData ? { currentBlob: blobData.current_blob, desiredBlob: blobData.desired_blob } : undefined,
+          valueMap: topFiveValues.length > 0 ? { topFive: topFiveValues.map((v) => {
+            if (typeof v === 'string') return v;
+            const named = v as { name?: string; label?: string } | null;
+            return named?.name || named?.label || String(v);
+          }) } : undefined,
           wheelOfLife: wolResult,
         });
       } catch (error) {

@@ -51,7 +51,7 @@ export default function Auth() {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
-  const explicitReturnTo = (location.state as any)?.from;
+  const explicitReturnTo = location.state?.from;
   const returnTo = explicitReturnTo || null;
 
   const getRedirectTarget = useCallback(() => {

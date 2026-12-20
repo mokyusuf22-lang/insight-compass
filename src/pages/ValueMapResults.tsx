@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { stringArray } from '@/lib/json';
 import { coreValues, categoryLabels, getValueInsights } from '@/data/valueMapData';
 import { UserHeader } from '@/components/UserHeader';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
@@ -44,9 +45,9 @@ export default function ValueMapResults() {
 
         const { data } = await query.maybeSingle();
         if (data) {
-          const d = data as any;
-          setRankedValues(d.ranked_values || []);
-          setSelectedValues(d.selected_values || []);
+          const d = data;
+          setRankedValues(stringArray(d.ranked_values));
+          setSelectedValues(stringArray(d.selected_values));
         }
       } catch (err) {
         console.error('Error loading results:', err);

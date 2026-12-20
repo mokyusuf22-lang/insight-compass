@@ -84,7 +84,7 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
       const count = flagsRes.data ? Object.values(flagsRes.data).filter(Boolean).length : 0;
       const timestamps = [
         auraRes.data?.updated_at,
-        (pathRes.data as any)?.updated_at,
+        pathRes.data?.updated_at,
       ].filter(Boolean) as string[];
 
       const lastActive = timestamps.length > 0

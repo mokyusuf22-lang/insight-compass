@@ -45,7 +45,7 @@ export default function BecomeACoach() {
         .maybeSingle();
 
       if (data) {
-        setAppStatus((data as any).status as AppStatus);
+        setAppStatus(data.status as AppStatus);
       } else {
         setAppStatus('none');
       }
@@ -79,18 +79,19 @@ export default function BecomeACoach() {
           bio: bio.trim(),
           experience: experience.trim() || null,
           status: 'pending',
-        } as any);
+        });
 
       if (error) throw error;
       setAppStatus('pending');
       toast.success('Application submitted!');
-    } catch (err: any) {
+    } catch (err) {
       console.error('Coach application error:', err);
-      if (err?.code === '23505') {
+      if ((err as { code?: string } | null)?.code === '23505') {
         // unique constraint — already applied
         setAppStatus('pending');
       } else {
-        const msg = err?.message || err?.error_description || JSON.stringify(err);
+        const e = err as { message?: string; error_description?: string } | null;
+        const msg = e?.message || e?.error_description || JSON.stringify(err);
         toast.error(`Failed to submit: ${msg}`);
       }
     } finally {

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { stringArray } from '@/lib/json';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
@@ -41,17 +42,36 @@ interface UserProfile {
 interface AuraSession {
   name: string | null;
   challenge_text: string | null;
-  identified_themes: any;
+  identified_themes: unknown;
   aura_summary: string | null;
   current_step: number | null;
   flow_data: AuraBriefData | null;
 }
 
+type StrengthItem = string | { name?: string; strength?: string; description?: string };
+
+/**
+ * Assessment results JSON. Rows written by different app versions use different field
+ * names, so every field is optional and the displays below try each known name in turn.
+ */
+interface StoredResults {
+  scores?: Record<string, number>;
+  ratings?: Record<string, number>;
+  D?: number; I?: number; S?: number; C?: number;
+  primaryStyle?: string; primaryType?: string; type?: string; summary?: string;
+  selectedBlob?: number | string | null; desiredBlob?: number | string | null;
+  blob?: number | string; position?: number | string;
+  interpretation?: string; meaning?: string;
+  topValues?: string[]; selectedValues?: string[]; values?: string[];
+  ranked_strengths?: StrengthItem[]; topStrengths?: StrengthItem[]; strengths?: StrengthItem[];
+}
+type ResultsProps = { results: StoredResults | null };
+
 interface AssessmentResult {
   assessment_type: string;
   completed_at: string | null;
   is_complete: boolean;
-  results: any;
+  results: StoredResults | null;
 }
 
 /** reality_reports.generated_summary: Aura's final findings (older reports hold initial insights only). */
@@ -82,10 +102,10 @@ const DISC_COLORS: Record<string, string> = {
   C: 'bg-blue-500',
 };
 
-function DISCResultsDisplay({ results }: { results: any }) {
+function DISCResultsDisplay({ results }: ResultsProps) {
   if (!results) return <p className="text-sm text-muted-foreground">No results data.</p>;
   const scores: Record<string, number> = results.scores
-    || Object.fromEntries(['D', 'I', 'S', 'C'].filter((k) => typeof results[k] === 'number').map((k) => [k, results[k]]));
+    || Object.fromEntries((['D', 'I', 'S', 'C'] as const).filter((k) => typeof results[k] === 'number').map((k) => [k, Number(results[k])]));
   const primaryType: string = results.primaryStyle || results.primaryType || results.type || '';
   return (
     <div className="space-y-3">
@@ -113,7 +133,7 @@ function DISCResultsDisplay({ results }: { results: any }) {
   );
 }
 
-function WheelOfLifeDisplay({ results }: { results: any }) {
+function WheelOfLifeDisplay({ results }: ResultsProps) {
   if (!results) return <p className="text-sm text-muted-foreground">No results data.</p>;
   const scores: Record<string, number> = results.scores || results.ratings || {};
   return (
@@ -139,7 +159,7 @@ function WheelOfLifeDisplay({ results }: { results: any }) {
   );
 }
 
-function BlobTreeDisplay({ results }: { results: any }) {
+function BlobTreeDisplay({ results }: ResultsProps) {
   if (!results) return <p className="text-sm text-muted-foreground">No results data.</p>;
   const blob = results.selectedBlob ?? results.blob ?? results.position ?? null;
   const interpretation = results.interpretation || results.meaning || null;
@@ -160,7 +180,7 @@ function BlobTreeDisplay({ results }: { results: any }) {
   );
 }
 
-function ValueMapDisplay({ results }: { results: any }) {
+function ValueMapDisplay({ results }: ResultsProps) {
   if (!results) return <p className="text-sm text-muted-foreground">No results data.</p>;
   const raw: string[] = results.topValues || results.selectedValues || results.values || [];
   const values = raw.map((id) => coreValues.find((v) => v.id === id)?.name ?? id);
@@ -176,20 +196,20 @@ function ValueMapDisplay({ results }: { results: any }) {
   );
 }
 
-function StrengthsDisplay({ results }: { results: any }) {
+function StrengthsDisplay({ results }: ResultsProps) {
   if (!results) return <p className="text-sm text-muted-foreground">No results data.</p>;
-  const strengths: any[] = (results.ranked_strengths || results.topStrengths || results.strengths || []).slice(0, 5);
+  const strengths: StrengthItem[] = (results.ranked_strengths || results.topStrengths || results.strengths || []).slice(0, 5);
   if (strengths.length === 0) return <p className="text-sm text-muted-foreground">Results stored but no strengths data available.</p>;
   return (
     <div className="space-y-3">
-      {strengths.map((s: any, i: number) => (
+      {strengths.map((s, i) => (
         <div key={i} className="flex items-start gap-3">
           <div className="w-6 h-6 rounded-full bg-accent text-white text-xs flex items-center justify-center font-bold flex-shrink-0 mt-0.5">
             {i + 1}
           </div>
           <div>
             <p className="text-sm font-semibold text-foreground">{typeof s === 'string' ? s : s.name || s.strength}</p>
-            {s.description && <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>}
+            {typeof s !== 'string' && s.description && <p className="text-xs text-muted-foreground mt-0.5">{s.description}</p>}
           </div>
         </div>
       ))}
@@ -197,7 +217,7 @@ function StrengthsDisplay({ results }: { results: any }) {
   );
 }
 
-const ASSESSMENT_META: Record<string, { label: string; icon: React.ReactNode; component: React.FC<{ results: any }> }> = {
+const ASSESSMENT_META: Record<string, { label: string; icon: React.ReactNode; component: React.FC<ResultsProps> }> = {
   disc: { label: 'DISC Profile', icon: <BarChart3 className="w-4 h-4" />, component: DISCResultsDisplay },
   wheel_of_life: { label: 'Wheel of Life', icon: <Target className="w-4 h-4" />, component: WheelOfLifeDisplay },
   blob_tree: { label: 'Blob Tree', icon: <TreePine className="w-4 h-4" />, component: BlobTreeDisplay },
@@ -269,11 +289,11 @@ export default function CoachUserProfile() {
       setAuraSession(auraRes.data as AuraSession | null);
 
       const builtAssessments: AssessmentResult[] = [];
-      if (discRes.data?.is_complete) builtAssessments.push({ assessment_type: 'disc', completed_at: (discRes.data as any).created_at, is_complete: true, results: (discRes.data as any).result });
-      if (valuesRes.data?.is_complete) builtAssessments.push({ assessment_type: 'value_map', completed_at: (valuesRes.data as any).created_at, is_complete: true, results: { topValues: (valuesRes.data as any).ranked_values } });
-      if (wheelRes.data?.is_complete) builtAssessments.push({ assessment_type: 'wheel_of_life', completed_at: (wheelRes.data as any).created_at, is_complete: true, results: { scores: (wheelRes.data as any).scores } });
-      if (blobRes.data?.is_complete) builtAssessments.push({ assessment_type: 'blob_tree', completed_at: (blobRes.data as any).created_at, is_complete: true, results: { selectedBlob: (blobRes.data as any).current_blob, desiredBlob: (blobRes.data as any).desired_blob } });
-      if (strengthsRes.data?.is_complete) builtAssessments.push({ assessment_type: 'strengths', completed_at: (strengthsRes.data as any).created_at, is_complete: true, results: (strengthsRes.data as any).result });
+      if (discRes.data?.is_complete) builtAssessments.push({ assessment_type: 'disc', completed_at: discRes.data.created_at, is_complete: true, results: discRes.data.result as StoredResults | null });
+      if (valuesRes.data?.is_complete) builtAssessments.push({ assessment_type: 'value_map', completed_at: valuesRes.data.created_at, is_complete: true, results: { topValues: stringArray(valuesRes.data.ranked_values) } });
+      if (wheelRes.data?.is_complete) builtAssessments.push({ assessment_type: 'wheel_of_life', completed_at: wheelRes.data.created_at, is_complete: true, results: { scores: wheelRes.data.scores as Record<string, number> } });
+      if (blobRes.data?.is_complete) builtAssessments.push({ assessment_type: 'blob_tree', completed_at: blobRes.data.created_at, is_complete: true, results: { selectedBlob: blobRes.data.current_blob, desiredBlob: blobRes.data.desired_blob } });
+      if (strengthsRes.data?.is_complete) builtAssessments.push({ assessment_type: 'strengths', completed_at: strengthsRes.data.created_at, is_complete: true, results: strengthsRes.data.result as StoredResults | null });
       setAssessments(builtAssessments);
 
       setLoading(false);
@@ -312,8 +332,9 @@ export default function CoachUserProfile() {
 
   const doneCount = completionItems.filter(i => i.done).length;
 
-  const themes = Array.isArray(auraSession?.identified_themes)
-    ? (auraSession!.identified_themes as any[])
+  // Older sessions stored themes as plain strings; newer ones as { area, confidence, explanation }.
+  const themes: (string | { area?: string })[] = Array.isArray(auraSession?.identified_themes)
+    ? auraSession.identified_themes
     : [];
 
   return (
@@ -430,9 +451,9 @@ export default function CoachUserProfile() {
                   <div className="mb-4">
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Identified Themes</p>
                     <div className="flex flex-wrap gap-2">
-                      {themes.map((t: any, i: number) => (
+                      {themes.map((t, i) => (
                         <span key={i} className="text-xs bg-accent/10 text-accent px-2.5 py-1 rounded-full font-medium">
-                          {t.area || t}
+                          {typeof t === 'string' ? t : t?.area ?? ''}
                         </span>
                       ))}
                     </div>

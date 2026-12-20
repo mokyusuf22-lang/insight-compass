@@ -65,7 +65,7 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
       const flow = auraRes.data?.flow_data as { obstacles?: unknown; goal?: { category?: unknown } | null; format?: unknown } | null | undefined;
       let focus: string[] = [];
       try {
-        const raw = (progressRes.data as any)?.generated_summary;
+        const raw = progressRes.data?.generated_summary;
         const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (Array.isArray(parsed?.coach_focus)) focus = parsed.coach_focus.map(String);
       } catch { /* not JSON */ }

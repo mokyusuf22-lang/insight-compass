@@ -45,19 +45,19 @@ export default function BlobTreeAssessment() {
           .maybeSingle();
 
         if (existing) {
-          setAssessmentId((existing as any).id);
-          if ((existing as any).current_blob) {
-            setCurrentBlob((existing as any).current_blob);
+          setAssessmentId(existing.id);
+          if (existing.current_blob) {
+            setCurrentBlob(existing.current_blob);
             setStep('desired');
           }
         } else {
           const { data: created, error } = await supabase
             .from('blob_tree_assessments')
-            .insert({ user_id: user.id } as any)
+            .insert({ user_id: user.id })
             .select()
             .single();
           if (error) throw error;
-          setAssessmentId((created as any).id);
+          setAssessmentId(created.id);
         }
       } catch (err) {
         console.error('Error initializing blob tree:', err);
@@ -74,7 +74,7 @@ export default function BlobTreeAssessment() {
       if (assessmentId) {
         await supabase
           .from('blob_tree_assessments')
-          .update({ current_blob: num } as any)
+          .update({ current_blob: num })
           .eq('id', assessmentId);
       }
       setStep('desired');
@@ -85,13 +85,13 @@ export default function BlobTreeAssessment() {
       if (assessmentId) {
         await supabase
           .from('blob_tree_assessments')
-          .update({ desired_blob: num, is_complete: true } as any)
+          .update({ desired_blob: num, is_complete: true })
           .eq('id', assessmentId);
         // Set flow progress flag
         if (user) {
           await supabase
             .from('profiles')
-            .update({ blob_tree_complete: true } as any)
+            .update({ blob_tree_complete: true })
             .eq('user_id', user.id);
         }
       }

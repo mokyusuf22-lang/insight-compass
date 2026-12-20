@@ -50,8 +50,8 @@ export default function WheelOfLifeResults() {
         const { data, error } = await query.maybeSingle();
         if (error) throw error;
         if (data) {
-          setScores((data as any).scores as Record<string, number>);
-          setCompletedAt((data as any).updated_at);
+          setScores(data.scores as Record<string, number>);
+          setCompletedAt(data.updated_at);
         }
       } catch (err) {
         console.error('Error loading WoL results:', err);

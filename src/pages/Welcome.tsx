@@ -58,25 +58,27 @@ export default function Welcome() {
             .eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         ]);
 
-        const aura = auraRes.data as any;
+        const aura = auraRes.data;
         if (aura) {
+          // flow_data is the saved Aura draft (see lib/auraFlow); only these two fields are read here.
+          const flow = (aura.flow_data ?? {}) as { deeper?: string; obstacles?: unknown };
           const step = aura.current_step ?? 0;
           // Left Aura at step 4 to take an assessment: take them straight back to it.
-          if (step === 4 && aura.flow_data?.deeper === 'assessment') {
+          if (step === 4 && flow.deeper === 'assessment') {
             navigate('/aura', { replace: true });
             return;
           }
           setAuraStep(step);
           setGoal(aura.challenge_text ?? null);
           const themes = Array.isArray(aura.identified_themes) ? aura.identified_themes : [];
-          setThemeAreas(themes.map((t: any) => String(t.area ?? '')));
-          setObstacles(Array.isArray(aura.flow_data?.obstacles) ? aura.flow_data.obstacles : []);
+          setThemeAreas(themes.map((t) => String((t as { area?: unknown } | null)?.area ?? '')));
+          setObstacles(Array.isArray(flow.obstacles) ? flow.obstacles : []);
         }
         if (flagsRes.data) setAssessmentsDone(flagsRes.data as Record<string, boolean>);
         if (appRes.error) console.error('Error loading coach application:', appRes.error);
-        if ((appRes.data as any)?.status === 'pending') setCoachAppPending(true);
+        if (appRes.data?.status === 'pending') setCoachAppPending(true);
 
-        const raw = (reportRes.data as any)?.generated_summary;
+        const raw = reportRes.data?.generated_summary;
         if (raw) {
           try { setFindings(typeof raw === 'string' ? JSON.parse(raw) : raw); } catch { /* not JSON */ }
         }

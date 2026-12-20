@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { errorMessage } from '@/lib/json';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -109,8 +110,8 @@ export default function AdminDashboard() {
           : `Demo client assigned to ${count} coach${count === 1 ? '' : 'es'}.`
       );
       setDemoEmail('');
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to assign demo client.');
+    } catch (err) {
+      toast.error(errorMessage(err, 'Failed to assign demo client.'));
     } finally {
       setDemoAssigning(false);
     }

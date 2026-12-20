@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import { asJson } from '@/lib/json';
 import {
   AURA_DONE_STEP, AuraFlowState, DeepDive, DeeperChoice, FLOW_VERSION, FinalFindings, GoalCheck, LAST_FLOW_STEP, Theme,
   auraSummary, buildInsights, fallbackFindings, fallbackQuestions, findingsRequest, freshFlowState,
@@ -88,7 +89,7 @@ export default function AuraFlow() {
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
-      const row = existing as any;
+      const row = existing;
       const fallbackName = row?.name || user.user_metadata?.display_name || '';
 
       if (row && !startNew) {
@@ -123,7 +124,7 @@ export default function AuraFlow() {
         localStorage.removeItem(draftKey(user.id));
         const { data: created, error } = await supabase
           .from('aura_sessions')
-          .insert({ user_id: user.id, name: fallbackName || null, email: user.email ?? null, current_step: 0 } as any)
+          .insert({ user_id: user.id, name: fallbackName || null, email: user.email ?? null, current_step: 0 })
           .select('id')
           .single();
         if (error) console.error('Error creating aura session:', error);
@@ -163,11 +164,11 @@ export default function AuraFlow() {
         aura_summary: cur.has && s.level ? auraSummary(s, cur) : null,
         current_step: s.step,
       };
-      const payload = flowDataSupported.current ? { ...core, flow_data: stored } : core;
-      const { error } = await supabase.from('aura_sessions').update(payload as any).eq('id', sessionId);
+      const payload = flowDataSupported.current ? { ...core, flow_data: asJson(stored) } : core;
+      const { error } = await supabase.from('aura_sessions').update(payload).eq('id', sessionId);
       if (error && flowDataSupported.current && /flow_data/.test(error.message)) {
         flowDataSupported.current = false;
-        await supabase.from('aura_sessions').update(core as any).eq('id', sessionId);
+        await supabase.from('aura_sessions').update(core).eq('id', sessionId);
       } else if (error) {
         console.error('Error saving aura session:', error);
       }
@@ -348,7 +349,7 @@ export default function AuraFlow() {
           risks: ins.barriers,
           key_constraints: ins.constraints,
         }),
-        supabase.from('profiles').update({ reality_report_generated: true } as any).eq('user_id', user.id),
+        supabase.from('profiles').update({ reality_report_generated: true }).eq('user_id', user.id),
       ]);
       const failed = results.find((r) => r.error);
       if (failed?.error) throw failed.error;
@@ -357,7 +358,7 @@ export default function AuraFlow() {
         const done = { ...s, v: FLOW_VERSION, step: AURA_DONE_STEP };
         const core = { current_step: AURA_DONE_STEP, user_confirmed: s.accurate !== 'no' };
         await supabase.from('aura_sessions')
-          .update((flowDataSupported.current ? { ...core, flow_data: done } : core) as any)
+          .update((flowDataSupported.current ? { ...core, flow_data: asJson(done) } : core))
           .eq('id', sessionId);
       }
       localStorage.removeItem(draftKey(user.id));

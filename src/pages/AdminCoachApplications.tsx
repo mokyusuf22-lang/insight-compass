@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { errorMessage } from '@/lib/json';
 import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { toast } from 'sonner';
@@ -61,7 +62,7 @@ export default function AdminCoachApplications() {
       }
 
       // Enrich with emails, DISC results, and Aura session themes
-      const userIds = (apps as any[]).map((a) => a.user_id);
+      const userIds = apps.map((a) => a.user_id);
 
       const [{ data: profiles }, { data: discRows }, { data: auraSessions }] = await Promise.all([
         supabase.from('profiles').select('user_id, email').in('user_id', userIds),
@@ -84,20 +85,21 @@ export default function AdminCoachApplications() {
       const discMap = new Map<string, string | null>();
       (discRows || []).forEach((d) => {
         if (!discMap.has(d.user_id)) {
-          discMap.set(d.user_id, (d.result as any)?.primaryStyle || null);
+          discMap.set(d.user_id, (d.result as { primaryStyle?: string } | null)?.primaryStyle || null);
         }
       });
       const auraMap = new Map<string, AuraTheme[] | null>();
       (auraSessions || []).forEach((s) => {
         if (!auraMap.has(s.user_id)) {
-          const themes = (s as any).identified_themes;
-          auraMap.set(s.user_id, Array.isArray(themes) ? themes : null);
+          const themes = s.identified_themes;
+          auraMap.set(s.user_id, Array.isArray(themes) ? (themes as unknown as AuraTheme[]) : null);
         }
       });
 
       setApplications(
-        (apps as any[]).map((a) => ({
+        apps.map((a) => ({
           ...a,
+          status: a.status as Application['status'],
           email: emailMap.get(a.user_id) || null,
           discPrimaryStyle: discMap.get(a.user_id) ?? null,
           auraThemes: auraMap.get(a.user_id) ?? null,
@@ -137,7 +139,7 @@ export default function AdminCoachApplications() {
       // 3. Update application status
       const { error: appError } = await supabase
         .from('coach_applications')
-        .update({ status: 'approved', reviewed_by: user!.id, reviewed_at: new Date().toISOString() } as any)
+        .update({ status: 'approved', reviewed_by: user!.id, reviewed_at: new Date().toISOString() })
         .eq('id', app.id);
 
       if (appError) {
@@ -149,9 +151,9 @@ export default function AdminCoachApplications() {
         prev.map((a) => (a.id === app.id ? { ...a, status: 'approved' } : a))
       );
       toast.success(`${app.display_name} approved as coach.`);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Approve failed:', err);
-      toast.error(err?.message || 'Failed to approve application.');
+      toast.error(errorMessage(err, 'Failed to approve application.'));
     } finally {
       setActionLoading(null);
     }
@@ -162,7 +164,7 @@ export default function AdminCoachApplications() {
     try {
       const { error } = await supabase
         .from('coach_applications')
-        .update({ status: 'rejected', reviewed_by: user!.id, reviewed_at: new Date().toISOString() } as any)
+        .update({ status: 'rejected', reviewed_by: user!.id, reviewed_at: new Date().toISOString() })
         .eq('id', app.id);
 
       if (error) throw error;

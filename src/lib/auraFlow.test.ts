@@ -53,3 +53,11 @@ describe('joinList', () => {
     }));
   });
 });
+
+describe('migrateFlowState with a saved draft that is not an object', () => {
+  it('starts fresh for arrays, strings, numbers and null instead of spreading them', () => {
+    fc.assert(fc.property(fc.oneof(fc.array(fc.jsonValue()), fc.string(), fc.double(), fc.boolean(), fc.constant(null)), (raw) => {
+      expect(migrateFlowState(raw, 'Ana')).toEqual(freshFlowState('Ana'));
+    }));
+  });
+});

@@ -47,25 +47,25 @@ export default function WheelOfLifeAssessment() {
           .maybeSingle();
 
         if (existing) {
-          setAssessmentId((existing as any).id);
-          const savedScores = (existing as any).scores as Record<string, number>;
+          setAssessmentId(existing.id);
+          const savedScores = existing.scores as Record<string, number>;
           if (savedScores && Object.keys(savedScores).length > 0) {
             setScores((prev) => ({ ...prev, ...savedScores }));
           }
           // BNI-005: Restore position from notes so browser-back doesn't reset
           // the user to category 0 after they've already progressed.
-          const savedIndex = parseInt((existing as any).notes || '', 10);
+          const savedIndex = parseInt(existing.notes || '', 10);
           if (!isNaN(savedIndex) && savedIndex > 0 && savedIndex < total) {
             setCurrentIndex(savedIndex);
           }
         } else {
           const { data: created, error } = await supabase
             .from('wheel_of_life_assessments')
-            .insert({ user_id: user.id } as any)
+            .insert({ user_id: user.id })
             .select()
             .single();
           if (error) throw error;
-          setAssessmentId((created as any).id);
+          setAssessmentId(created.id);
         }
       } catch (err) {
         console.error('Error initializing WoL assessment:', err);
@@ -94,14 +94,14 @@ export default function WheelOfLifeAssessment() {
         // browser-back resumes from the right category.
         await supabase
           .from('wheel_of_life_assessments')
-          .update({ scores, notes: String(nextIndex) } as any)
+          .update({ scores, notes: String(nextIndex) })
           .eq('id', assessmentId);
         setCurrentIndex(nextIndex);
       } else {
         // Complete — clear the position bookmark
         await supabase
           .from('wheel_of_life_assessments')
-          .update({ scores, is_complete: true, notes: null } as any)
+          .update({ scores, is_complete: true, notes: null })
           .eq('id', assessmentId);
         // Set progress flag
         if (user) {
@@ -187,7 +187,7 @@ export default function WheelOfLifeAssessment() {
                   if (assessmentId) {
                     await supabase
                       .from('wheel_of_life_assessments')
-                      .update({ scores, notes: String(prevIndex) } as any)
+                      .update({ scores, notes: String(prevIndex) })
                       .eq('id', assessmentId);
                   }
                 }}

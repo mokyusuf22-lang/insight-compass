@@ -42,9 +42,9 @@ export default function BlobTreeResults() {
         const { data, error } = await query.maybeSingle();
         if (error) throw error;
         if (data) {
-          setCurrentBlob((data as any).current_blob);
-          setDesiredBlob((data as any).desired_blob);
-          setCompletedAt((data as any).updated_at);
+          setCurrentBlob(data.current_blob);
+          setDesiredBlob(data.desired_blob);
+          setCompletedAt(data.updated_at);
         }
       } catch (err) {
         console.error('Error loading blob tree results:', err);
