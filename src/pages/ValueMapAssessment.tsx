@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { createDraft, latestDraft, markProfileComplete, saveAssessment } from '@/lib/assessmentStore';
 import { stringArray } from '@/lib/json';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import { coreValues, categoryLabels, categoryColors, type CoreValue } from '@/data/valueMapData';
@@ -37,14 +37,7 @@ export default function ValueMapAssessment() {
       if (!user) return;
       setIsLoading(true);
       try {
-        const { data: existing } = await supabase
-          .from('value_map_assessments')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('is_complete', false)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        const { data: existing } = await latestDraft('value_map_assessments', user.id);
 
         if (existing) {
           const e = existing;
@@ -61,11 +54,7 @@ export default function ValueMapAssessment() {
             setStep('narrow');
           }
         } else {
-          const { data: created, error } = await supabase
-            .from('value_map_assessments')
-            .insert({ user_id: user.id })
-            .select()
-            .single();
+          const { data: created, error } = await createDraft('value_map_assessments', user.id);
           if (error) throw error;
           setAssessmentId(created.id);
         }
@@ -92,10 +81,7 @@ export default function ValueMapAssessment() {
 
   const saveProgress = async (data: TablesUpdate<'value_map_assessments'>) => {
     if (!assessmentId) return;
-    await supabase
-      .from('value_map_assessments')
-      .update(data)
-      .eq('id', assessmentId);
+    await saveAssessment('value_map_assessments', assessmentId, data);
   };
 
   const handleNextFromSelect = async () => {
@@ -129,10 +115,7 @@ export default function ValueMapAssessment() {
     setStep('saving');
     await saveProgress({ ranked_values: rankedValues, is_complete: true });
     if (user) {
-      await supabase
-        .from('profiles')
-        .update({ value_map_complete: true })
-        .eq('user_id', user.id);
+      await markProfileComplete('value_map_assessments', user.id);
     }
     navigate(`/assessment/value-map/results?id=${assessmentId}`);
   };

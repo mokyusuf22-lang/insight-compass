@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { createDraft, latestDraft, markProfileComplete, saveAssessment } from '@/lib/assessmentStore';
 import { blobPositions } from '@/data/blobTreeData';
 import { UserHeader } from '@/components/UserHeader';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
@@ -35,14 +35,7 @@ export default function BlobTreeAssessment() {
     const init = async () => {
       setIsLoading(true);
       try {
-        const { data: existing } = await supabase
-          .from('blob_tree_assessments')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('is_complete', false)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        const { data: existing } = await latestDraft('blob_tree_assessments', user.id);
 
         if (existing) {
           setAssessmentId(existing.id);
@@ -51,11 +44,7 @@ export default function BlobTreeAssessment() {
             setStep('desired');
           }
         } else {
-          const { data: created, error } = await supabase
-            .from('blob_tree_assessments')
-            .insert({ user_id: user.id })
-            .select()
-            .single();
+          const { data: created, error } = await createDraft('blob_tree_assessments', user.id);
           if (error) throw error;
           setAssessmentId(created.id);
         }
@@ -71,25 +60,16 @@ export default function BlobTreeAssessment() {
     if (step === 'current') {
       setCurrentBlob(num);
       if (assessmentId) {
-        await supabase
-          .from('blob_tree_assessments')
-          .update({ current_blob: num })
-          .eq('id', assessmentId);
+        await saveAssessment('blob_tree_assessments', assessmentId, { current_blob: num });
       }
       setStep('desired');
     } else if (step === 'desired') {
       setDesiredBlob(num);
       setStep('saving');
       if (assessmentId) {
-        await supabase
-          .from('blob_tree_assessments')
-          .update({ desired_blob: num, is_complete: true })
-          .eq('id', assessmentId);
+        await saveAssessment('blob_tree_assessments', assessmentId, { desired_blob: num, is_complete: true });
         if (user) {
-          await supabase
-            .from('profiles')
-            .update({ blob_tree_complete: true })
-            .eq('user_id', user.id);
+          await markProfileComplete('blob_tree_assessments', user.id);
         }
       }
       navigate(`/assessment/blob-tree/results?id=${assessmentId}`);

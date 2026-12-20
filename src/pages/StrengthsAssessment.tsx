@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { createDraft, latestDraft, markProfileComplete, saveAssessment } from '@/lib/assessmentStore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProgressBar } from '@/components/assessment/ProgressBar';
@@ -39,14 +39,7 @@ export default function StrengthsAssessment() {
       setIsLoading(true);
       
       try {
-        const { data: existing, error } = await supabase
-          .from('strengths_assessments')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('is_complete', false)
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        const { data: existing, error } = await latestDraft('strengths_assessments', user.id, 'updated_at');
 
         if (error) throw error;
 
@@ -57,11 +50,7 @@ export default function StrengthsAssessment() {
           const existingResponses = existing.responses as unknown as StrengthsResponse[];
           setResponses(Array.isArray(existingResponses) ? existingResponses : []);
         } else {
-          const { data: newAssessment, error: createError } = await supabase
-            .from('strengths_assessments')
-            .insert({ user_id: user.id })
-            .select()
-            .single();
+          const { data: newAssessment, error: createError } = await createDraft('strengths_assessments', user.id);
 
           if (createError) throw createError;
           setAssessmentId(newAssessment.id);
@@ -100,18 +89,12 @@ export default function StrengthsAssessment() {
         updateData.result = asJson(result);
       }
 
-      const { error } = await supabase
-        .from('strengths_assessments')
-        .update(updateData)
-        .eq('id', assessmentId);
+      const { error } = await saveAssessment('strengths_assessments', assessmentId, updateData);
 
       if (error) throw error;
 
       if (isComplete) {
-        await supabase
-          .from('profiles')
-          .update({ strengths_completed: true })
-          .eq('user_id', user!.id);
+        await markProfileComplete('strengths_assessments', user!.id);
 
         toast.success('Assessment complete!');
         navigate(`/assessment/strengths/results?id=${assessmentId}`);

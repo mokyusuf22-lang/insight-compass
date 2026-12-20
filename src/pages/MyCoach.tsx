@@ -9,11 +9,11 @@ import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { CoachingChoice } from '@/components/coaching/CoachingChoice';
 import { MessageThread } from '@/components/coaching/MessageThread';
 import { useCoachThread } from '@/hooks/useCoachThread';
-import { findMyCoachAssignment, getCoachDisplayName } from '@/lib/coaching';
+import { findMyCoachAssignment } from '@/lib/coaching';
 import { CoachCard } from '@/components/coaching/CoachCard';
 import { CoachAvatar } from '@/components/coaching/CoachAvatar';
 import { CoachProfile, PRIMARY_COACH } from '@/lib/coachProfile';
-import { fetchCoachByUserId } from '@/lib/coachDirectory';
+import { fetchAssignedCoach } from '@/lib/coachDirectory';
 import { recordConsents } from '@/lib/consent';
 
 interface CoachInfo {
@@ -45,17 +45,8 @@ export default function MyCoach() {
       if (!user) return;
       const assignment = await findMyCoachAssignment(user.id);
       if (assignment) {
-        const [{ displayName, bio }, profile] = await Promise.all([
-          getCoachDisplayName(assignment.coach_id),
-          fetchCoachByUserId(assignment.coach_id),
-        ]);
-        // The DB may not have the coach's name/bio filled in yet; fall back to the profile copy.
-        setCoach({
-          assignmentId: assignment.id,
-          displayName: displayName === 'Your coach' ? PRIMARY_COACH.name : displayName,
-          bio,
-          profile,
-        });
+        const { displayName, bio, profile } = await fetchAssignedCoach(assignment.coach_id);
+        setCoach({ assignmentId: assignment.id, displayName, bio, profile });
       } else {
         const { data: request } = await supabase
           .from('coach_requests')

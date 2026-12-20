@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { DeepDiveAssessments } from '@/components/DeepDiveAssessments';
-import { findMyCoachAssignment, getCoachDisplayName } from '@/lib/coaching';
+import { findMyCoachAssignment } from '@/lib/coaching';
+import { fetchAssignedCoach } from '@/lib/coachDirectory';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { UserHeader } from '@/components/UserHeader';
 import { STAGES } from '@/lib/journey';
-import { PRIMARY_COACH } from '@/lib/coachProfile';
 import { AURA_DONE_STEP } from '@/lib/auraFlow';
 
 /** The final findings saved by Aura (reality_reports.generated_summary). */
@@ -84,8 +84,7 @@ export default function Welcome() {
         }
 
         if (assignment) {
-          const { displayName } = await getCoachDisplayName(assignment.coach_id);
-          setCoachName(displayName === 'Your coach' ? PRIMARY_COACH.name : displayName);
+          setCoachName((await fetchAssignedCoach(assignment.coach_id)).displayName);
         }
       } catch (err) {
         console.error('Error loading dashboard:', err);

@@ -8,6 +8,8 @@
 // The coach's login account is marked in the database with coach_profiles.is_primary = true
 // (see supabase/migrations/20261105120000_single_coach.sql).
 
+import { categoryInSentence } from './goalCategories';
+
 export interface Qualification {
   /** e.g. "Level 7 Certificate in Executive Coaching" */
   name: string;
@@ -152,13 +154,6 @@ export interface CoachRequirements {
   format?: 'online' | 'in_person' | 'hybrid' | null;
 }
 
-const CATEGORY_LABEL: Record<string, string> = {
-  personal: 'health and personal',
-  professional: 'career and work',
-  social: 'relationships and social',
-  spiritual: 'wellbeing and spiritual',
-};
-
 export interface CoachMatch {
   coach: CoachProfile;
   /** Plain reasons the coach suits this client, e.g. "Coaches career and work goals". */
@@ -172,7 +167,7 @@ export interface CoachMatch {
  * live coaches first, then the closest fit. A custom goal with no category matches everyone.
  */
 export function matchCoaches(req: CoachRequirements, coaches: CoachProfile[] = COACHES): CoachMatch[] {
-  const cat = req.category && CATEGORY_LABEL[req.category] ? req.category : '';
+  const cat = req.category && categoryInSentence(req.category) ? req.category : '';
   const inPerson = req.format === 'in_person' || req.format === 'hybrid';
   return coaches
     .filter((c) => !cat || c.goalCategories.length === 0 || c.goalCategories.includes(cat))
@@ -180,7 +175,7 @@ export function matchCoaches(req: CoachRequirements, coaches: CoachProfile[] = C
       const offersInPerson = c.formats.some((f) => /in person/i.test(f));
       const reasons = [
         c.goalCategories.length === 0 ? 'Coaches every kind of goal'
-          : cat ? `Coaches ${CATEGORY_LABEL[cat]} goals` : `Coaches ${c.goalCategories.map((g) => CATEGORY_LABEL[g] ?? g).join(' and ')} goals`,
+          : cat ? `Coaches ${categoryInSentence(cat)} goals` : `Coaches ${c.goalCategories.map((g) => categoryInSentence(g) || g).join(' and ')} goals`,
         inPerson && offersInPerson ? `Meets in person${c.location ? ` in ${c.location}` : ''}` : 'Online sessions',
       ];
       const note = req.format === 'in_person' && !offersInPerson ? 'Online only' : '';

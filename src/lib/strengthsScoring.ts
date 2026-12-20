@@ -93,7 +93,7 @@ function generateSummary(topStrengths: StrengthScore[]): string {
   const top2 = topStrengths[1]?.name;
   const top3 = topStrengths[2]?.name;
 
-  let actions: string[] = [];
+  const actions: string[] = [];
   if (top1 && strengthActions[top1]) actions.push(strengthActions[top1]);
   if (top2 && strengthActions[top2]) actions.push(strengthActions[top2]);
   if (top3 && strengthActions[top3]) actions.push(strengthActions[top3]);

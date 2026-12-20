@@ -82,10 +82,15 @@ export async function fetchCoachBySlug(slug: string): Promise<CoachProfile | nul
   return data ? coachFromRow(data as unknown as CoachRow) : null;
 }
 
-export async function fetchCoachByUserId(userId: string): Promise<CoachProfile | null> {
-  const { data, error } = await supabase.from('coach_profiles').select(COACH_COLUMNS).eq('user_id', userId).maybeSingle();
+/**
+ * The coach a client is assigned to, in one query: the name to show (their own, or the primary
+ * coach's if they haven't set one), their bio as saved, and their full profile.
+ */
+export async function fetchAssignedCoach(coachId: string): Promise<{ displayName: string; bio: string | null; profile: CoachProfile | null }> {
+  const { data, error } = await supabase.from('coach_profiles').select(COACH_COLUMNS).eq('user_id', coachId).maybeSingle();
   if (error) console.error('Error loading coach:', error);
-  return data ? coachFromRow(data as unknown as CoachRow) : null;
+  const row = data as unknown as CoachRow | null;
+  return { displayName: row?.display_name?.trim() || PRIMARY_COACH.name, bio: row?.bio ?? null, profile: row ? coachFromRow(row) : null };
 }
 
 /** Listed coaches from the database, then the sample "Coming soon" profiles. */

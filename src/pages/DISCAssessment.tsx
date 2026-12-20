@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { createDraft, latestCompletedId, latestDraft, markProfileComplete, saveAssessment } from '@/lib/assessmentStore';
 import { discQuestions, answerOptions, DISCQuestion } from '@/data/discQuestions';
 import { calculateDISCResult, DISCResponse } from '@/lib/discScoring';
 import { UserHeader } from '@/components/UserHeader';
@@ -37,14 +37,7 @@ export default function DISCAssessment() {
       setIsLoading(true);
       
       try {
-        const { data: existing, error: fetchError } = await supabase
-          .from('disc_assessments')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('is_complete', false)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        const { data: existing, error: fetchError } = await latestDraft('disc_assessments', user.id);
 
         if (fetchError) throw fetchError;
 
@@ -59,25 +52,14 @@ export default function DISCAssessment() {
           // BNI-008: Before creating a new record, check whether a completed
           // assessment already exists. Browser-back from results would land
           // here and create a duplicate — redirect to results instead.
-          const { data: completed } = await supabase
-            .from('disc_assessments')
-            .select('id')
-            .eq('user_id', user.id)
-            .eq('is_complete', true)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
+          const completedId = await latestCompletedId('disc_assessments', user.id);
 
-          if (completed) {
-            navigate(`/assessment/disc/results?id=${completed.id}`);
+          if (completedId) {
+            navigate(`/assessment/disc/results?id=${completedId}`);
             return;
           }
 
-          const { data: newAssessment, error: createError } = await supabase
-            .from('disc_assessments')
-            .insert({ user_id: user.id })
-            .select()
-            .single();
+          const { data: newAssessment, error: createError } = await createDraft('disc_assessments', user.id);
 
           if (createError) throw createError;
           setAssessmentId(newAssessment.id);
@@ -126,18 +108,12 @@ export default function DISCAssessment() {
         updateData.result = asJson(result);
       }
 
-      const { error } = await supabase
-        .from('disc_assessments')
-        .update(updateData)
-        .eq('id', assessmentId);
+      const { error } = await saveAssessment('disc_assessments', assessmentId, updateData);
 
       if (error) throw error;
 
       if (complete && user) {
-        await supabase
-          .from('profiles')
-          .update({ disc_completed: true })
-          .eq('user_id', user.id);
+        await markProfileComplete('disc_assessments', user.id);
 
         // BNI-004: Guard against ghost navigation if user left the page while
         // the final save was in flight.

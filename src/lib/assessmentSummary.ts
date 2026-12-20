@@ -1,12 +1,9 @@
 // One-line summaries of the user's completed deep-dive assessments, for Aura's final
 // findings (sent to the AI) and the coach. Only completed assessments are included.
+import type { AssessmentTable } from './assessmentStore';
 import { supabase } from '@/integrations/supabase/client';
 
 const DISC_NAMES: Record<string, string> = { D: 'Dominance', I: 'Influence', S: 'Steadiness', C: 'Conscientiousness' };
-
-type AssessmentTable =
-  | 'disc_assessments' | 'strengths_assessments' | 'value_map_assessments'
-  | 'wheel_of_life_assessments' | 'blob_tree_assessments';
 
 // The columns read below, across the five tables. Each table has only some of them.
 type SummaryRow = {

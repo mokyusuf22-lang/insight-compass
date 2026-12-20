@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { createDraft, latestDraft, markProfileComplete, saveAssessment } from '@/lib/assessmentStore';
 import { wheelCategories } from '@/data/wheelOfLifeCategories';
 import { UserHeader } from '@/components/UserHeader';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
@@ -36,14 +36,7 @@ export default function WheelOfLifeAssessment() {
       if (!user) return;
       setIsLoading(true);
       try {
-        const { data: existing } = await supabase
-          .from('wheel_of_life_assessments')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('is_complete', false)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        const { data: existing } = await latestDraft('wheel_of_life_assessments', user.id);
 
         if (existing) {
           setAssessmentId(existing.id);
@@ -58,11 +51,7 @@ export default function WheelOfLifeAssessment() {
             setCurrentIndex(savedIndex);
           }
         } else {
-          const { data: created, error } = await supabase
-            .from('wheel_of_life_assessments')
-            .insert({ user_id: user.id })
-            .select()
-            .single();
+          const { data: created, error } = await createDraft('wheel_of_life_assessments', user.id);
           if (error) throw error;
           setAssessmentId(created.id);
         }
@@ -91,19 +80,13 @@ export default function WheelOfLifeAssessment() {
         const nextIndex = currentIndex + 1;
         // BNI-005: Persist current position in notes so a refresh or
         // browser-back resumes from the right category.
-        await supabase
-          .from('wheel_of_life_assessments')
-          .update({ scores, notes: String(nextIndex) })
-          .eq('id', assessmentId);
+        await saveAssessment('wheel_of_life_assessments', assessmentId, { scores, notes: String(nextIndex) });
         setCurrentIndex(nextIndex);
       } else {
         // Complete — clear the position bookmark
-        await supabase
-          .from('wheel_of_life_assessments')
-          .update({ scores, is_complete: true, notes: null })
-          .eq('id', assessmentId);
+        await saveAssessment('wheel_of_life_assessments', assessmentId, { scores, is_complete: true, notes: null });
         if (user) {
-          await supabase.from('profiles').update({ wheel_of_life_complete: true }).eq('user_id', user.id);
+          await markProfileComplete('wheel_of_life_assessments', user.id);
         }
         // BNI-004 (WoL): Guard against ghost navigation if user left mid-save.
         if (!isMountedRef.current) return;
@@ -182,10 +165,7 @@ export default function WheelOfLifeAssessment() {
                   setCurrentIndex(prevIndex);
                   // BNI-005: Persist position on back so refresh still lands here.
                   if (assessmentId) {
-                    await supabase
-                      .from('wheel_of_life_assessments')
-                      .update({ scores, notes: String(prevIndex) })
-                      .eq('id', assessmentId);
+                    await saveAssessment('wheel_of_life_assessments', assessmentId, { scores, notes: String(prevIndex) });
                   }
                 }}
                 disabled={currentIndex === 0}

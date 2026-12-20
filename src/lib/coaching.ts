@@ -37,13 +37,3 @@ export async function findCoachClientAssignment(coachId: string, clientId: strin
   if (error) console.error('Error loading coach assignment:', error);
   return data ?? null;
 }
-
-export async function getCoachDisplayName(coachId: string): Promise<{ displayName: string; bio: string | null }> {
-  const { data } = await supabase
-    .from('coach_profiles')
-    .select('display_name, bio')
-    .eq('user_id', coachId)
-    .maybeSingle();
-  const name = data?.display_name?.trim();
-  return { displayName: name || 'Your coach', bio: data?.bio ?? null };
-}

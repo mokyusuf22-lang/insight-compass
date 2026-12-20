@@ -8,13 +8,7 @@ import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { CoachProfile, DISCOVERY_CALL } from '@/lib/coachProfile';
 import { fetchCoachBySlug } from '@/lib/coachDirectory';
 import NotFound from './NotFound';
-
-const CATEGORY_NAMES: Record<string, string> = {
-  personal: 'Health and personal goals',
-  professional: 'Career and work',
-  social: 'Relationships and social life',
-  spiritual: 'Wellbeing, faith and purpose',
-};
+import { categoryLabel } from '@/lib/goalCategories';
 
 /** A coach's public page: bemorecoaching.com/<slug>. Readable without signing in. */
 export default function CoachPublicProfile() {
@@ -45,7 +39,7 @@ export default function CoachPublicProfile() {
   const next = `/my-coach?coach=${encodeURIComponent(coach.id)}`;
   const go = (path: string) => (user ? navigate(path) : navigate('/auth', { state: { from: path } }));
   const areas = coach.goalCategories.length
-    ? coach.goalCategories.map((c) => CATEGORY_NAMES[c] ?? c)
+    ? coach.goalCategories.map(categoryLabel)
     : ['Every kind of goal'];
 
   return (

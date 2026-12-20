@@ -13,13 +13,8 @@ import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { CoachAvatar } from '@/components/coaching/CoachAvatar';
 import { COACH_COLUMNS, CoachRow, coachPageUrl, skillsOf } from '@/lib/coachDirectory';
 import { SLUG_MAX, slugProblem, slugWhileTyping, toSlug } from '@/lib/coachSlug';
+import { GOAL_CATEGORIES } from '@/lib/goalCategories';
 
-const CATEGORIES = [
-  { k: 'personal', label: 'Health and personal goals' },
-  { k: 'professional', label: 'Career and work' },
-  { k: 'social', label: 'Relationships and social life' },
-  { k: 'spiritual', label: 'Wellbeing, faith and purpose' },
-];
 const FORMATS = ['Video call', 'Phone', 'In person', 'Messages in the app'];
 const MAX_SKILLS = 12;
 const MAX_PHOTO_MB = 5;
@@ -268,9 +263,9 @@ export default function CoachProfileEdit() {
         <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
           <legend className="mb-1 text-base font-semibold">Goals you coach</legend>
           <p className={`m-0 ${fieldHint}`}>Clients are matched to you by the kind of goal they have. Leave all unticked to coach every kind.</p>
-          {CATEGORIES.map((c) => (
-            <label key={c.k} className="flex items-center gap-3 text-[15px]">
-              <Checkbox checked={f.categories.includes(c.k)} onCheckedChange={() => toggle('categories', c.k)} /> {c.label}
+          {GOAL_CATEGORIES.map((c) => (
+            <label key={c.key} className="flex items-center gap-3 text-[15px]">
+              <Checkbox checked={f.categories.includes(c.key)} onCheckedChange={() => toggle('categories', c.key)} /> {c.label}
             </label>
           ))}
         </fieldset>
