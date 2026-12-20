@@ -109,7 +109,6 @@ export default function BecomeACoach() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-6 py-4 flex items-center gap-4">
         <Link to="/">
           <Button variant="ghost" size="icon" className="rounded-full">
@@ -126,7 +125,6 @@ export default function BecomeACoach() {
 
       <main className="max-w-2xl mx-auto px-4 md:px-6 py-14">
 
-        {/* ── Pending state ─────────────────────────────────────────────── */}
         {appStatus === 'pending' && (
           <div className="text-center animate-fade-up">
             <div className="inline-flex items-center justify-center w-20 h-20 chamfer bg-accent/10 mb-6">
@@ -142,7 +140,6 @@ export default function BecomeACoach() {
           </div>
         )}
 
-        {/* ── Already approved ──────────────────────────────────────────── */}
         {appStatus === 'approved' && (
           <div className="text-center animate-fade-up">
             <div className="inline-flex items-center justify-center w-20 h-20 chamfer bg-accent/10 mb-6">
@@ -162,7 +159,6 @@ export default function BecomeACoach() {
           </div>
         )}
 
-        {/* ── Rejected ──────────────────────────────────────────────────── */}
         {appStatus === 'rejected' && (
           <div className="text-center animate-fade-up">
             <div className="inline-flex items-center justify-center w-20 h-20 chamfer bg-muted mb-6">
@@ -178,10 +174,8 @@ export default function BecomeACoach() {
           </div>
         )}
 
-        {/* ── Application form ──────────────────────────────────────────── */}
         {appStatus === 'none' && (
           <div className="animate-fade-up">
-            {/* Hero */}
             <div className="mb-10">
               <h1 className="text-3xl md:text-4xl font-serif font-semibold mb-3">
                 Become a Be:More Coach
@@ -191,7 +185,6 @@ export default function BecomeACoach() {
               </p>
             </div>
 
-            {/* What coaches do */}
             <div className="grid grid-cols-3 gap-4 mb-10">
               {[
                 { icon: Users, label: 'Guide mentees', desc: 'Support clients through their Be:More journey' },
@@ -208,7 +201,6 @@ export default function BecomeACoach() {
               ))}
             </div>
 
-            {/* Form */}
             <div className="bg-card border border-border/70 rounded-2xl p-6 md:p-8 shadow-card space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="displayName">

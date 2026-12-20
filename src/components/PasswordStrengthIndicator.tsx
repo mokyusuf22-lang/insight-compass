@@ -35,7 +35,6 @@ export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicato
 
   return (
     <div className="mt-3 space-y-3">
-      {/* Strength bar */}
       <div className="space-y-1.5">
         <div className="flex justify-between items-center">
           <span className="text-xs text-muted-foreground">Password strength</span>
@@ -63,7 +62,6 @@ export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicato
         </div>
       </div>
 
-      {/* Criteria list */}
       <ul className="space-y-1">
         {criteria.map((criterion, index) => (
           <li

@@ -26,14 +26,12 @@ export default function StrengthsAssessment() {
 
   const totalQuestions = strengthsQuestions.length;
 
-  // Redirect if not authenticated
   useEffect(() => {
     if (!loading && !user) {
       navigate('/auth');
     }
   }, [user, loading, navigate]);
 
-  // Load existing assessment or create new one
   useEffect(() => {
     const loadOrCreateAssessment = async () => {
       if (!user) return;
@@ -41,7 +39,6 @@ export default function StrengthsAssessment() {
       setIsLoading(true);
       
       try {
-        // Check for existing incomplete assessment
         const { data: existing, error } = await supabase
           .from('strengths_assessments')
           .select('*')
@@ -60,7 +57,6 @@ export default function StrengthsAssessment() {
           const existingResponses = existing.responses as unknown as StrengthsResponse[];
           setResponses(Array.isArray(existingResponses) ? existingResponses : []);
         } else {
-          // Create new assessment
           const { data: newAssessment, error: createError } = await supabase
             .from('strengths_assessments')
             .insert({ user_id: user.id })
@@ -83,7 +79,6 @@ export default function StrengthsAssessment() {
     }
   }, [user]);
 
-  // Save progress to database
   const saveProgress = useCallback(async (
     questionNum: number, 
     allResponses: StrengthsResponse[],
@@ -113,7 +108,6 @@ export default function StrengthsAssessment() {
       if (error) throw error;
 
       if (isComplete) {
-        // Update profile
         await supabase
           .from('profiles')
           .update({ strengths_completed: true })
@@ -133,7 +127,6 @@ export default function StrengthsAssessment() {
   const handleAnswer = async (value: number) => {
     const question = strengthsQuestions[currentQuestion - 1];
     
-    // Update responses
     const newResponses = [...responses];
     const existingIndex = newResponses.findIndex(r => r.questionId === question.id);
     
@@ -145,11 +138,9 @@ export default function StrengthsAssessment() {
     
     setResponses(newResponses);
 
-    // Check if this is the last question
     if (currentQuestion >= totalQuestions) {
       await saveProgress(currentQuestion, newResponses, true);
     } else {
-      // Move to next question and save progress
       const nextQuestion = currentQuestion + 1;
       setCurrentQuestion(nextQuestion);
       await saveProgress(nextQuestion, newResponses);
@@ -184,7 +175,6 @@ export default function StrengthsAssessment() {
       <UserHeader />
 
       <main className="container max-w-2xl py-8 px-4">
-        {/* Progress */}
         <div className="mb-8 animate-fade-up">
           <ProgressBar 
             current={currentQuestion} 
@@ -192,13 +182,11 @@ export default function StrengthsAssessment() {
           />
         </div>
 
-        {/* Strength Domain Indicator */}
         <div className="flex items-center gap-2 mb-4 text-sm text-muted-foreground animate-fade-up">
           <Sparkles className="w-4 h-4" />
           <span>{currentQuestionData.strength}</span>
         </div>
 
-        {/* Question Card */}
         <Card className="mb-8 animate-fade-up" style={{ animationDelay: '50ms' }}>
           <CardContent className="p-8">
             <h2 className="text-xl md:text-2xl font-serif font-semibold text-foreground leading-relaxed">
@@ -207,7 +195,6 @@ export default function StrengthsAssessment() {
           </CardContent>
         </Card>
 
-        {/* Answer Options */}
         <div className="space-y-3 mb-8 animate-fade-up" style={{ animationDelay: '100ms' }}>
           {answerOptions.map((option) => (
             <Button
@@ -226,7 +213,6 @@ export default function StrengthsAssessment() {
           ))}
         </div>
 
-        {/* Navigation */}
         <div className="flex justify-between items-center animate-fade-up" style={{ animationDelay: '150ms' }}>
           <Button
             variant="ghost"

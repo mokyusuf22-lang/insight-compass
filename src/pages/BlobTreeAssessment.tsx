@@ -70,7 +70,6 @@ export default function BlobTreeAssessment() {
   const handleBlobClick = async (num: number) => {
     if (step === 'current') {
       setCurrentBlob(num);
-      // Save progress
       if (assessmentId) {
         await supabase
           .from('blob_tree_assessments')
@@ -81,13 +80,11 @@ export default function BlobTreeAssessment() {
     } else if (step === 'desired') {
       setDesiredBlob(num);
       setStep('saving');
-      // Complete assessment
       if (assessmentId) {
         await supabase
           .from('blob_tree_assessments')
           .update({ desired_blob: num, is_complete: true })
           .eq('id', assessmentId);
-        // Set flow progress flag
         if (user) {
           await supabase
             .from('profiles')
@@ -146,7 +143,6 @@ export default function BlobTreeAssessment() {
     <div className="min-h-screen bg-background flex flex-col">
       <UserHeader />
 
-      {/* Step indicator */}
       <div className="px-4 pt-4">
         <div className="max-w-3xl mx-auto">
           <div className="flex justify-between text-xs text-muted-foreground mb-2">
@@ -164,7 +160,6 @@ export default function BlobTreeAssessment() {
 
       <main className="flex-1 px-4 py-6">
         <div className="max-w-3xl mx-auto">
-          {/* Instruction */}
           <div className="text-center mb-6 animate-fade-up">
             <h2 className="text-xl md:text-2xl font-serif mb-2">
               {isCurrentStep
@@ -185,7 +180,6 @@ export default function BlobTreeAssessment() {
                   alt="Blob Tree with 21 numbered figures"
                   className="w-full h-auto"
                 />
-                {/* Clickable overlays */}
                 {Object.entries(blobPositions).map(([numStr, pos]) => {
                   const num = parseInt(numStr);
                   const isSelected = selectedOnThisStep === num;
@@ -213,7 +207,6 @@ export default function BlobTreeAssessment() {
             </CardContent>
           </Card>
 
-          {/* Selection feedback & actions */}
           <div className="flex justify-between items-center">
             {!isCurrentStep && (
               <Button

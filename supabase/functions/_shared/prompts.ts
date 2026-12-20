@@ -1,5 +1,5 @@
-// Every prompt Be:More sends to Claude lives in this file.
-// A readable copy with examples is in docs/AI_PROMPTS.md. Keep the two in sync.
+// Every prompt Be:More sends to the AI lives in this file (whichever provider answers; see ai.ts).
+// A readable copy with examples is in docs/AI_PROMPTS.md; syncChecks.test.ts fails if the system prompts differ.
 
 import { PRIMARY_COACH_NAME } from "./coach.ts";
 

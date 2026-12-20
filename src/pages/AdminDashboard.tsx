@@ -43,7 +43,7 @@ export default function AdminDashboard() {
     }
 
     const load = async () => {
-      // Confirm admin role via security-definer RPC (bypasses broken RLS)
+      // Admin check via the get_my_roles RPC (security definer), like AuthContext, so user_roles RLS can't block it.
       const { data: roleData } = await supabase.rpc('get_my_roles');
       const isAdminUser = roleData?.some((r) => r.role === 'admin');
 
@@ -52,7 +52,6 @@ export default function AdminDashboard() {
         return;
       }
 
-      // Fetch stats in parallel
       const [appsRes, coachesRes, usersRes, auraRes] = await Promise.all([
         supabase
           .from('coach_applications')
@@ -180,7 +179,6 @@ export default function AdminDashboard() {
           <p className="text-sm text-muted-foreground">Platform overview and management tools.</p>
         </div>
 
-        {/* Stat cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
           {statCards.map((card) => (
             <div
@@ -198,7 +196,6 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* Section links */}
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Management</h2>
         <div className="space-y-3">
           {sections.map((section) => (
@@ -224,7 +221,6 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {/* Demo client assignment */}
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 mt-10">Demo Client</h2>
         <div className="bg-card border border-border/70 rounded-2xl p-5 shadow-card">
           <div className="flex items-start gap-4 mb-4">
@@ -256,7 +252,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Quick stats footer */}
         <div className="mt-10 pt-6 border-t border-border/50 flex items-center gap-2 text-xs text-muted-foreground">
           <TrendingUp className="w-3.5 h-3.5" />
           <span>Stats refresh on each visit.</span>

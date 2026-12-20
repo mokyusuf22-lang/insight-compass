@@ -1,7 +1,7 @@
 // DRAFT legal pages: Privacy Policy, Terms of Service, Cookie Policy.
 // These are a starting point written against UK GDPR / EU GDPR and PECR. They are NOT
 // legal advice: have a solicitor review them before launch, then bump POLICY_VERSION
-// in src/lib/consent.ts so users are asked to agree to the final wording.
+// in src/lib/policyVersion.ts so users are asked to agree to the final wording.
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MIN_AGE, openCookieSettings, POLICY_VERSION } from '@/lib/consent';

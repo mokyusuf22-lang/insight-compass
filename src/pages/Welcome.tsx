@@ -127,7 +127,6 @@ export default function Welcome() {
           </div>
         )}
 
-        {/* Journey tracker */}
         <nav aria-label="Your journey" className="flex flex-col gap-3">
           <h2 className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">Your journey</h2>
           <ol className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 lg:grid-cols-6">

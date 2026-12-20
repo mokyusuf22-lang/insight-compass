@@ -250,7 +250,6 @@ export default function Auth() {
     );
   }
 
-  // Password reset sent confirmation
   if (mode === 'reset-sent') {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -292,19 +291,16 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
       <header className="py-6 px-6 text-center border-b border-border">
         <Link to="/" className="font-sans font-semibold tracking-wide text-lg">
             Be:More
           </Link>
         </header>
 
-      {/* Main content */}
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           {/* Card with chamfered corners */}
           <div className="chamfer-lg bg-card p-8 md:p-12">
-            {/* Title */}
             <div className="text-center mb-10">
               <h1 className="text-3xl md:text-4xl leading-tight">
                 {mode === 'forgot' ? (
@@ -424,7 +420,6 @@ export default function Auth() {
               </>
             )}
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-sm text-muted-foreground">
@@ -522,7 +517,6 @@ export default function Auth() {
               </Button>
             </form>
 
-            {/* Toggle */}
             <div className="mt-6 text-center">
               {mode === 'forgot' ? (
                 <button
@@ -559,7 +553,6 @@ export default function Auth() {
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="py-6 text-center">
         <p className="text-xs text-muted-foreground">
           ©2025 Be:More

@@ -1,4 +1,5 @@
-// The one Be:More coach every user is pointed to, and the discovery call they can book.
+// The primary (live) coach's profile copy, the sample "Coming soon" coaches, coach matching,
+// and the discovery call booking link.
 //
 // FILL THIS IN BEFORE LAUNCH. Anything left empty is hidden, so nothing is shown that
 // isn't true. Never invent qualifications or testimonials: only add testimonials you have

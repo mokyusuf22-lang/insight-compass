@@ -16,7 +16,6 @@ export interface DISCResult {
 }
 
 export function calculateDISCResult(responses: DISCResponse[]): DISCResult {
-  // Initialize scores for each dimension
   const dimensionScores: Record<DISCDimension, { total: number; count: number }> = {
     D: { total: 0, count: 0 },
     I: { total: 0, count: 0 },
@@ -24,7 +23,6 @@ export function calculateDISCResult(responses: DISCResponse[]): DISCResult {
     C: { total: 0, count: 0 },
   };
 
-  // Calculate raw scores for each dimension
   responses.forEach((response) => {
     const question = discQuestions.find((q) => q.id === response.questionId);
     if (!question) return;
@@ -38,7 +36,6 @@ export function calculateDISCResult(responses: DISCResponse[]): DISCResult {
     dimensionScores[dimension].count++;
   });
 
-  // Convert to percentages (0-100)
   const calculatePercentage = (dim: DISCDimension): number => {
     const data = dimensionScores[dim];
     if (data.count === 0) return 0;
@@ -52,7 +49,6 @@ export function calculateDISCResult(responses: DISCResponse[]): DISCResult {
   const S = calculatePercentage('S');
   const C = calculatePercentage('C');
 
-  // Determine primary and secondary styles
   const scores = [
     { dim: 'D' as DISCDimension, score: D },
     { dim: 'I' as DISCDimension, score: I },
@@ -63,7 +59,6 @@ export function calculateDISCResult(responses: DISCResponse[]): DISCResult {
   const primaryStyle = scores[0].dim;
   const secondaryStyle = scores[1].score >= 50 ? scores[1].dim : null;
 
-  // Generate primary style string
   const styleLabels: Record<DISCDimension, string> = {
     D: 'High D',
     I: 'High I',
@@ -75,7 +70,6 @@ export function calculateDISCResult(responses: DISCResponse[]): DISCResult {
     ? `${styleLabels[primaryStyle]} / ${styleLabels[secondaryStyle]}`
     : styleLabels[primaryStyle];
 
-  // Generate summary based on primary style
   const summary = generateSummary(primaryStyle, secondaryStyle, { D, I, S, C });
 
   return {
@@ -133,7 +127,6 @@ export function getDISCStyleDescription(result: DISCResult): {
   challenges: string[];
   workStyle: string;
 } {
-  // Parse primary dimension from style string
   const primaryDim = result.primaryStyle.includes('High D')
     ? 'D'
     : result.primaryStyle.includes('High I')

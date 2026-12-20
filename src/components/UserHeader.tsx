@@ -142,7 +142,6 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
 
   return (
     <header className="p-4 md:p-5 flex justify-between items-center border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-40">
-      {/* Brand */}
       <div className="flex items-center gap-2.5">
         <div className="w-8 h-8 chamfer-sm bg-accent flex items-center justify-center flex-shrink-0">
           <span className="text-white font-sans font-bold text-sm leading-none">b</span>
@@ -150,7 +149,6 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
         <span className="font-sans font-semibold tracking-wide text-base">Be:More</span>
       </div>
 
-      {/* Desktop nav */}
       <div className="hidden md:flex items-center gap-1">
         {children}
 
@@ -178,7 +176,6 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
           )
         )}
 
-        {/* Account Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="gap-2 ml-1">
@@ -241,12 +238,10 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
               </SheetTitle>
             </SheetHeader>
 
-            {/* User info */}
             <div className="mb-6 p-3 bg-secondary rounded-lg">
               <p className="text-xs text-muted-foreground truncate">{user.email || 'Guest'}</p>
             </div>
 
-            {/* Nav items */}
             <nav className="space-y-1" aria-label="Main navigation">
               {navLinks.map((link) =>
                 'href' in link ? (

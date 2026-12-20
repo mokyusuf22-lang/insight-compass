@@ -128,7 +128,6 @@ export default function ValueMapAssessment() {
   const handleComplete = async () => {
     setStep('saving');
     await saveProgress({ ranked_values: rankedValues, is_complete: true });
-    // Set flow progress flag
     if (user) {
       await supabase
         .from('profiles')
@@ -189,7 +188,6 @@ export default function ValueMapAssessment() {
     <div className="min-h-screen bg-background flex flex-col">
       <UserHeader />
 
-      {/* Progress */}
       <div className="px-4 pt-4">
         <div className="max-w-3xl mx-auto">
           <div className="flex justify-between text-xs text-muted-foreground mb-2">
@@ -214,7 +212,6 @@ export default function ValueMapAssessment() {
                 </p>
               </div>
 
-              {/* Category filter */}
               <div className="flex flex-wrap gap-2 justify-center mb-6">
                 <Button
                   variant={filterCategory === 'all' ? 'default' : 'outline'}

@@ -101,7 +101,6 @@ export default function WheelOfLifeResults() {
           Back to Dashboard
         </Button>
 
-        {/* Header */}
         <Card className="mb-8">
           <CardHeader className="text-center pb-4">
             <span className="text-5xl mb-3 block">🎯</span>
@@ -119,7 +118,6 @@ export default function WheelOfLifeResults() {
           </CardHeader>
         </Card>
 
-        {/* Radar Chart */}
         <Card className="mb-8">
           <CardContent className="p-4 md:p-8">
             <div className="w-full h-[350px] md:h-[420px]">
@@ -157,9 +155,7 @@ export default function WheelOfLifeResults() {
           </CardContent>
         </Card>
 
-        {/* Breakdown */}
         <div className="grid md:grid-cols-2 gap-6 mb-8">
-          {/* Top areas */}
           <Card>
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
@@ -188,7 +184,6 @@ export default function WheelOfLifeResults() {
             </CardContent>
           </Card>
 
-          {/* Growth areas */}
           <Card>
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
@@ -218,7 +213,6 @@ export default function WheelOfLifeResults() {
           </Card>
         </div>
 
-        {/* All scores */}
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="text-lg">Full Breakdown</CardTitle>

@@ -1,5 +1,5 @@
-// Shared Claude helpers for edge functions: auth check, structured-output call with
-// one fallback model, and consistent error responses.
+// Shared helpers for edge functions: CORS, auth check, AI quota, a structured-output AI call
+// that tries several providers in turn (see generate below), and consistent error responses.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@1.6.0";
 import { requestProblem } from "./providerErrors.ts";
@@ -17,7 +17,7 @@ export const json = (body: unknown, status = 200) =>
 
 /**
  * Browser origins allowed to call the functions, from the ALLOWED_ORIGINS secret
- * (comma-separated, e.g. "https://bemore.app,https://www.bemore.app,http://localhost:8080").
+ * (comma-separated, e.g. "https://www.bemorecoaching.com,http://localhost:8080").
  * Unset means any origin, which is only acceptable before launch.
  */
 function allowedOrigin(req: Request): string {
@@ -86,7 +86,7 @@ export interface CallSpec {
   schema: Record<string, unknown>;
   maxTokens: number;
   effort: "low" | "medium" | "high";
-  /** Primary-model timeout. The fallback gets at most 55s, so both fit in the edge function's ~150s limit. */
+  /** Time limit for the first Claude model. NVIDIA gets at least 45s, Claude's fallback at most 40s, backups 30s; the whole chain stops at CHAIN_BUDGET_MS. */
   timeoutMs: number;
 }
 

@@ -43,7 +43,7 @@ export default function AdminCoachApplications() {
     }
 
     const load = async () => {
-      // Check admin role via security-definer RPC (bypasses broken RLS)
+      // Admin check via the get_my_roles RPC (security definer), like AuthContext, so user_roles RLS can't block it.
       const { data: roleData } = await supabase.rpc('get_my_roles');
       if (!roleData?.some((r) => r.role === 'admin')) {
         navigate('/');
@@ -207,7 +207,6 @@ export default function AdminCoachApplications() {
 
       <main className="max-w-3xl mx-auto px-4 md:px-6 py-8">
 
-        {/* Filter tabs */}
         <div className="flex gap-2 mb-6 flex-wrap">
           {(['pending', 'approved', 'rejected', 'all'] as const).map((f) => (
             <button
@@ -238,7 +237,6 @@ export default function AdminCoachApplications() {
           <div className="space-y-4">
             {filtered.map((app) => (
               <div key={app.id} className="bg-card border border-border/70 rounded-2xl p-6 shadow-card">
-                {/* Header row */}
                 <div className="flex items-start gap-4 mb-4">
                   <div className="w-11 h-11 chamfer-sm bg-secondary flex items-center justify-center font-semibold text-lg flex-shrink-0">
                     {app.display_name[0].toUpperCase()}
@@ -250,7 +248,6 @@ export default function AdminCoachApplications() {
                       Applied {new Date(app.created_at).toLocaleDateString()}
                     </p>
                   </div>
-                  {/* Status badge */}
                   <span className={`text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0 flex items-center gap-1 ${
                     app.status === 'pending'
                       ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
@@ -265,13 +262,11 @@ export default function AdminCoachApplications() {
                   </span>
                 </div>
 
-                {/* Bio */}
                 <div className="mb-3">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Bio</p>
                   <p className="text-sm text-foreground leading-relaxed">{app.bio}</p>
                 </div>
 
-                {/* Experience */}
                 {app.experience && (
                   <div className="mb-4">
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Experience</p>

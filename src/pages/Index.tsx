@@ -28,7 +28,6 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
         <div className="container max-w-6xl py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
@@ -54,7 +53,6 @@ export default function Index() {
       {/* Hero — split layout */}
       <section className="pt-16">
         <div className="grid lg:grid-cols-2 min-h-[70vh]">
-          {/* Image */}
           <div className="relative order-1 lg:order-2 overflow-hidden">
             <img
               src={heroImage}
@@ -63,7 +61,6 @@ export default function Index() {
               fetchPriority="high"
             />
           </div>
-          {/* Content */}
           <div className="flex items-center px-6 md:px-12 lg:px-16 py-16 lg:py-24 order-2 lg:order-1 bg-secondary section-dots">
             <ScrollReveal animation="fade-up" className="max-w-md space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/20">
@@ -93,7 +90,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Statement */}
       <section className="py-20 md:py-28 px-6 bg-background">
         <div className="container max-w-5xl">
           <ScrollReveal animation="fade" className="text-center mb-8">
@@ -124,7 +120,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Features */}
       <section className="py-16 md:py-24 px-6 border-t border-border section-dots">
         <div className="container max-w-5xl">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6">
@@ -168,7 +163,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Quote section */}
       <section className="py-16 md:py-24 px-6 bg-foreground">
         <div className="container max-w-5xl">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -193,7 +187,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* How it works */}
       <section className="py-20 md:py-28 px-6 bg-background">
         <div className="container max-w-5xl">
           <ScrollReveal animation="fade-up" className="text-center mb-12">
@@ -237,7 +230,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Strategy split */}
       <section className="py-16 md:py-24 px-6 bg-secondary section-dots">
         <div className="container max-w-5xl">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -273,7 +265,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="py-20 md:py-28 px-6 bg-background text-center">
         <div className="container max-w-3xl">
           <ScrollReveal animation="fade-up">
@@ -291,7 +282,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="border-t border-border py-16 px-6 bg-foreground text-background">
         <div className="container max-w-5xl">
           <div className="grid md:grid-cols-3 gap-12 mb-12">

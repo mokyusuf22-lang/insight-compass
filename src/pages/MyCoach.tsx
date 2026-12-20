@@ -69,7 +69,8 @@ export default function MyCoach() {
     if (!authLoading && user) load();
   }, [user, authLoading, reloadKey]);
 
-  // Everyone has the same coach: one click assigns them (or queues them if no coach account exists yet).
+  // request_coach assigns the primary coach (the only live one; see the single_coach migration),
+  // or queues the user if no coach account exists yet.
   const connect = async () => {
     setConnecting(true);
     void recordConsents([{ type: 'coach_access', granted: true }]);

@@ -83,7 +83,6 @@ export default function BlobTreeResults() {
           Back to Dashboard
         </Button>
 
-        {/* Header */}
         <Card className="mb-8">
           <CardHeader className="text-center pb-4">
             <span className="text-5xl mb-3 block">🌳</span>
@@ -101,7 +100,6 @@ export default function BlobTreeResults() {
           </CardHeader>
         </Card>
 
-        {/* Current self */}
         <Card className="mb-6 border-2 border-primary/20">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
@@ -133,7 +131,6 @@ export default function BlobTreeResults() {
           </CardContent>
         </Card>
 
-        {/* Desired self */}
         <Card className="mb-6 border-2 border-accent/20">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
@@ -165,7 +162,6 @@ export default function BlobTreeResults() {
           </CardContent>
         </Card>
 
-        {/* Insight */}
         {currentBlob !== desiredBlob && (
           <Card className="mb-8 bg-muted/30">
             <CardContent className="p-6">

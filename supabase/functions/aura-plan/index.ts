@@ -4,11 +4,12 @@
 //        priorities?, tailored?, assessments? }
 //   about may also carry optional successMeasure, confidence, commitments, format, ageRange,
 //   accessNeeds and correction. Gender and ethnicity are never sent by the app.
-//   themes    → { summary, themes: [{ area, confidence, why }], goalCheck: { realistic, concern, suggestion } } (Claude Haiku 5.5)
-//   questions → { questions: string[] }  (5 tailored questions, step 4)                  (Claude Haiku 5.5)
-//   findings  → { headline, summary, keyFindings[], coachFocus[], recommendation }     (Claude Sonnet 5.5)
-// Any call falls back to Claude Haiku 5.5 once if the first model fails.
-// Errors come back as { error, stage } so the client can log why.
+//   themes    → { summary, themes: [{ area, confidence, why }], goalCheck: { realistic, concern, suggestion } }
+//   questions → { questions: string[] }  (5 tailored questions, step 4)
+//   findings  → { headline, summary, keyFindings[], coachFocus[], recommendation }
+// Which AI answers is decided by generate() in ../_shared/ai.ts (NVIDIA first, then backups).
+// The model names below only matter if a valid ANTHROPIC_API_KEY is set.
+// Errors come back as { error, stage, tried } so the client can log why.
 //
 // The prompts are in ../_shared/prompts.ts (readable copy: docs/AI_PROMPTS.md); input checks
 // and output clean-up are in ../_shared/auraPlan.ts.

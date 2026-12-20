@@ -2,10 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
-/**
- * The Supabase client without the generated table types, for tables added after
- * types.ts was last generated (user_consents) or looked up by name (data export).
- */
+/** The Supabase client without table types, for the data export, which reads tables by name. */
 export const untypedDb = supabase as unknown as SupabaseClient;
 
 import { POLICY_VERSION } from './policyVersion';
@@ -32,7 +29,7 @@ export async function recordConsents(entries: ConsentEntry[]): Promise<boolean> 
   if (entries.length === 0) return true;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return false;
-  const { error } = await untypedDb.from('user_consents').insert(
+  const { error } = await supabase.from('user_consents').insert(
     entries.map((e) => ({
       user_id: user.id,
       consent_type: e.type,

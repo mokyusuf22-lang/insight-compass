@@ -1,0 +1,147 @@
+src/lib/discScoring.ts:19: // Initialize scores for each dimension
+src/lib/discScoring.ts:26: // Calculate raw scores for each dimension
+src/lib/discScoring.ts:39: // Convert to percentages (0-100)
+src/lib/discScoring.ts:52: // Determine primary and secondary styles
+src/lib/discScoring.ts:62: // Generate primary style string
+src/lib/discScoring.ts:73: // Generate summary based on primary style
+src/lib/discScoring.ts:130: // Parse primary dimension from style string
+src/lib/strengthsScoring.ts:24: // Group questions by strength domain
+src/lib/strengthsScoring.ts:32: // Calculate raw scores for each strength domain
+src/lib/strengthsScoring.ts:62: // Sort by score descending
+src/lib/strengthsScoring.ts:69: // Generate summary based on top strengths
+src/pages/DISCAssessment.tsx:33: // Load or create assessment
+src/pages/DISCAssessment.tsx:40: // Check for existing incomplete assessment
+src/pages/DISCAssessment.tsx:76: // Create new assessment
+src/pages/DISCAssessment.tsx:102: // Redirect if not authenticated
+src/pages/DISCAssessment.tsx:108: // Save progress
+src/pages/DISCAssessment.tsx:137: // Update profile
+src/pages/DISCAssessment.tsx:163: // Update or add response
+src/pages/DISCAssessment.tsx:175: // Auto-advance or complete
+src/pages/DISCAssessment.tsx:180: // Complete assessment
+src/pages/StrengthsAssessment.tsx:29: // Redirect if not authenticated
+src/pages/StrengthsAssessment.tsx:35: // Load existing assessment or create new one
+src/pages/StrengthsAssessment.tsx:42: // Check for existing incomplete assessment
+src/pages/StrengthsAssessment.tsx:60: // Create new assessment
+src/pages/StrengthsAssessment.tsx:82: // Save progress to database
+src/pages/StrengthsAssessment.tsx:111: // Update profile
+src/pages/StrengthsAssessment.tsx:130: // Update responses
+src/pages/StrengthsAssessment.tsx:141: // Check if this is the last question
+src/pages/StrengthsAssessment.tsx:144: // Move to next question and save progress
+src/pages/BlobTreeAssessment.tsx:73: // Save progress
+src/pages/BlobTreeAssessment.tsx:83: // Complete assessment
+src/pages/BlobTreeAssessment.tsx:88: // Set flow progress flag
+src/pages/ValueMapAssessment.tsx:131: // Set flow progress flag
+src/pages/WheelOfLifeAssessment.tsx:34: // Load or create assessment
+src/pages/WheelOfLifeAssessment.tsx:105: // Set progress flag
+src/pages/DISCResults.tsx:42: // If no ID provided, get the latest completed assessment
+src/pages/Results.tsx:34: // DISC color mapping
+src/pages/Results.tsx:81: // Aura data
+src/pages/AdminDashboard.tsx:55: // Fetch stats in parallel
+src/pages/Auth.tsx:253: // Password reset sent confirmation
+src/lib/strengthsScoring.ts: /**
+ * Calculate the Strengths result from user responses
+ */
+src/lib/strengthsScoring.ts: /**
+ * Get detailed descriptions for strengths results display
+ */
+src/components/PasswordStrengthIndicator.tsx:38: {/* Strength bar */}
+src/components/PasswordStrengthIndicator.tsx:66: {/* Criteria list */}
+src/components/UserHeader.tsx:145: {/* Brand */}
+src/components/UserHeader.tsx:153: {/* Desktop nav */}
+src/components/UserHeader.tsx:181: {/* Account Dropdown */}
+src/components/UserHeader.tsx:244: {/* User info */}
+src/components/UserHeader.tsx:249: {/* Nav items */}
+src/pages/Account.tsx:198: {/* Header */}
+src/pages/Account.tsx:211: {/* ── Profile ─────────────────────────────────────── */}
+src/pages/Account.tsx:244: {/* ── Security ────────────────────────────────────── */}
+src/pages/Account.tsx:266: {/* ── Privacy & data ──────────────────────────────── */}
+src/pages/Account.tsx:311: {/* ── Delete account ──────────────────────────────── */}
+src/pages/Account.tsx:338: {/* Password Dialog */}
+src/pages/Account.tsx:406: {/* Delete Dialog */}
+src/pages/AdminCoachApplications.tsx:210: {/* Filter tabs */}
+src/pages/AdminCoachApplications.tsx:241: {/* Header row */}
+src/pages/AdminCoachApplications.tsx:253: {/* Status badge */}
+src/pages/AdminCoachApplications.tsx:268: {/* Bio */}
+src/pages/AdminCoachApplications.tsx:274: {/* Experience */}
+src/pages/AdminDashboard.tsx:182: {/* Stat cards */}
+src/pages/AdminDashboard.tsx:200: {/* Section links */}
+src/pages/AdminDashboard.tsx:226: {/* Demo client assignment */}
+src/pages/AdminDashboard.tsx:258: {/* Quick stats footer */}
+src/pages/Auth.tsx:294: {/* Header */}
+src/pages/Auth.tsx:301: {/* Main content */}
+src/pages/Auth.tsx:306: {/* Title */}
+src/pages/Auth.tsx:426: {/* Form */}
+src/pages/Auth.tsx:524: {/* Toggle */}
+src/pages/Auth.tsx:561: {/* Footer */}
+src/pages/BecomeACoach.tsx:112: {/* Header */}
+src/pages/BecomeACoach.tsx:129: {/* ── Pending state ─────────────────────────────────────────────── */}
+src/pages/BecomeACoach.tsx:145: {/* ── Already approved ──────────────────────────────────────────── */}
+src/pages/BecomeACoach.tsx:165: {/* ── Rejected ──────────────────────────────────────────────────── */}
+src/pages/BecomeACoach.tsx:181: {/* ── Application form ──────────────────────────────────────────── */}
+src/pages/BecomeACoach.tsx:184: {/* Hero */}
+src/pages/BecomeACoach.tsx:194: {/* What coaches do */}
+src/pages/BecomeACoach.tsx:211: {/* Form */}
+src/pages/BlobTreeAssessment.tsx:146: {/* Step indicator */}
+src/pages/BlobTreeAssessment.tsx:164: {/* Instruction */}
+src/pages/BlobTreeAssessment.tsx:185: {/* Clickable overlays */}
+src/pages/BlobTreeAssessment.tsx:213: {/* Selection feedback & actions */}
+src/pages/BlobTreeResults.tsx:86: {/* Header */}
+src/pages/BlobTreeResults.tsx:104: {/* Current self */}
+src/pages/BlobTreeResults.tsx:136: {/* Desired self */}
+src/pages/BlobTreeResults.tsx:168: {/* Insight */}
+src/pages/DISCAssessment.tsx:212: {/* Progress */}
+src/pages/DISCAssessment.tsx:217: {/* Question */}
+src/pages/DISCAssessment.tsx:230: {/* Answer options */}
+src/pages/DISCAssessment.tsx:247: {/* Navigation */}
+src/pages/DISCResults.tsx:102: {/* Back button */}
+src/pages/DISCResults.tsx:108: {/* Main result */}
+src/pages/DISCResults.tsx:130: {/* Dimension breakdown */}
+src/pages/DISCResults.tsx:164: {/* Strengths */}
+src/pages/DISCResults.tsx:184: {/* Challenges */}
+src/pages/DISCResults.tsx:201: {/* Work style */}
+src/pages/Index.tsx:31: {/* Header */}
+src/pages/Index.tsx:57: {/* Image */}
+src/pages/Index.tsx:66: {/* Content */}
+src/pages/Index.tsx:96: {/* Statement */}
+src/pages/Index.tsx:127: {/* Features */}
+src/pages/Index.tsx:171: {/* Quote section */}
+src/pages/Index.tsx:196: {/* How it works */}
+src/pages/Index.tsx:240: {/* Strategy split */}
+src/pages/Index.tsx:276: {/* CTA */}
+src/pages/Index.tsx:294: {/* Footer */}
+src/pages/Results.tsx:199: {/* Header */}
+src/pages/Results.tsx:303: {/* Assessments Completed */}
+src/pages/Results.tsx:321: {/* Top Strengths */}
+src/pages/Results.tsx:354: {/* DISC Scores Bar */}
+src/pages/Results.tsx:384: {/* Team Dynamics */}
+src/pages/Results.tsx:405: {/* Growth Potential */}
+src/pages/Results.tsx:426: {/* Blob Tree Card */}
+src/pages/Results.tsx:454: {/* Value Map Card */}
+src/pages/Results.tsx:484: {/* Wheel of Life Card */}
+src/pages/Results.tsx:525: {/* CTA to continue */}
+src/pages/Results.tsx:533: {/* Coach Profile Summary */}
+src/pages/StrengthsAssessment.tsx:178: {/* Progress */}
+src/pages/StrengthsAssessment.tsx:186: {/* Strength Domain Indicator */}
+src/pages/StrengthsAssessment.tsx:192: {/* Question Card */}
+src/pages/StrengthsAssessment.tsx:201: {/* Answer Options */}
+src/pages/StrengthsAssessment.tsx:220: {/* Navigation */}
+src/pages/StrengthsResults.tsx:111: {/* Header */}
+src/pages/StrengthsResults.tsx:124: {/* Primary Strengths */}
+src/pages/StrengthsResults.tsx:151: {/* Secondary Strengths */}
+src/pages/StrengthsResults.tsx:206: {/* Career Implications */}
+src/pages/StrengthsResults.tsx:219: {/* Growth Opportunity */}
+src/pages/ValueMapAssessment.tsx:191: {/* Progress */}
+src/pages/ValueMapAssessment.tsx:216: {/* Category filter */}
+src/pages/ValueMapResults.tsx:79: {/* Header */}
+src/pages/ValueMapResults.tsx:88: {/* Archetype Card */}
+src/pages/ValueMapResults.tsx:119: {/* Ranked Values */}
+src/pages/ValueMapResults.tsx:149: {/* Values You Let Go */}
+src/pages/ValueMapResults.tsx:172: {/* Reflection Prompt */}
+src/pages/Welcome.tsx:130: {/* Journey tracker */}
+src/pages/WheelOfLifeAssessment.tsx:128: {/* Progress bar */}
+src/pages/WheelOfLifeResults.tsx:104: {/* Header */}
+src/pages/WheelOfLifeResults.tsx:122: {/* Radar Chart */}
+src/pages/WheelOfLifeResults.tsx:160: {/* Breakdown */}
+src/pages/WheelOfLifeResults.tsx:162: {/* Top areas */}
+src/pages/WheelOfLifeResults.tsx:191: {/* Growth areas */}
+src/pages/WheelOfLifeResults.tsx:221: {/* All scores */}

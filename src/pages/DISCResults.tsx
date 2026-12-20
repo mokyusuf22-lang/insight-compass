@@ -39,7 +39,6 @@ export default function DISCResults() {
         if (assessmentId) {
           query = query.eq('id', assessmentId);
         } else {
-          // If no ID provided, get the latest completed assessment
           query = query.order('updated_at', { ascending: false }).limit(1);
         }
 
@@ -100,13 +99,11 @@ export default function DISCResults() {
       <UserHeader showHomeLink={true} />
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-8">
-        {/* Back button */}
         <Button variant="ghost" onClick={() => navigate('/welcome')} className="mb-6">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Dashboard
         </Button>
 
-        {/* Main result */}
         <Card className="mb-8">
           <CardHeader className="text-center pb-4">
             <div className="mb-4">
@@ -128,7 +125,6 @@ export default function DISCResults() {
           </CardHeader>
         </Card>
 
-        {/* Dimension breakdown */}
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
@@ -162,7 +158,6 @@ export default function DISCResults() {
           </CardContent>
         </Card>
 
-        {/* Strengths */}
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
@@ -182,7 +177,6 @@ export default function DISCResults() {
           </CardContent>
         </Card>
 
-        {/* Challenges */}
         <Card className="mb-8">
           <CardHeader>
             <CardTitle className="text-lg">Growth Areas</CardTitle>
@@ -199,7 +193,6 @@ export default function DISCResults() {
           </CardContent>
         </Card>
 
-        {/* Work style */}
         <Card className="mb-8 bg-muted/50">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">

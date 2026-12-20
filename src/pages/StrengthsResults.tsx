@@ -108,7 +108,6 @@ export default function StrengthsResults() {
       <UserHeader />
 
       <main className="container max-w-3xl py-8 px-4 md:px-8">
-        {/* Header */}
         <div className="text-center mb-10 animate-fade-up">
           <div className="inline-flex items-center justify-center p-3 rounded-xl bg-primary/10 mb-4">
             <Star className="w-8 h-8 text-primary" />
@@ -121,7 +120,6 @@ export default function StrengthsResults() {
           </p>
         </div>
 
-        {/* Primary Strengths */}
         <Card className="mb-6 animate-fade-up" style={{ animationDelay: '50ms' }}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -148,7 +146,6 @@ export default function StrengthsResults() {
           </CardContent>
         </Card>
 
-        {/* Secondary Strengths */}
         <Card className="mb-6 animate-fade-up" style={{ animationDelay: '100ms' }}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -203,7 +200,6 @@ export default function StrengthsResults() {
           </Card>
         )}
 
-        {/* Career Implications */}
         <Card className="mb-6 animate-fade-up" style={{ animationDelay: '200ms' }}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -216,7 +212,6 @@ export default function StrengthsResults() {
           </CardContent>
         </Card>
 
-        {/* Growth Opportunity */}
         <Card className="mb-8 animate-fade-up" style={{ animationDelay: '250ms' }}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">

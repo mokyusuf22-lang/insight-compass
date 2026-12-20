@@ -72,9 +72,9 @@ export default function Account() {
   // Latest marketing-email choice (consents are append-only, so the newest row wins).
   useEffect(() => {
     if (!user) return;
-    untypedDb.from('user_consents').select('granted').eq('user_id', user.id).eq('consent_type', 'marketing_email')
+    supabase.from('user_consents').select('granted').eq('user_id', user.id).eq('consent_type', 'marketing_email')
       .order('created_at', { ascending: false }).limit(1).maybeSingle()
-      .then(({ data }) => setMarketing(!!(data as { granted?: boolean } | null)?.granted));
+      .then(({ data }) => setMarketing(!!data?.granted));
   }, [user]);
 
   const handleSaveProfile = async () => {
@@ -195,7 +195,6 @@ export default function Account() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="p-4 md:p-6 border-b border-border">
         <div className="container max-w-4xl flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate(-1)} className="text-muted-foreground hover:text-foreground rounded-full gap-2">
@@ -208,7 +207,6 @@ export default function Account() {
 
       <main className="container max-w-4xl py-8 px-4 md:px-8 space-y-6">
 
-        {/* ── Profile ─────────────────────────────────────── */}
         <section className="chamfer bg-card border border-border p-6">
           <div className="flex items-start gap-4 mb-6">
             <div className="w-12 h-12 chamfer-sm gradient-coral flex items-center justify-center flex-shrink-0">
@@ -241,7 +239,6 @@ export default function Account() {
           </div>
         </section>
 
-        {/* ── Security ────────────────────────────────────── */}
         <section className="chamfer bg-card border border-border p-6">
           <div className="flex items-start gap-4 mb-6">
             <div className="w-12 h-12 chamfer-sm bg-pop/10 flex items-center justify-center flex-shrink-0">
@@ -263,7 +260,6 @@ export default function Account() {
           </div>
         </section>
 
-        {/* ── Privacy & data ──────────────────────────────── */}
         <section className="chamfer bg-card border border-border p-6">
           <div className="flex items-start gap-4 mb-6">
             <div className="w-12 h-12 chamfer-sm bg-secondary flex items-center justify-center flex-shrink-0">
@@ -308,7 +304,6 @@ export default function Account() {
           </div>
         </section>
 
-        {/* ── Delete account ──────────────────────────────── */}
         <section className="chamfer bg-destructive/3 border-2 border-destructive/25 p-6">
           <div className="flex items-start gap-4 mb-5">
             <div className="w-12 h-12 chamfer-sm bg-destructive/10 flex items-center justify-center flex-shrink-0">
@@ -335,7 +330,6 @@ export default function Account() {
         <LegalLinks className="justify-center pt-2" />
       </main>
 
-      {/* Password Dialog */}
       <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
         <DialogContent>
           <DialogHeader>
@@ -403,7 +397,6 @@ export default function Account() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={(o) => { setShowDeleteDialog(o); if (!o) setDeleteConfirm(''); }}>
         <AlertDialogContent>
           <AlertDialogHeader>

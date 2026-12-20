@@ -76,7 +76,6 @@ export default function ValueMapResults() {
       <UserHeader />
       <main className="flex-1 px-4 py-8">
         <div className="max-w-3xl mx-auto space-y-6">
-          {/* Header */}
           <div className="text-center animate-fade-up">
             <span className="text-5xl mb-3 block">🧭</span>
             <h1 className="text-3xl md:text-4xl font-serif mb-2">Your Value Map</h1>
@@ -85,7 +84,6 @@ export default function ValueMapResults() {
             </p>
           </div>
 
-          {/* Archetype Card */}
           <Card className="animate-fade-up border-primary/20 bg-primary/5">
             <CardContent className="p-6 text-center">
               <Badge className="mb-3" variant="secondary">Your Archetype</Badge>
@@ -116,7 +114,6 @@ export default function ValueMapResults() {
             </CardContent>
           </Card>
 
-          {/* Ranked Values */}
           <Card className="animate-fade-up">
             <CardHeader>
               <CardTitle className="text-lg font-serif">Your Top 5 Values (Ranked)</CardTitle>
@@ -146,7 +143,6 @@ export default function ValueMapResults() {
             </CardContent>
           </Card>
 
-          {/* Values You Let Go */}
           {droppedValues.length > 0 && (
             <Card className="animate-fade-up">
               <CardHeader>
@@ -169,7 +165,6 @@ export default function ValueMapResults() {
             </Card>
           )}
 
-          {/* Reflection Prompt */}
           <Card className="animate-fade-up bg-accent/10 border-accent/20">
             <CardContent className="p-6">
               <h3 className="font-serif text-lg mb-3">💭 Reflection</h3>

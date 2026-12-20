@@ -31,7 +31,6 @@ export default function WheelOfLifeAssessment() {
   const total = wheelCategories.length;
   const category = wheelCategories[currentIndex];
 
-  // Load or create assessment
   useEffect(() => {
     const init = async () => {
       if (!user) return;
@@ -103,7 +102,6 @@ export default function WheelOfLifeAssessment() {
           .from('wheel_of_life_assessments')
           .update({ scores, is_complete: true, notes: null })
           .eq('id', assessmentId);
-        // Set progress flag
         if (user) {
           await supabase.from('profiles').update({ wheel_of_life_complete: true }).eq('user_id', user.id);
         }
@@ -127,7 +125,6 @@ export default function WheelOfLifeAssessment() {
     <div className="min-h-screen bg-background flex flex-col">
       <UserHeader />
 
-      {/* Progress bar */}
       <div className="px-4 pt-4">
         <div className="max-w-2xl mx-auto">
           <div className="flex justify-between text-xs text-muted-foreground mb-2">

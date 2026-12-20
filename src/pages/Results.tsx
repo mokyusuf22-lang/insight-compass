@@ -31,7 +31,6 @@ interface AssessmentResult {
 
 interface IdentifiedTheme { area: string; confidence: number }
 
-// DISC color mapping
 const discColors: Record<string, { bg: string; text: string; gradient: string }> = {
   D: { bg: 'bg-red-500', text: 'text-white', gradient: 'from-red-500 to-red-600' },
   I: { bg: 'bg-yellow-500', text: 'text-black', gradient: 'from-yellow-400 to-yellow-500' },
@@ -79,7 +78,6 @@ export default function Results() {
         const discResult = discData?.result as { D?: number; I?: number; S?: number; C?: number; primaryStyle?: string; secondaryStyle?: string | null } | null;
         const strengthsResult = strengthsData?.result as { ranked_strengths?: { name: string; score: number }[] } | null;
 
-        // Aura data
         setAuraSummary(auraData?.aura_summary || null);
         setAuraThemes((auraData?.identified_themes as unknown as IdentifiedTheme[] | null) || []);
         const name = auraData?.name || user.user_metadata?.display_name || '';
@@ -198,7 +196,6 @@ export default function Results() {
       <UserHeader />
 
       <main className="container max-w-6xl py-8 px-4 md:px-8">
-        {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-serif font-semibold text-foreground mb-2">
             Your results
@@ -302,7 +299,6 @@ export default function Results() {
                 );
               })()}
 
-              {/* Assessments Completed */}
               <div
                 className={`chamfer bg-card border border-border p-6 transition-all duration-700 ${
                   animationReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
@@ -320,7 +316,6 @@ export default function Results() {
                 </p>
               </div>
 
-              {/* Top Strengths */}
               <button
                 onClick={() => navigate('/assessment/strengths/results')}
                 className={`chamfer bg-card border border-border p-6 transition-all duration-700 hover:border-primary/50 text-left ${
@@ -353,7 +348,6 @@ export default function Results() {
                 )}
               </button>
 
-              {/* DISC Scores Bar */}
               {(() => {
                 const primaryType = results.discProfile?.primary?.charAt(0) || '';
                 const discColor = discColors[primaryType] || { bg: 'bg-muted', text: 'text-foreground', gradient: 'from-muted to-muted' };
@@ -383,7 +377,6 @@ export default function Results() {
                 );
               })()}
 
-              {/* Team Dynamics */}
               <div
                 className={`chamfer bg-card border border-border p-6 transition-all duration-700 ${
                   animationReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
@@ -404,7 +397,6 @@ export default function Results() {
                 </p>
               </div>
 
-              {/* Growth Potential */}
               <div
                 className={`chamfer bg-card border border-border p-6 transition-all duration-700 ${
                   animationReady ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
@@ -425,7 +417,6 @@ export default function Results() {
                 </p>
               </div>
 
-              {/* Blob Tree Card */}
               <button
                 onClick={() => navigate('/assessment/blob-tree/results')}
                 className={`chamfer bg-card border border-border p-6 transition-all duration-700 hover:border-primary/50 text-left ${
@@ -453,7 +444,6 @@ export default function Results() {
                 )}
               </button>
 
-              {/* Value Map Card */}
               <button
                 onClick={() => navigate('/assessment/value-map/results')}
                 className={`chamfer bg-card border border-border p-6 transition-all duration-700 hover:border-primary/50 text-left ${
@@ -483,7 +473,6 @@ export default function Results() {
                 )}
               </button>
 
-              {/* Wheel of Life Card */}
               <button
                 onClick={() => navigate('/assessment/wheel-of-life/results')}
                 className={`chamfer bg-card border border-border p-6 transition-all duration-700 hover:border-primary/50 text-left ${
@@ -524,7 +513,6 @@ export default function Results() {
 
             </div>
 
-            {/* CTA to continue */}
             <div className="text-center mb-8">
               <Button size="lg" className="rounded-full" onClick={() => navigate(nextDive ?? '/welcome')}>
                 {nextDive ? 'Continue to next assessment' : 'Back to dashboard'}
@@ -532,7 +520,6 @@ export default function Results() {
               </Button>
             </div>
 
-            {/* Coach Profile Summary */}
             <div className="chamfer bg-card border border-border p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>

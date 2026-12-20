@@ -30,7 +30,6 @@ export default function DISCAssessment() {
 
   const totalQuestions = discQuestions.length;
 
-  // Load or create assessment
   useEffect(() => {
     const initAssessment = async () => {
       if (!user) return;
@@ -38,7 +37,6 @@ export default function DISCAssessment() {
       setIsLoading(true);
       
       try {
-        // Check for existing incomplete assessment
         const { data: existing, error: fetchError } = await supabase
           .from('disc_assessments')
           .select('*')
@@ -75,7 +73,6 @@ export default function DISCAssessment() {
             return;
           }
 
-          // Create new assessment
           const { data: newAssessment, error: createError } = await supabase
             .from('disc_assessments')
             .insert({ user_id: user.id })
@@ -102,14 +99,12 @@ export default function DISCAssessment() {
     }
   }, [user, authLoading, toast]);
 
-  // Redirect if not authenticated
   useEffect(() => {
     if (!authLoading && !user) {
       navigate('/auth');
     }
   }, [user, authLoading, navigate]);
 
-  // Save progress
   const saveProgress = useCallback(async (
     newResponses: DISCResponse[],
     questionNum: number,
@@ -139,7 +134,6 @@ export default function DISCAssessment() {
       if (error) throw error;
 
       if (complete && user) {
-        // Update profile
         await supabase
           .from('profiles')
           .update({ disc_completed: true })
@@ -166,7 +160,6 @@ export default function DISCAssessment() {
   const handleAnswer = (value: number) => {
     const question = discQuestions[currentQuestion - 1];
     
-    // Update or add response
     const existingIndex = responses.findIndex(r => r.questionId === question.id);
     let newResponses: DISCResponse[];
     
@@ -179,13 +172,11 @@ export default function DISCAssessment() {
     
     setResponses(newResponses);
 
-    // Auto-advance or complete
     if (currentQuestion < totalQuestions) {
       const nextQuestion = currentQuestion + 1;
       setCurrentQuestion(nextQuestion);
       saveProgress(newResponses, nextQuestion);
     } else {
-      // Complete assessment
       saveProgress(newResponses, currentQuestion, true);
     }
   };
@@ -218,12 +209,10 @@ export default function DISCAssessment() {
     <div className="min-h-screen bg-background flex flex-col">
       <UserHeader />
 
-      {/* Progress */}
       <div className="px-4 pt-4">
         <ProgressBar current={currentQuestion} total={totalQuestions} />
       </div>
 
-      {/* Question */}
       <main className="flex-1 flex items-center justify-center px-4 py-8">
         <Card className="w-full max-w-2xl">
           <CardContent className="p-8">
@@ -236,7 +225,6 @@ export default function DISCAssessment() {
               </h2>
             </div>
 
-            {/* Answer options */}
             <div className="space-y-3">
               {answerOptions.map((option) => (
                 <button
@@ -253,7 +241,6 @@ export default function DISCAssessment() {
               ))}
             </div>
 
-            {/* Navigation */}
             <div className="flex justify-between items-center mt-8">
               <Button
                 variant="ghost"

@@ -17,11 +17,7 @@ export interface StrengthsResponse {
   value: number; // -2 to +2
 }
 
-/**
- * Calculate the Strengths result from user responses
- */
 export function calculateStrengthsResult(responses: StrengthsResponse[]): StrengthsResult {
-  // Group questions by strength domain
   const questionsByStrength: Record<StrengthDomain, string[]> = {} as Record<StrengthDomain, string[]>;
   
   strengthDomains.forEach(domain => {
@@ -30,7 +26,6 @@ export function calculateStrengthsResult(responses: StrengthsResponse[]): Streng
       .map(q => q.id);
   });
 
-  // Calculate raw scores for each strength domain
   const rawScores: Record<StrengthDomain, number> = {} as Record<StrengthDomain, number>;
   
   strengthDomains.forEach(domain => {
@@ -61,7 +56,6 @@ export function calculateStrengthsResult(responses: StrengthsResponse[]): Streng
     };
   });
 
-  // Sort by score descending
   const rankedAll = [...normalizedScores].sort((a, b) => b.score - a.score);
 
   // Top 3 = Primary, Next 2 = Secondary, Remaining = Supporting
@@ -69,7 +63,6 @@ export function calculateStrengthsResult(responses: StrengthsResponse[]): Streng
   const secondary_strengths = rankedAll.slice(3, 5);
   const supporting_strengths = rankedAll.slice(5);
 
-  // Generate summary based on top strengths
   const summary = generateSummary(ranked_strengths);
 
   return {
@@ -116,9 +109,6 @@ function generateSummary(topStrengths: StrengthScore[]): string {
   return 'Complete the assessment to discover your strengths.';
 }
 
-/**
- * Get detailed descriptions for strengths results display
- */
 export function getStrengthsInsights(result: StrengthsResult): {
   primaryInsight: string;
   careerImplication: string;
