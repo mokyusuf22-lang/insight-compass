@@ -39,7 +39,7 @@ export default function BecomeACoach() {
       }
 
       const { data } = await supabase
-        .from('coach_applications' as any)
+        .from('coach_applications')
         .select('status')
         .eq('user_id', user.id)
         .maybeSingle();
@@ -72,7 +72,7 @@ export default function BecomeACoach() {
     setSubmitting(true);
     try {
       const { error } = await supabase
-        .from('coach_applications' as any)
+        .from('coach_applications')
         .insert({
           user_id: user.id,
           display_name: displayName.trim(),

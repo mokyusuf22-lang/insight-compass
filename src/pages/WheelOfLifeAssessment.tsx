@@ -38,7 +38,7 @@ export default function WheelOfLifeAssessment() {
       setIsLoading(true);
       try {
         const { data: existing } = await supabase
-          .from('wheel_of_life_assessments' as any)
+          .from('wheel_of_life_assessments')
           .select('*')
           .eq('user_id', user.id)
           .eq('is_complete', false)
@@ -60,7 +60,7 @@ export default function WheelOfLifeAssessment() {
           }
         } else {
           const { data: created, error } = await supabase
-            .from('wheel_of_life_assessments' as any)
+            .from('wheel_of_life_assessments')
             .insert({ user_id: user.id } as any)
             .select()
             .single();
@@ -93,14 +93,14 @@ export default function WheelOfLifeAssessment() {
         // BNI-005: Persist current position in notes so a refresh or
         // browser-back resumes from the right category.
         await supabase
-          .from('wheel_of_life_assessments' as any)
+          .from('wheel_of_life_assessments')
           .update({ scores, notes: String(nextIndex) } as any)
           .eq('id', assessmentId);
         setCurrentIndex(nextIndex);
       } else {
         // Complete — clear the position bookmark
         await supabase
-          .from('wheel_of_life_assessments' as any)
+          .from('wheel_of_life_assessments')
           .update({ scores, is_complete: true, notes: null } as any)
           .eq('id', assessmentId);
         // Set progress flag
@@ -186,7 +186,7 @@ export default function WheelOfLifeAssessment() {
                   // BNI-005: Persist position on back so refresh still lands here.
                   if (assessmentId) {
                     await supabase
-                      .from('wheel_of_life_assessments' as any)
+                      .from('wheel_of_life_assessments')
                       .update({ scores, notes: String(prevIndex) } as any)
                       .eq('id', assessmentId);
                   }

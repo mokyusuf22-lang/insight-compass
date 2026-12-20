@@ -94,7 +94,7 @@ function generateSummary(
   secondary: DISCDimension | null,
   scores: Record<DISCDimension, number>
 ): string {
-  const summaries: Record<DISCDimension, Partial<Record<DISCDimension | 'solo', string>>> = {
+  const summaries: Record<DISCDimension, { solo: string } & Partial<Record<DISCDimension, string>>> = {
     D: {
       solo: 'Direct, decisive, and results-focused. You prioritize efficiency and are comfortable taking charge.',
       I: 'Direct and influential. You drive results while building enthusiasm in others.',

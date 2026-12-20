@@ -36,7 +36,7 @@ export default function WheelOfLifeResults() {
       setIsLoading(true);
       try {
         let query = supabase
-          .from('wheel_of_life_assessments' as any)
+          .from('wheel_of_life_assessments')
           .select('*')
           .eq('user_id', user.id)
           .eq('is_complete', true);

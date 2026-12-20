@@ -51,7 +51,7 @@ export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCanc
   const submitPrep = async () => {
     setSending(true);
     void recordConsents([{ type: 'coach_access', granted: true }]);
-    const { error } = await supabase.rpc('request_coach', { p_goal: goal || null });
+    const { error } = await supabase.rpc('request_coach', { p_goal: goal || undefined });
     if (error) {
       console.error('request_coach failed:', error);
       toast.error('We couldn’t send your answers just now. Please try again.');

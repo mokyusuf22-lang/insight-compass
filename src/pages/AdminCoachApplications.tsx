@@ -50,7 +50,7 @@ export default function AdminCoachApplications() {
       }
 
       const { data: apps, error } = await supabase
-        .from('coach_applications' as any)
+        .from('coach_applications')
         .select('id, user_id, display_name, bio, experience, status, created_at')
         .order('created_at', { ascending: false });
 
@@ -136,7 +136,7 @@ export default function AdminCoachApplications() {
 
       // 3. Update application status
       const { error: appError } = await supabase
-        .from('coach_applications' as any)
+        .from('coach_applications')
         .update({ status: 'approved', reviewed_by: user!.id, reviewed_at: new Date().toISOString() } as any)
         .eq('id', app.id);
 
@@ -161,7 +161,7 @@ export default function AdminCoachApplications() {
     setActionLoading(app.id);
     try {
       const { error } = await supabase
-        .from('coach_applications' as any)
+        .from('coach_applications')
         .update({ status: 'rejected', reviewed_by: user!.id, reviewed_at: new Date().toISOString() } as any)
         .eq('id', app.id);
 

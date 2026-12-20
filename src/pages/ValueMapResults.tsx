@@ -31,7 +31,7 @@ export default function ValueMapResults() {
       setIsLoading(true);
       try {
         let query = supabase
-          .from('value_map_assessments' as any)
+          .from('value_map_assessments')
           .select('*')
           .eq('user_id', user.id)
           .eq('is_complete', true);

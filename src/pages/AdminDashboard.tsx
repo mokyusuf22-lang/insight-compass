@@ -54,11 +54,11 @@ export default function AdminDashboard() {
       // Fetch stats in parallel
       const [appsRes, coachesRes, usersRes, auraRes] = await Promise.all([
         supabase
-          .from('coach_applications' as any)
+          .from('coach_applications')
           .select('id', { count: 'exact', head: true })
           .eq('status', 'pending'),
         supabase
-          .from('coach_profiles' as any)
+          .from('coach_profiles')
           .select('id', { count: 'exact', head: true }),
         supabase
           .from('profiles')

@@ -10,6 +10,8 @@ import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { TablesUpdate } from '@/integrations/supabase/types';
+import { asJson } from '@/lib/json';
 import { useToast } from '@/hooks/use-toast';
 
 export default function DISCAssessment() {
@@ -118,15 +120,15 @@ export default function DISCAssessment() {
     setIsSaving(true);
     
     try {
-      const updateData: any = {
-        responses: newResponses,
+      const updateData: TablesUpdate<'disc_assessments'> = {
+        responses: asJson(newResponses),
         current_question: questionNum,
       };
 
       if (complete) {
         const result = calculateDISCResult(newResponses);
         updateData.is_complete = true;
-        updateData.result = result;
+        updateData.result = asJson(result);
       }
 
       const { error } = await supabase
@@ -136,12 +138,12 @@ export default function DISCAssessment() {
 
       if (error) throw error;
 
-      if (complete) {
+      if (complete && user) {
         // Update profile
         await supabase
           .from('profiles')
           .update({ disc_completed: true })
-          .eq('user_id', user?.id);
+          .eq('user_id', user.id);
 
         // BNI-004: Guard against ghost navigation if user left the page while
         // the final save was in flight.

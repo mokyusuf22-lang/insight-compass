@@ -326,7 +326,7 @@ export default function AuraFlow() {
       const ins = buildInsights(s, m);
       const qs = s.deeper === 'questions' ? s.tailored?.questions ?? [] : [];
       const results = await Promise.all([
-        supabase.from('reality_reports' as any).insert({
+        supabase.from('reality_reports').insert({
           user_id: user.id,
           generated_summary: JSON.stringify({
             headline: f.headline || `Findings for “${m.title}”`,

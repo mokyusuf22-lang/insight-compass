@@ -11,7 +11,8 @@ import { strengthsQuestions, answerOptions } from '@/data/strengthsQuestions';
 import { calculateStrengthsResult, StrengthsResponse } from '@/lib/strengthsScoring';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
-import { Json } from '@/integrations/supabase/types';
+import type { TablesUpdate } from '@/integrations/supabase/types';
+import { asJson } from '@/lib/json';
 
 export default function StrengthsAssessment() {
   const { user, profile, loading } = useAuth();
@@ -93,20 +94,15 @@ export default function StrengthsAssessment() {
     setIsSaving(true);
     
     try {
-      const updateData: {
-        current_question: number;
-        responses: Json;
-        is_complete: boolean;
-        result?: Json;
-      } = {
+      const updateData: TablesUpdate<'strengths_assessments'> = {
         current_question: questionNum,
-        responses: allResponses as unknown as Json,
+        responses: asJson(allResponses),
         is_complete: isComplete,
       };
 
       if (isComplete) {
         const result = calculateStrengthsResult(allResponses);
-        updateData.result = result as unknown as Json;
+        updateData.result = asJson(result);
       }
 
       const { error } = await supabase

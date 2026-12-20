@@ -36,7 +36,7 @@ export default function BlobTreeAssessment() {
       setIsLoading(true);
       try {
         const { data: existing } = await supabase
-          .from('blob_tree_assessments' as any)
+          .from('blob_tree_assessments')
           .select('*')
           .eq('user_id', user.id)
           .eq('is_complete', false)
@@ -52,7 +52,7 @@ export default function BlobTreeAssessment() {
           }
         } else {
           const { data: created, error } = await supabase
-            .from('blob_tree_assessments' as any)
+            .from('blob_tree_assessments')
             .insert({ user_id: user.id } as any)
             .select()
             .single();
@@ -73,7 +73,7 @@ export default function BlobTreeAssessment() {
       // Save progress
       if (assessmentId) {
         await supabase
-          .from('blob_tree_assessments' as any)
+          .from('blob_tree_assessments')
           .update({ current_blob: num } as any)
           .eq('id', assessmentId);
       }
@@ -84,7 +84,7 @@ export default function BlobTreeAssessment() {
       // Complete assessment
       if (assessmentId) {
         await supabase
-          .from('blob_tree_assessments' as any)
+          .from('blob_tree_assessments')
           .update({ desired_blob: num, is_complete: true } as any)
           .eq('id', assessmentId);
         // Set flow progress flag

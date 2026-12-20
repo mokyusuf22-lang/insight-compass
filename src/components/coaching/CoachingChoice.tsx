@@ -59,7 +59,7 @@ export function CoachingChoice({ user, queued, connecting, onMessageCoach, onCon
       const [auraRes, progressRes] = await Promise.all([
         supabase.from('aura_sessions').select('challenge_text, flow_data').eq('user_id', user.id)
           .order('created_at', { ascending: false }).limit(1).maybeSingle(),
-        supabase.from('reality_reports' as any).select('generated_summary').eq('user_id', user.id)
+        supabase.from('reality_reports').select('generated_summary').eq('user_id', user.id)
           .order('created_at', { ascending: false }).limit(1).maybeSingle(),
       ]);
       const flow = auraRes.data?.flow_data as { obstacles?: unknown; goal?: { category?: unknown } | null; format?: unknown } | null | undefined;

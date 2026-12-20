@@ -48,13 +48,13 @@ export default function Welcome() {
       try {
         const [assignment, appRes, auraRes, flagsRes, reportRes] = await Promise.all([
           findMyCoachAssignment(user.id),
-          supabase.from('coach_applications' as any).select('status').eq('user_id', user.id).maybeSingle(),
+          supabase.from('coach_applications').select('status').eq('user_id', user.id).maybeSingle(),
           supabase.from('aura_sessions').select('current_step, challenge_text, identified_themes, flow_data')
             .eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
           supabase.from('profiles')
             .select('disc_completed, wheel_of_life_complete, blob_tree_complete, value_map_complete, strengths_completed')
             .eq('user_id', user.id).maybeSingle(),
-          supabase.from('reality_reports' as any).select('generated_summary')
+          supabase.from('reality_reports').select('generated_summary')
             .eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         ]);
 

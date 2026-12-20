@@ -36,7 +36,7 @@ export default function ValueMapAssessment() {
       setIsLoading(true);
       try {
         const { data: existing } = await supabase
-          .from('value_map_assessments' as any)
+          .from('value_map_assessments')
           .select('*')
           .eq('user_id', user.id)
           .eq('is_complete', false)
@@ -60,7 +60,7 @@ export default function ValueMapAssessment() {
           }
         } else {
           const { data: created, error } = await supabase
-            .from('value_map_assessments' as any)
+            .from('value_map_assessments')
             .insert({ user_id: user.id } as any)
             .select()
             .single();
@@ -91,7 +91,7 @@ export default function ValueMapAssessment() {
   const saveProgress = async (data: Record<string, any>) => {
     if (!assessmentId) return;
     await supabase
-      .from('value_map_assessments' as any)
+      .from('value_map_assessments')
       .update(data as any)
       .eq('id', assessmentId);
   };

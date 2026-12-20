@@ -28,7 +28,7 @@ export default function BlobTreeResults() {
       setIsLoading(true);
       try {
         let query = supabase
-          .from('blob_tree_assessments' as any)
+          .from('blob_tree_assessments')
           .select('*')
           .eq('user_id', user.id)
           .eq('is_complete', true);
