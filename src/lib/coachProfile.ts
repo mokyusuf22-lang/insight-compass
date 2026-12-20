@@ -8,7 +8,7 @@
 // The coach's login account is marked in the database with coach_profiles.is_primary = true
 // (see supabase/migrations/20261105120000_single_coach.sql).
 
-import { categoryInSentence } from './goalCategories';
+import { categoryInSentence, goalKind } from './goalCategories';
 
 export interface Qualification {
   /** e.g. "Level 7 Certificate in Executive Coaching" */
@@ -149,7 +149,7 @@ export const getCoach = (id: string | null | undefined, list: CoachProfile[] = C
 
 /** What the client told Aura that decides which coaches suit them. */
 export interface CoachRequirements {
-  /** Goal category: personal, professional, social or spiritual. Blank for a custom goal. */
+  /** The goal's category: a catalogue one ("Career Growth") or a broad kind. Blank or "Your goal" for a custom goal. */
   category?: string | null;
   format?: 'online' | 'in_person' | 'hybrid' | null;
 }
@@ -167,7 +167,7 @@ export interface CoachMatch {
  * live coaches first, then the closest fit. A custom goal with no category matches everyone.
  */
 export function matchCoaches(req: CoachRequirements, coaches: CoachProfile[] = COACHES): CoachMatch[] {
-  const cat = req.category && categoryInSentence(req.category) ? req.category : '';
+  const cat = goalKind(req.category);
   const inPerson = req.format === 'in_person' || req.format === 'hybrid';
   return coaches
     .filter((c) => !cat || c.goalCategories.length === 0 || c.goalCategories.includes(cat))
