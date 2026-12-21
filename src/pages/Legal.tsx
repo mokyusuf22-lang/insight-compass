@@ -47,8 +47,8 @@ export function Privacy() {
     <LegalLayout title="Privacy Policy">
       <p>
         This policy explains what personal data Be:More collects, why, who we share it with and your rights.
-        Be:More is run by {LEGAL.company} (company number {LEGAL.companyNumber}, {LEGAL.address}), the data
-        controller. Contact us at <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. ICO registration: {LEGAL.icoNumber}.
+        Be:More is responsible for your personal data (the “data controller”). Contact us at{' '}
+        <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
       </p>
 
       <h2>What we collect</h2>
@@ -140,7 +140,7 @@ export function Terms() {
   return (
     <LegalLayout title="Terms of Service">
       <p>
-        These terms are an agreement between you and {LEGAL.company} (“we”), which runs Be:More. By creating an
+        These terms are an agreement between you and Be:More (“we”). By creating an
         account or continuing as a guest you agree to them and confirm you are {MIN_AGE} or over.
       </p>
 
