@@ -9,6 +9,7 @@ import { CoachProfile, DISCOVERY_CALL } from '@/lib/coachProfile';
 import { fetchCoachBySlug } from '@/lib/coachDirectory';
 import NotFound from './NotFound';
 import { categoryLabel } from '@/lib/goalCategories';
+import { BrandLogo } from '@/components/BrandLogo';
 
 /** A coach's public page: bemorecoaching.com/<slug>. Readable without signing in. */
 export default function CoachPublicProfile() {
@@ -47,10 +48,7 @@ export default function CoachPublicProfile() {
       {user ? <UserHeader showHomeLink /> : (
         <header className="border-b border-bm-line bg-bm-paper">
           <div className="mx-auto flex max-w-[900px] items-center justify-between px-5 py-3.5 md:px-10">
-            <Link to="/" className="flex items-center gap-2.5 font-semibold">
-              <span className="chamfer-sm flex h-8 w-8 items-center justify-center bg-accent text-sm font-bold text-white" aria-hidden>b</span>
-              Be:More
-            </Link>
+            <Link to="/" aria-label="Be:More home" className="inline-flex"><BrandLogo /></Link>
             <Link to="/auth" state={{ from: `/${coach.slug ?? ''}` }} className="text-[15px] font-semibold underline underline-offset-2">Sign in</Link>
           </div>
         </header>

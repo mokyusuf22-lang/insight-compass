@@ -214,7 +214,7 @@ export default function AdminCoachApplications() {
               onClick={() => setFilter(f)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 filter === f
-                  ? 'bg-accent text-white'
+                  ? 'bg-bm-orange-dark text-white'
                   : 'bg-muted text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -299,7 +299,7 @@ export default function AdminCoachApplications() {
                     <Button
                       onClick={() => handleApprove(app)}
                       disabled={actionLoading === app.id}
-                      className="flex-1 rounded-full bg-accent hover:bg-accent/90 text-white btn-lift gap-2"
+                      className="flex-1 rounded-full bg-bm-orange-dark hover:bg-bm-orange-dark/90 text-white btn-lift gap-2"
                     >
                       {actionLoading === app.id ? (
                         <LoadingSpinner size="sm" />

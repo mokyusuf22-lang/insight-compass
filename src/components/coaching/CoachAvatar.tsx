@@ -17,7 +17,7 @@ export function CoachAvatar({ coach, className }: { coach: Pick<CoachProfile, 'n
     );
   }
   return (
-    <div className={cn(base, 'flex items-center justify-center bg-accent text-2xl font-bold text-accent-foreground')} aria-hidden>
+    <div className={cn(base, 'flex items-center justify-center bg-bm-orange-dark text-2xl font-bold text-white')} aria-hidden>
       {coach.name[0]?.toUpperCase()}
     </div>
   );

@@ -162,7 +162,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-6 py-4 flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 chamfer-sm bg-accent flex items-center justify-center">
+          <div className="w-7 h-7 chamfer-sm bg-bm-orange-dark flex items-center justify-center">
             <Shield className="w-3.5 h-3.5 text-white" />
           </div>
           <span className="font-semibold text-sm">Admin</span>
@@ -185,7 +185,7 @@ export default function AdminDashboard() {
               key={card.label}
               className={`bg-card border rounded-2xl p-5 shadow-card ${card.accent && (stats?.pendingApplications ?? 0) > 0 ? 'border-accent/40 bg-accent/5' : 'border-border/70'}`}
             >
-              <div className={`w-8 h-8 chamfer-sm flex items-center justify-center mb-3 ${card.accent && (stats?.pendingApplications ?? 0) > 0 ? 'bg-accent text-white' : 'bg-secondary text-muted-foreground'}`}>
+              <div className={`w-8 h-8 chamfer-sm flex items-center justify-center mb-3 ${card.accent && (stats?.pendingApplications ?? 0) > 0 ? 'bg-bm-orange-dark text-white' : 'bg-secondary text-muted-foreground'}`}>
                 <card.icon className="w-4 h-4" />
               </div>
               <p className={`text-2xl font-bold mb-0.5 ${card.accent && (stats?.pendingApplications ?? 0) > 0 ? 'text-accent' : 'text-foreground'}`}>
@@ -208,7 +208,7 @@ export default function AdminDashboard() {
                   <div className="flex items-center gap-2 mb-0.5">
                     <p className="font-medium text-sm">{section.label}</p>
                     {section.badge !== null && section.badge > 0 && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-accent text-white font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-bm-orange-dark text-white font-medium">
                         {section.badge} {section.badgeLabel}
                       </span>
                     )}
@@ -245,7 +245,7 @@ export default function AdminDashboard() {
             <Button
               onClick={handleAssignDemo}
               disabled={!demoEmail.trim() || demoAssigning}
-              className="h-10 rounded-full bg-accent hover:bg-accent/90 text-white px-5 text-sm flex-shrink-0"
+              className="h-10 rounded-full bg-bm-orange-dark hover:bg-bm-orange-dark/90 text-white px-5 text-sm flex-shrink-0"
             >
               {demoAssigning ? <LoadingSpinner size="sm" /> : 'Assign'}
             </Button>

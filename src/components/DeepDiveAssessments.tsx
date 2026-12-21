@@ -48,7 +48,7 @@ export function DeepDiveAssessments({ themeAreas, obstacles, completed }: DeepDi
               key={d.id}
               className={`chamfer border p-5 flex items-start gap-4 ${isDone ? 'bg-accent/5 border-accent/30' : 'bg-card border-border'}`}
             >
-              <div className={`w-10 h-10 chamfer-sm flex items-center justify-center flex-shrink-0 ${isDone ? 'bg-accent text-white' : 'bg-primary/10 text-primary'}`}>
+              <div className={`w-10 h-10 chamfer-sm flex items-center justify-center flex-shrink-0 ${isDone ? 'bg-bm-orange-dark text-white' : 'bg-primary/10 text-primary'}`}>
                 {ICONS[d.id]}
               </div>
               <div className="flex-1 min-w-0">

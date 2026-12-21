@@ -134,7 +134,7 @@ export function UserHeader({ showHomeLink = true, children }: UserHeaderProps) {
 
   const badge = (n?: number) => (n ? (
     <span
-      className="min-w-5 h-5 px-1.5 rounded-full bg-accent text-white text-[11px] font-semibold flex items-center justify-center"
+      className="min-w-5 h-5 px-1.5 rounded-full bg-bm-orange-dark text-white text-[11px] font-semibold flex items-center justify-center"
       aria-label={`${n} unread`}
     >
       {n}

@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
+import { BrandLogo } from '@/components/BrandLogo';
 
 interface ClientRow {
   assignment_id: string;
@@ -129,13 +130,8 @@ export default function CoachDashboard() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-4 md:px-6 py-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 chamfer-sm bg-accent flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-sans font-bold text-sm">b</span>
-          </div>
-          <div className="min-w-0">
-            <span className="font-sans font-semibold text-base">Be:More</span>
-            <span className="ml-2 text-xs text-muted-foreground font-sans">Coach portal</span>
-          </div>
+          <BrandLogo />
+          <span className="hidden sm:inline text-xs text-muted-foreground font-sans">Coach portal</span>
         </div>
         <nav className="flex items-center gap-1" aria-label="Coach portal">
           {isAdmin && (
@@ -243,7 +239,7 @@ export default function CoachDashboard() {
                     >
                       <MessageSquare className="w-4 h-4" />
                       {c.unread > 0 && (
-                        <span className="min-w-5 h-5 px-1.5 rounded-full bg-accent text-white text-[11px] font-semibold flex items-center justify-center">
+                        <span className="min-w-5 h-5 px-1.5 rounded-full bg-bm-orange-dark text-white text-[11px] font-semibold flex items-center justify-center">
                           {c.unread}
                         </span>
                       )}

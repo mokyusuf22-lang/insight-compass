@@ -14,6 +14,7 @@ import { MIN_AGE, queuePendingConsents } from '@/lib/consent';
 import { z } from 'zod';
 import { lovable } from '@/integrations/lovable/index';
 import { LegalLinks } from './Legal';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const authSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -254,9 +255,7 @@ export default function Auth() {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <header className="py-6 px-6 text-center border-b border-border">
-          <Link to="/" className="font-sans font-semibold tracking-wide text-lg">
-            Be:More
-          </Link>
+          <Link to="/" aria-label="Be:More home" className="inline-flex"><BrandLogo /></Link>
         </header>
 
         <main className="flex-1 flex items-center justify-center p-6">
@@ -283,7 +282,7 @@ export default function Auth() {
         </main>
 
         <footer className="py-6 text-center">
-          <p className="text-xs text-muted-foreground">©2025 Be:More</p>
+          <p className="text-xs text-muted-foreground">©{new Date().getFullYear()} Be:More</p>
         </footer>
       </div>
     );
@@ -292,9 +291,7 @@ export default function Auth() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="py-6 px-6 text-center border-b border-border">
-        <Link to="/" className="font-sans font-semibold tracking-wide text-lg">
-            Be:More
-          </Link>
+        <Link to="/" aria-label="Be:More home" className="inline-flex"><BrandLogo /></Link>
         </header>
 
       <main className="flex-1 flex items-center justify-center p-6">
@@ -311,9 +308,8 @@ export default function Auth() {
                   </>
                 ) : (
                   <>
-                    <span className="font-sans">Please sign</span>
+                    <span className="font-sans">Please sign {mode === 'login' ? 'in' : 'up'}</span>
                     <br />
-                    <span className="font-sans">{mode === 'login' ? 'in' : 'up'} </span>
                     <span className="font-serif italic">to continue</span>
                   </>
                 )}
@@ -351,7 +347,7 @@ export default function Auth() {
                 </div>
                 <Button
                   type="button"
-                  className="w-full h-12 rounded-full mb-2 bg-accent text-accent-foreground hover:bg-accent/90 text-base font-medium"
+                  className="w-full h-12 rounded-full mb-2 bg-bm-orange-dark text-white hover:bg-bm-orange-dark/90 text-base font-medium"
                   onClick={handleGuest}
                   disabled={isGuestLoading || isLoading}
                 >
@@ -555,7 +551,7 @@ export default function Auth() {
 
       <footer className="py-6 text-center">
         <p className="text-xs text-muted-foreground">
-          ©2025 Be:More
+          ©{new Date().getFullYear()} Be:More
         </p>
       </footer>
     </div>

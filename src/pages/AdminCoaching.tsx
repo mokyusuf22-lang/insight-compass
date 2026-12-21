@@ -85,7 +85,7 @@ export default function AdminCoaching() {
         <Button variant="ghost" size="icon" onClick={() => navigate('/admin/dashboard')} aria-label="Back to admin dashboard">
           <ArrowLeft className="w-4 h-4" />
         </Button>
-        <div className="w-7 h-7 chamfer-sm bg-accent flex items-center justify-center">
+        <div className="w-7 h-7 chamfer-sm bg-bm-orange-dark flex items-center justify-center">
           <Shield className="w-3.5 h-3.5 text-white" />
         </div>
         <span className="font-semibold text-sm">Coach matching</span>

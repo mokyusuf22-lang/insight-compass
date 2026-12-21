@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Waypoints,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 
 type AppStatus = 'none' | 'pending' | 'approved' | 'rejected' | 'loading';
 
@@ -115,12 +116,7 @@ export default function BecomeACoach() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
         </Link>
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 chamfer-sm bg-accent flex items-center justify-center">
-            <span className="text-white font-bold text-xs">b</span>
-          </div>
-          <span className="font-semibold text-sm">Be:More</span>
-        </div>
+        <Link to="/" aria-label="Be:More home" className="inline-flex"><BrandLogo /></Link>
       </header>
 
       <main className="max-w-2xl mx-auto px-4 md:px-6 py-14">
@@ -151,7 +147,7 @@ export default function BecomeACoach() {
             </p>
             <Button
               onClick={() => navigate('/coach')}
-              className="rounded-full bg-accent hover:bg-accent/90 text-white shadow-accent btn-lift gap-2"
+              className="rounded-full bg-bm-orange-dark hover:bg-bm-orange-dark/90 text-white shadow-accent btn-lift gap-2"
             >
               Go to Coach Dashboard
               <ArrowRight className="w-4 h-4" />
@@ -185,18 +181,20 @@ export default function BecomeACoach() {
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-10">
               {[
                 { icon: Users, label: 'Guide mentees', desc: 'Support clients through their Be:More journey' },
                 { icon: Waypoints, label: 'Review findings', desc: 'See each client’s goal, Aura’s findings and their assessments' },
                 { icon: MessageSquare, label: 'Direct messaging', desc: 'Chat with clients inside the platform' },
               ].map((item) => (
-                <div key={item.label} className="bg-card border border-border/60 rounded-2xl p-4 text-center">
-                  <div className="w-9 h-9 chamfer-sm bg-accent/10 text-accent flex items-center justify-center mx-auto mb-3">
+                <div key={item.label} className="bg-card border border-border/60 rounded-2xl p-4 flex items-start gap-3 text-left sm:block sm:text-center">
+                  <div className="w-9 h-9 shrink-0 chamfer-sm bg-accent/10 text-bm-orange-dark flex items-center justify-center sm:mx-auto sm:mb-3">
                     <item.icon className="w-4 h-4" />
                   </div>
-                  <p className="text-xs font-semibold text-foreground mb-1">{item.label}</p>
-                  <p className="text-xs text-muted-foreground leading-snug">{item.desc}</p>
+                  <div>
+                    <p className="text-sm sm:text-xs font-semibold text-foreground mb-1">{item.label}</p>
+                    <p className="text-sm sm:text-xs text-muted-foreground leading-snug">{item.desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -256,7 +254,7 @@ export default function BecomeACoach() {
               <Button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="w-full h-12 text-base rounded-full btn-lift bg-accent hover:bg-accent/90 text-white shadow-accent gap-2"
+                className="w-full h-12 text-base rounded-full btn-lift bg-bm-orange-dark hover:bg-bm-orange-dark/90 text-white shadow-accent gap-2"
                 size="lg"
               >
                 {submitting ? 'Submitting...' : 'Submit Application'}

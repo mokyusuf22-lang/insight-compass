@@ -90,7 +90,7 @@ export function MessageThread({ messages, myId, sending, onSend, placeholder, em
                     <div
                       className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                         isMe
-                          ? 'bg-accent text-white rounded-br-sm'
+                          ? 'bg-bm-orange-dark text-white rounded-br-sm'
                           : 'bg-card border border-border/70 text-foreground rounded-bl-sm'
                       }`}
                     >
@@ -126,7 +126,7 @@ export function MessageThread({ messages, myId, sending, onSend, placeholder, em
             disabled={!draft.trim() || sending}
             size="icon"
             aria-label="Send message"
-            className="w-11 h-11 rounded-full bg-accent hover:bg-accent/90 text-white shadow-accent flex-shrink-0"
+            className="w-11 h-11 rounded-full bg-bm-orange-dark hover:bg-bm-orange-dark/90 text-white shadow-accent flex-shrink-0"
           >
             {sending ? <LoadingSpinner size="sm" /> : <Send className="w-4 h-4" />}
           </Button>

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { MIN_AGE, openCookieSettings, POLICY_VERSION } from '@/lib/consent';
 import { PRIMARY_COACH } from '@/lib/coachProfile';
 import { LEGAL } from '@/lib/legal';
+import { BrandLogo } from '@/components/BrandLogo';
 
 
 const updated = new Date(POLICY_VERSION).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -15,7 +16,7 @@ function LegalLayout({ title, children }: { title: string; children: ReactNode }
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border px-6 py-6 text-center">
-        <Link to="/" className="font-sans text-lg font-semibold tracking-wide">Be:More</Link>
+        <Link to="/" aria-label="Be:More home" className="inline-flex"><BrandLogo /></Link>
       </header>
       <main className="container max-w-3xl px-4 py-10 md:px-8">
         <h1 className="mb-2 font-serif text-3xl md:text-4xl">{title}</h1>

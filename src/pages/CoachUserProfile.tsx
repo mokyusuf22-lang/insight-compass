@@ -204,7 +204,7 @@ function StrengthsDisplay({ results }: ResultsProps) {
     <div className="space-y-3">
       {strengths.map((s, i) => (
         <div key={i} className="flex items-start gap-3">
-          <div className="w-6 h-6 rounded-full bg-accent text-white text-xs flex items-center justify-center font-bold flex-shrink-0 mt-0.5">
+          <div className="w-6 h-6 rounded-full bg-bm-orange-dark text-white text-xs flex items-center justify-center font-bold flex-shrink-0 mt-0.5">
             {i + 1}
           </div>
           <div>
@@ -351,7 +351,7 @@ export default function CoachUserProfile() {
         </div>
         <Button
           size="sm"
-          className="rounded-full bg-accent hover:bg-accent/90 text-white shadow-accent btn-lift gap-2 flex-shrink-0"
+          className="rounded-full bg-bm-orange-dark hover:bg-bm-orange-dark/90 text-white shadow-accent btn-lift gap-2 flex-shrink-0"
           onClick={() => navigate(`/coach/messages/${userId}`)}
         >
           <MessageSquare className="w-4 h-4" />
@@ -485,7 +485,7 @@ export default function CoachUserProfile() {
                 {completionItems.map((item) => (
                   <div key={item.label} className="flex items-center gap-3">
                     <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      item.done ? 'bg-accent text-white' : 'bg-muted text-muted-foreground'
+                      item.done ? 'bg-bm-orange-dark text-white' : 'bg-muted text-muted-foreground'
                     }`}>
                       {item.done ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3 h-3" />}
                     </div>
