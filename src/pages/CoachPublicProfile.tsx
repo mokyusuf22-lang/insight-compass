@@ -93,6 +93,19 @@ export default function CoachPublicProfile() {
           </section>
         </div>
 
+        {(coach.qualifications.length > 0 || coach.memberships.length > 0 || coach.experience) && (
+          <section aria-labelledby="cp-quals" className="flex flex-col gap-3 rounded-2xl border border-bm-line bg-bm-paper p-6">
+            <h2 id="cp-quals" className="m-0 text-xs font-bold uppercase tracking-[0.08em] text-bm-muted">Qualifications and experience</h2>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {[...coach.qualifications.map((q) => `${q.name} (${q.body})`), ...coach.memberships, ...(coach.experience ? [coach.experience] : [])].map((t) => (
+                <li key={t} className="flex gap-2 text-[15px] leading-normal">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-bm-orange" aria-hidden /> {t}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {coach.approach && (
           <section aria-labelledby="cp-approach" className="flex flex-col gap-2">
             <h2 id="cp-approach" className="m-0 font-serif text-2xl font-normal">How coaching with {coach.name} works</h2>
