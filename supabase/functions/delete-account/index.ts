@@ -8,7 +8,7 @@ import { getUser, json, withCors } from "../_shared/ai.ts";
 // Tables keyed by user_id. Most cascade from auth.users already; deleting explicitly
 // first means one table without a cascade can't block the account deletion.
 const USER_TABLES = [
-  "ai_usage", "user_consents", "coach_requests", "path_commitments", "path_recommendations",
+  "ai_usage", "user_consents", "feedback_status", "coach_requests", "path_commitments", "path_recommendations",
   "progress_assessments", "personal_paths", "weekly_execution_plans", "reality_reports", "career_strategies", "aura_sessions",
   "assessment_responses", "assessments", "disc_assessments", "mbti_assessments", "strengths_assessments",
   "wheel_of_life_assessments", "value_map_assessments", "blob_tree_assessments", "coach_applications",

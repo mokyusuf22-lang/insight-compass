@@ -73,6 +73,21 @@ Status on 8 Nov 2026: the Supabase CLI is logged in and linked to **bemore**. Th
 - [ ] **Commission or license more representative photos.** The current images are AI-generated, show a narrow range of people (no visible disability, few ages and backgrounds) and the nurse photo has garbled text on the badge, so it's no longer used. Aim for a mix of ages, ethnicities, genders, body types and visible disability, in everyday settings as well as offices.
 - [ ] **Have the solicitor review** the new optional questions (age range, gender, ethnic group, things to adapt for) and the updated privacy policy wording. Ethnic group and health information are special category data.
 
+## 5b. Feedback survey email (about 15 minutes)
+
+The survey lives at `/feedback`. Everyone who finishes Aura sees a prompt on their dashboard. On top of that, one email goes to each person (not guests) about 24 hours after they finish Aura, unless they've already answered.
+
+- [ ] **Database:** run `supabase/migrations/20261223120000_feedback_survey.sql` (SQL editor, or `npx supabase db query --linked -f <file>`).
+- [ ] **Resend account:** sign up at resend.com (free: 3,000 emails a month), add and verify the domain bemorecoaching.com (it gives you DNS records to add), then create an API key.
+- [ ] **Secrets:**
+  ```
+  npx supabase secrets set RESEND_API_KEY=re_... FEEDBACK_EMAIL_FROM="Be:More <hello@bemorecoaching.com>" APP_URL=https://bemorecoaching.com CRON_SECRET=<any long random string>
+  ```
+- [ ] **Deploy:** `npx supabase functions deploy feedback-emails --no-verify-jwt`
+- [ ] **Check who would be emailed, without sending:** `curl -H "x-cron-secret: <CRON_SECRET>" "https://gbrgscsloxjvqquknmxm.supabase.co/functions/v1/feedback-emails?dry=1"`
+- [ ] **Schedule it hourly:** Supabase dashboard → Integrations → Cron → new job → "Supabase Edge Function" → `feedback-emails`, schedule `0 * * * *`, add header `x-cron-secret: <CRON_SECRET>`.
+- [ ] **Read the answers:** Table Editor → `feedback_responses` (admins only). Answers are anonymous; `nps` holds question 9.
+
 ## 6. Decisions I need from you
 
 - [ ] **Health rating.** Keep it required to use Aura, or make it optional? Ask the solicitor.

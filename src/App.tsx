@@ -33,6 +33,7 @@ import AdminCoachApplications from "./pages/AdminCoachApplications";
 import AdminCoaching from "./pages/AdminCoaching";
 import NotFound from "./pages/NotFound";
 import { Privacy, Terms, Cookies } from "./pages/Legal";
+import Feedback from "./pages/Feedback";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 import { PageViewTracker } from "@/components/legal/PageViewTracker";
 
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/cookies" element={<Cookies />} />
+            <Route path="/feedback" element={<Feedback />} />
             {/* Aura: goal → Understanding You → findings → go deeper or go to a coach → final findings.
                 Deep-dive assessments can be taken from step 4 or later from /welcome. */}
             <Route path="/aura" element={<AuraFlow />} />

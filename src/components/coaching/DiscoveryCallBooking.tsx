@@ -270,6 +270,9 @@ export function DiscoveryCallBooking({ userId, name, email, goal, onDone, onCanc
             <PrimaryButton onClick={onDone}>Go to my messages</PrimaryButton>
             <Link to="/welcome" className="inline-flex h-[50px] items-center rounded-full border border-bm-edge px-[22px] text-[15px] font-semibold">Back to dashboard</Link>
           </div>
+          <p className="m-0 text-sm text-bm-muted">
+            Got a few minutes? <Link to="/feedback" className="font-semibold text-bm-ink underline">Tell us how Be:More has been so far</Link> in a short, anonymous survey.
+          </p>
         </div>
       )}
     </section>

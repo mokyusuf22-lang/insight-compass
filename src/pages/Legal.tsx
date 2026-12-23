@@ -59,6 +59,7 @@ export function Privacy() {
         <li><strong>Optional personal details,</strong> only if you choose to give them: age range, gender, ethnic group and anything you’d like your plan adapted for (for example a disability, a health condition, or your faith or culture). Ethnic group, health information and religious beliefs are special category data.</li>
         <li><strong>Location:</strong> the country and, if you give it, the town you enter, used to tailor your plan. We don’t use GPS.</li>
         <li><strong>Messages</strong> between you and your coach.</li>
+        <li><strong>Feedback survey,</strong> if you choose to answer it. Your answers are stored without your name or account, so we can’t tell who gave them. We keep a separate note of whether you’ve answered, so we don’t ask again.</li>
         <li><strong>Technical data:</strong> sign-in records, browser type, and, only if you accept cookies, analytics data.</li>
       </ul>
 
@@ -73,6 +74,7 @@ export function Privacy() {
           <tr><td>Sharing your plan and progress with your coach</td><td>Contract, with your agreement when you choose coaching</td></tr>
           <tr><td>Security, preventing abuse and limiting AI use</td><td>Legitimate interests (keeping the service safe and affordable)</td></tr>
           <tr><td>Analytics and advertising cookies</td><td>Your consent, via the cookie banner</td></tr>
+          <tr><td>One email, about a day after you finish Aura, inviting you to our anonymous feedback survey</td><td>Legitimate interests (improving the service). We send it once, and never if you’ve already answered</td></tr>
           <tr><td>Marketing emails</td><td>Your consent (opt-in only)</td></tr>
         </tbody>
       </table>
@@ -95,6 +97,7 @@ export function Privacy() {
         <li><strong>NVIDIA</strong> (AI), in the United States.</li>
         <li><strong>Anthropic</strong> (AI), in the United States, used if NVIDIA is unavailable.</li>
         <li><strong>Backup AI providers</strong>, used only if NVIDIA and Anthropic are unavailable: Groq (United States), Mistral AI (France, EU) and OpenRouter (United States).</li>
+        <li><strong>Resend</strong> (email delivery), in the United States: your email address and first name, to send the survey invitation.</li>
         <li><strong>Vercel</strong> (website hosting), global.</li>
         <li><strong>Google</strong> (Analytics and Ads), only if you accept those cookies.</li>
       </ul>

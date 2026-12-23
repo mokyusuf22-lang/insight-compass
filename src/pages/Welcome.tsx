@@ -11,6 +11,7 @@ import { LoadingSpinner } from '@/components/assessment/LoadingSpinner';
 import { UserHeader } from '@/components/UserHeader';
 import { STAGES } from '@/lib/journey';
 import { AURA_DONE_STEP } from '@/lib/auraFlow';
+import { FeedbackPrompt } from '@/components/FeedbackPrompt';
 
 /** The final findings saved by Aura (reality_reports.generated_summary). */
 interface Findings {
@@ -221,6 +222,8 @@ export default function Welcome() {
             </div>
           </section>
         )}
+
+        {finished && user && <FeedbackPrompt userId={user.id} />}
 
         {finished && <DeepDiveAssessments themeAreas={themeAreas} obstacles={obstacles} completed={assessmentsDone} />}
       </main>
