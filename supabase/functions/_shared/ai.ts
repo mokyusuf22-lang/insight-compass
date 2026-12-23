@@ -64,13 +64,14 @@ export async function getUser(req: Request) {
 /**
  * Per-user AI limits (see consume_ai_quota in the security_hardening migration).
  * Returns a 429 response when the user is over their limit, otherwise null.
- * If the quota function is missing (migration not run yet) it logs and lets the call through.
+ * If the check itself fails (database down, function missing), the call is refused: an AI
+ * call nobody counted could otherwise be repeated without limit.
  */
 export async function enforceQuota(req: Request, kind: "themes" | "plan" | "qa"): Promise<Response | null> {
   const { data, error } = await userClient(req).rpc("consume_ai_quota", { p_kind: kind });
   if (error) {
-    console.error(`quota check failed (${kind}), allowing call:`, error.message);
-    return null;
+    console.error(`quota check failed (${kind}), refusing call:`, error.message);
+    return json({ error: "Aura is busy right now. Please try again in a few minutes.", stage: "quota_unavailable" }, 503);
   }
   return data === false
     ? json({ error: "You’ve reached today’s limit for AI requests. Please try again tomorrow.", stage: "quota" }, 429)

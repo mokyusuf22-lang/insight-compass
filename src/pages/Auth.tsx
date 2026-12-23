@@ -118,7 +118,10 @@ export default function Auth() {
         title: 'Couldn’t start a guest session',
         description: /anonymous sign-ins are disabled/i.test(error.message)
           ? 'Guest access isn’t switched on yet. Please sign in with your email for now.'
-          : error.message,
+          // Too many guests: Supabase's per-IP limit (429) or our hourly cap (a database error from the trigger).
+          : /rate limit|too many|guest_signup_limit|database error/i.test(error.message)
+            ? 'Guest access is busy right now. Please sign up with your email instead, or try again later.'
+            : error.message,
         variant: 'destructive',
       });
     }
